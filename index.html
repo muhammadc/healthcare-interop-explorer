@@ -3,7 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Healthcare Interoperability Explorer — TEFCA/QHIN, FHIR &amp; DirectTrust</title>
+  <title>Healthcare Interoperability Explorer — TEFCA/QHIN, FHIR APIs &amp; DirectTrust</title>
+  <meta name="description" content="Interactive visual guide to how medical records move across TEFCA/QHIN, FHIR APIs, and DirectTrust — with both a plain-English Basic view and a practitioner Advanced view covering data movement, trust, directories, real-world failure modes, and schema-valid payloads." />
+  <meta name="author" content="Muhammad C" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://muhammadc.github.io/healthcare-interop-explorer/" />
+
+  <!-- Open Graph (LinkedIn, Slack, Facebook, iMessage) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Healthcare Interop Explorer" />
+  <meta property="og:url" content="https://muhammadc.github.io/healthcare-interop-explorer/" />
+  <meta property="og:title" content="Healthcare Interoperability Explorer — TEFCA, FHIR &amp; DirectTrust" />
+  <meta property="og:description" content="Animated interactive guide to how hospitals, clinics, nursing homes, and patients share medical records across TEFCA/QHIN, FHIR APIs, and DirectTrust — in both Basic (plain English) and Advanced (practitioner) modes." />
+  <meta property="og:image" content="https://muhammadc.github.io/healthcare-interop-explorer/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Healthcare Interoperability Explorer interactive architecture diagram comparing TEFCA/QHIN, FHIR APIs, and DirectTrust" />
+
+  <!-- X / Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@muhammadc" />
+  <meta name="twitter:title" content="Healthcare Interoperability Explorer — TEFCA, FHIR &amp; DirectTrust" />
+  <meta name="twitter:description" content="Interactive visual explainer for how clinical data, trust, and directories work across TEFCA/QHIN, FHIR APIs, and DirectTrust — with Basic (plain English) and Advanced (practitioner) views." />
+  <meta name="twitter:image" content="https://muhammadc.github.io/healthcare-interop-explorer/og-preview.png" />
+
+  <!-- Structured Data (JSON-LD) for Google & AI Search Engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["WebApplication", "LearningResource"],
+        "name": "Healthcare Interoperability Explorer",
+        "alternateName": "Health Record Sharing Explorer",
+        "url": "https://muhammadc.github.io/healthcare-interop-explorer/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "description": "Interactive animated explainer teaching how clinical data movement, cryptographic and legal trust, and directories work across TEFCA/QHIN, HL7 FHIR R4 APIs, and DirectTrust for Health Systems, Ambulatory Clinics, LTPAC facilities, and Patients.",
+        "image": "https://muhammadc.github.io/healthcare-interop-explorer/og-preview.png",
+        "author": {
+          "@type": "Person",
+          "name": "Muhammad C",
+          "url": "https://x.com/muhammadc"
+        },
+        "codeRepository": "https://github.com/muhammadc/healthcare-interop-explorer",
+        "keywords": [
+          "healthcare interoperability",
+          "TEFCA",
+          "QHIN",
+          "FHIR R4",
+          "US Core",
+          "SMART on FHIR",
+          "HL7 FAST UDAP",
+          "DirectTrust",
+          "Direct Secure Messaging",
+          "LTPAC interoperability",
+          "patient access",
+          "C-CDA"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do TEFCA, FHIR APIs, and DirectTrust work together?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "They solve complementary layers of healthcare interoperability: TEFCA/QHIN provides a voluntary nationwide governance and network-to-network query fabric when prior care sites are unknown, FHIR R4 APIs primarily connect third-party clinical point solutions and patient apps to an EHR for discrete data access, and Direct over DirectTrust handles addressed store-and-forward push to replace fax when the recipient organization is known."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is TEFCA mandatory for all hospitals and clinics?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. TEFCA participation is voluntary. 45 CFR Part 172 codifies federal QHIN governance, while participating organizations sign flow-down agreements under Common Agreement v2.1. Separately, under 45 CFR §171.403(c) (the TEFCA Manner Exception), actors cannot divert requests made via 45 CFR §170.215 FHIR APIs into TEFCA."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do hospitals and clinics commonly exchange records directly via EHR-to-EHR FHIR today?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Direct org-to-org EHR-to-EHR FHIR exchange remains rare today due to bilateral registration walls and uneven LTPAC FHIR server availability. In real-world production, FHIR is predominantly App-to-EHR — connecting third-party point solutions, SMART apps, patient apps, and Bulk FHIR analytics to a single EHR."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between Direct Messaging and TEFCA?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Direct Messaging (over the DirectTrust Accredited Trust Anchor Bundle) is an addressed push workflow used when you know the receiving clinic or nursing home's Direct inbox. TEFCA is a nationwide query-based network-of-networks across Designated QHINs designed to locate and pull prior records when previous care sites are unknown."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <link rel="shortcut icon" href="favicon.ico?v=2" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=2" />
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=2" />
@@ -14,6 +115,12 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <noscript>
+    <div style="max-width:860px;margin:24px auto;padding:20px;font-family:system-ui,sans-serif;line-height:1.6;">
+      <h1>Healthcare Interoperability Explorer — TEFCA/QHIN, FHIR APIs &amp; DirectTrust</h1>
+      <p>Enable JavaScript to use the interactive diagrams, Basic/Advanced view slider, and step-by-step walkthroughs explaining how Hospitals (Health Systems), Doctor's Offices (Ambulatory Clinics), Rehab/Nursing Homes (LTPAC), and Patients exchange medical records across TEFCA/QHIN, HL7 FHIR R4 APIs, and DirectTrust.</p>
+    </div>
+  </noscript>
   <div class="app-shell" data-network="tefca">
     <!-- Top Header -->
     <header class="topbar">

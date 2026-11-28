@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://muhammadc.github.io/healthcare-interop-explorer/sitemap.xml
