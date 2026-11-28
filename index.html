@@ -46,7 +46,7 @@
             <span class="net-dot net-dot--fhir"></span>
             <span class="net-tab-label">
               <strong>FHIR APIs</strong>
-              <small>Direct REST</small>
+              <small>App-to-EHR REST</small>
             </span>
           </button>
           <button class="net-tab" data-net="direct" role="tab" aria-selected="false">
@@ -167,6 +167,12 @@
             <span class="pspec-pill"><strong id="pSpecModel">Individual Access Services</strong></span>
             <span class="pspec-pill">Identity: <strong id="pSpecIdentity">NIST 800-63-3 IAL2 + AAL2</strong></span>
             <span class="pspec-pill">Credential: <strong id="pSpecCredential">CSP OIDC Token + JWKS</strong></span>
+          </div>
+
+          <!-- Compact Single-Line FHIR Reality Strip (only shown on FHIR tab in Org-to-Org mode) -->
+          <div class="fhir-reality-strip is-hidden" id="fhirRealityStrip">
+            <span class="freal-pill freal-pill--primary"><strong>Real-World FHIR:</strong> 3rd-Party Apps &amp; Point Solutions &rarr; EHR</span>
+            <span class="freal-pill" id="fhirOrgCaveat">Direct EHR-to-EHR: <strong>Rare Today</strong> (mediated via 3rd-party app / marketplace or future TEFCA Facilitated FHIR)</span>
           </div>
 
           <!-- SVG Architecture Stage -->
@@ -295,9 +301,9 @@
           <p>Voluntary Common Agreement v2.1 and RCE Directory across <strong>Designated QHINs</strong> (11 as of 2026). Helps participating orgs locate records when prior care sites are unknown, sets contractual response duties for qualifying <code>T-TRTMNT</code> &amp; <code>T-IAS</code> requests, and scales <strong>Facilitated FHIR</strong>—operating alongside <strong>Carequality</strong> (not a QHIN), which still carries major live query volume.</p>
         </article>
         <article class="together-card together-card--fhir">
-          <span class="together-tag">RESTful API &amp; Data-Model Framework</span>
+          <span class="together-tag">App-to-EHR REST &amp; Data-Model Layer</span>
           <h3>FHIR APIs</h3>
-          <p>HL7 FHIR R4 paired with <strong>US Core</strong> (for USCDI data classes), <strong>SMART App Launch</strong>, and <strong>Bulk FHIR</strong> powers discrete clinical and patient apps today—operating independently or inside governed networks like Facilitated FHIR (with LTPAC PACIO profiles still emerging).</p>
+          <p>HL7 FHIR R4 paired with <strong>US Core</strong> (USCDI), <strong>SMART App Launch v2</strong>, and <strong>Bulk FHIR</strong> primarily connects <strong>3rd-party point solutions</strong> (care coordination, ambient AI, prior auth, embedded SMART apps) and <strong>patient apps</strong> to an EHR today. Direct EHR-to-EHR org exchange remains rare until <strong>TEFCA Facilitated FHIR + UDAP</strong> matures.</p>
         </article>
         <article class="together-card together-card--direct">
           <span class="together-tag">Addressed Store-and-Forward Push</span>
@@ -578,24 +584,24 @@
               <button id="copyPromptBtn" class="copy-btn" type="button">Copy</button>
             </div>
             <pre class="code-block prompt-code" id="promptCodeBlock">Prompt:
-Build a zero-build, static (vanilla HTML/CSS/JS) animated visual explainer website teaching how healthcare interoperability works across TEFCA / QHIN, FHIR APIs, and Direct / DirectTrust—plus a Compare view framing them as complementary layers rather than an either-or choice.
+Build a zero-build, static (vanilla HTML/CSS/JS) animated practitioner explainer teaching how healthcare interoperability actually works across TEFCA / QHIN, FHIR APIs, and Direct / DirectTrust—plus a Compare view framing them as complementary layers with real-world operational realism.
 
 Core Capabilities &amp; Architecture:
-- Networks &amp; Navigation: Topbar tabs ordered TEFCA / QHIN → FHIR APIs → DirectTrust → Compare, plus a Light / Dark mode toggle (adapting both UI and SVG palettes) and a Legacy Fax 404 Easter egg modal with synthesized 14.4 kbps dial/DTMF/modem/paper-jam/SIT audio and mute toggle.
-- Orthogonal Controls: Prominent FROM / TO participant selectors with a swap button across 4 core actors—Health System (Acute), Ambulatory Clinic, LTPAC (SNF / Post-Acute), and Patient / Consumer—paired with 3 inspection lenses:
-  1. Data Movement (clinical triggers, hops, payloads, and patient-initiated pulls vs. pushes)
-  2. Trust &amp; Security (contractual vs. regulatory trust, PKI/mTLS, OAuth 2.0 / SMART / UDAP, S/MIME, and MDNs)
-  3. Directories &amp; Discovery (RCE Directory Service + local MPI/RLS, ONC g(10) service base URLs / CHPL / Lantern / .well-known, and DirectTrust Aggregated Directory + DNS CERT/LDAP + DNS MX)
-- Illustrated Animated SVG Stage: Custom vector actor silhouettes across architectural swimlanes, multi-QHIN peer mesh indicator, animated directional packets &amp; status badges layered cleanly above dimmed cards, symmetric horizontal mirroring when Patient is the receiver, playback controls (Play/Pause, Prev/Next, 1x/1.5x speed, clickable step rail, and ←/→/Space keyboard shortcuts), and click-to-inspect Actor Inspector.
-- Progressive Disclosure: Calm single-screen workspace keeping technical depth one click away inside a collapsible "Under the Hood" wire drawer (clearly marked Illustrative) and an in-place Actor Inspector ("← Back to Step").
-- Compare View: Side-by-side capability matrix, Operational Reality by Core Actor, ONC pacing factors, Companion Channels &amp; Legal Frameworks (HL7 v2 / CMS hospital ADT alerts, Information Blocking 45 CFR Part 171 + TEFCA Manner Exception, transport vs. clinical usability/write-back, and standards vs. networks), and Learn More authoritative links.
-- Onboarding, Mobile &amp; Deep Links: One-time first-load spotlight orientation tour (localStorage, replayable via [about] or ?tour=1), shareable query-parameter deep links (?net, ?lens, ?sender, ?receiver, ?step, ?theme, ?fax, ?about, ?tour), and mobile-friendly responsive layout with a touch-pannable auto-centering SVG diagram and sticky Compare column.
+- Networks &amp; Navigation: Topbar tabs ordered TEFCA / QHIN → FHIR APIs (App-to-EHR REST) → DirectTrust → Compare, plus a Light / Dark mode toggle (adapting both UI and SVG palettes) and a Legacy Fax 404 Easter egg modal with cross-browser synthesized 14.4 kbps modem audio and mute control.
+- Orthogonal Controls: FROM / TO participant selectors with swap across 4 core actors—Health System (Acute), Ambulatory Clinic, LTPAC (SNF / Post-Acute), and Patient / Consumer—paired with 3 lenses:
+  1. Data Movement (clinical triggers, hops, payloads, patient-initiated pulls vs. pushes)
+  2. Trust &amp; Security (statutory mandates vs. contractual flow-downs vs. voluntary profiles; PKI/mTLS, OAuth 2.0 / SMART v2 / HL7 FAST UDAP, wrapped S/MIME, two-stage MDNs)
+  3. Directories &amp; Discovery (RCE Directory Service + local MPI/RLS; 45 CFR §170.404 g(10) Endpoint Bundles / CHPL / Lantern / .well-known; DirectTrust Aggregated Directory + RFC 4398 DNS CERT TYPE37 + DNS MX)
+- Illustrated Animated SVG Stage: Custom actor silhouettes across swimlanes, multi-QHIN peer mesh indicator, animated directional packets &amp; badges, symmetric mirroring for Patient receiver mode, App-to-EHR reality banner &amp; badges showing that production FHIR is predominantly 3rd-party point solutions/patient apps → EHR (not direct EHR-to-EHR), playback controls (Play/Pause, Prev/Next, 1x/1.5x, step rail, ←/→/Space shortcuts), and click-to-inspect Actor Inspector.
+- Progressive Disclosure (Validator-Grade Depth): Collapsible "Under the Hood" wire drawer badged Schema-Valid (Redacted) vs. Illustrative (Abbreviated) with real FHIR R4 / US Core JSON, IHE ITI-55/38/39/40/41 &amp; SAML 2.0 XML, HL7 FAST UDAP DCR payloads, RFC 5751/3798 MIME/MDNs, and dig TYPE37/MX outputs—paired with a collapsible "Real-World Failure Mode" drawer per critical hop showing exact wire error artifacts and remediation owners.
+- Compare View: Side-by-side capability matrix, 4×3 Actor-to-Network Production Maturity Matrix (Ubiquitous / Vendor-Gated / Emerging or Rare) eliminating false symmetry, ONC pacing factors, Companion Channels &amp; Distinct Legal Frameworks (42 CFR §482.24(d) HL7 v2 ADTs, 45 CFR Parts 170–172 including §171.403(c)'s FHIR carve-out, 42 CFR Part 2), and authoritative links.
+- Onboarding, Mobile, CI &amp; Deep Links: First-load spotlight tour (localStorage, replayable via [about] or ?tour=1), shareable URL query params, responsive mobile layout with touch-pannable auto-centering SVG, Safari-compatible favicons, and automated GitHub Actions CI verifying JS syntax, DOM parity, xmllint XML well-formedness, and HL7 validator_cli.jar FHIR R4 + US Core 6.1.0 conformance.
 
 Key Iterative Edits (Summary):
-1. Layout &amp; Polish: Added Light/Dark theme, stronger FROM/TO + lens controls, progressive-disclosure drawers, one-time orientation tour, and custom browser favicons.
-2. Patient Access &amp; Framing: Promoted Patient/Consumer to a first-class actor with dedicated 3-lens flows and symmetric SVG mirroring; framed TEFCA, FHIR, and Direct as complementary layers with authoritative sources.
-3. Mobile &amp; Easter Egg: Made the layout mobile-friendly (compact header, pannable auto-centering diagram, fixed SVG badge &amp; [about] overlaps) and added the Legacy Fax 404 modal with cross-browser synthesized modem audio.
-4. Independent Technical &amp; Regulatory Review (Gemini 4 &amp; Copilot): Audited and tightened specs across all flows—fixing Direct MDN headers, DNS CERT, SMTP ports, S/MIME wrapping, and org cert SANs; correcting UDAP registration, US Core MedicationRequest, and cross-org FHIR patient matching; distinguishing voluntary contractual TEFCA rules from federal Information Blocking/ONC/CMS/HIPAA frameworks; adding HL7 v2/ADT context; and labeling wire traces and named vendors as illustrative.</pre>
+1. UX, Mobile &amp; Easter Egg: Added Light/Dark theme, progressive-disclosure drawers, first-load orientation tour, mobile-pannable diagram, Safari favicons, and Legacy Fax 404 modal with synthesized modem audio.
+2. Patient Access &amp; Complementary Framing: Promoted Patient/Consumer to a first-class actor with 3-lens flows and symmetric SVG mirroring; framed TEFCA, FHIR, and Direct as complementary layers with authoritative references.
+3. Practitioner Spec &amp; Regulatory Audit: Rewrote all wire snippets to schema-valid FHIR R4/US Core, IHE/SAML/Direct XDR XML, UDAP DCR, RFC MIME/MDNs, and dig outputs; separated statutory mandates (45 CFR Parts 170–172, 42 CFR Part 2 / §482.24(d)) from TEFCA v2.1/SOP contractual flow-downs; added 19 real-world failure modes with error artifacts + remediation owners, a 4×3 Production Maturity Matrix, and an automated CI verification pipeline (verify-wire-artifacts.mjs + xmllint + validator_cli.jar).
+4. App-to-EHR FHIR Realism: Reframed FHIR org views around 3rd-party apps &amp; point solutions connecting into EHRs (with a dedicated reality strip, node badges, and split maturity notes) to make clear direct EHR-to-EHR FHIR remains rare today.</pre>
           </div>
         </details>
         <div class="about-footer">

@@ -582,10 +582,14 @@ window.InteropDiagram = (function () {
             displayIcon = "patient";
           } else if (senderProfile) {
             displayTitle = senderProfile.label;
-            displaySub = senderProfile.subLabel;
+            displaySub = network.id === "fhir" && !isPatientFlow
+              ? "Care Team via 3rd-Party App"
+              : senderProfile.subLabel;
             displayIcon = senderProfile.id;
             if (network.id === "tefca" && senderProfile.subparticipantBadge) {
               subBadgeText = senderProfile.subparticipantBadge;
+            } else if (network.id === "fhir" && !isPatientFlow) {
+              subBadgeText = "Via 3rd-Party App / Point Solution";
             }
           }
         } else if (node.dynamicRole === "receiver") {
@@ -596,6 +600,8 @@ window.InteropDiagram = (function () {
             displayIcon = targetProfile.id;
             if (network.id === "tefca" && targetProfile.subparticipantBadge) {
               subBadgeText = targetProfile.subparticipantBadge;
+            } else if (network.id === "fhir" && targetProfile.id === "ltpac") {
+              subBadgeText = "No g(10) Mandate • Rare FHIR";
             }
           }
         }

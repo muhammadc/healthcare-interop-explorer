@@ -69,6 +69,9 @@
   const pSpecIdentity = document.getElementById("pSpecIdentity");
   const pSpecCredential = document.getElementById("pSpecCredential");
 
+  const fhirRealityStrip = document.getElementById("fhirRealityStrip");
+  const fhirOrgCaveat = document.getElementById("fhirOrgCaveat");
+
   const stepRail = document.getElementById("stepRail");
   const prevStepBtn = document.getElementById("prevStepBtn");
   const nextStepBtn = document.getElementById("nextStepBtn");
@@ -417,13 +420,17 @@
       metaEntries["Common Systems"] = ctx.careOrg.edgeExamples;
       metaEntries["Patient Portal"] = ctx.careOrg.patientPortalName;
     } else if (!patientFlow && node.dynamicRole === "sender") {
-      title = `${ctx.sender.label} (Sender)`;
+      title = network.id === "fhir"
+        ? `${ctx.sender.label} (via 3rd-Party App / Point Solution)`
+        : `${ctx.sender.label} (Sender)`;
       subtitle = `${ctx.sender.subLabel} • ${ctx.sender.edgeSystem}`;
       desc = `${node.desc} ${ctx.sender.onboardingReality}`;
       metaEntries["Common Systems"] = ctx.sender.edgeExamples;
       metaEntries["Network Fit"] = ctx.sender.capabilities[network.id];
     } else if (!patientFlow && node.dynamicRole === "receiver") {
-      title = `${ctx.receiver.label} (Receiver)`;
+      title = network.id === "fhir"
+        ? `${ctx.receiver.label} (Source EHR)`
+        : `${ctx.receiver.label} (Receiver)`;
       subtitle = `${ctx.receiver.subLabel} • ${ctx.receiver.edgeSystem}`;
       desc = `${node.desc} ${ctx.receiver.onboardingReality}`;
       metaEntries["Common Systems"] = ctx.receiver.edgeExamples;
@@ -476,6 +483,18 @@
     }
     patientSpecStrip.classList.toggle("is-hidden", !patientFlow);
 
+    if (fhirRealityStrip) {
+      const showFhirReality = network.id === "fhir" && !patientFlow;
+      fhirRealityStrip.classList.toggle("is-hidden", !showFhirReality);
+      if (showFhirReality && fhirOrgCaveat) {
+        if (state.receiverId === "ltpac") {
+          fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR &amp; LTPAC FHIR: Rare Today</strong> (no federal g(10) mandate for LTPAC; most FHIR runs via 3rd-party apps &rarr; Acute/Amb. EHRs)";
+        } else {
+          fhirOrgCaveat.innerHTML = "Direct EHR-to-EHR: <strong>Rare Today</strong> (usually mediated by a 3rd-party app / marketplace, or future TEFCA Facilitated FHIR)";
+        }
+      }
+    }
+
     // Step Rail
     renderStepRail(steps);
 
@@ -494,7 +513,9 @@
     });
 
     const noteKey = network.id === "direct" ? "directNote" : network.id === "tefca" ? "tefcaNote" : "fhirNote";
-    settingCalloutTitle.textContent = `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel}`;
+    settingCalloutTitle.textContent = network.id === "fhir" && !patientFlow
+      ? `${ctx.sender.shortLabel} (via 3rd-Party App) → ${ctx.receiver.shortLabel} EHR`
+      : `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel}`;
     settingCalloutBody.textContent = ctx.scenario[noteKey];
 
     // Collapsible Under-the-Hood Wire Preview

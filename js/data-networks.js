@@ -1339,11 +1339,11 @@ window.INTEROP_NETWORKS = (function () {
     fhir: {
       id: "fhir",
       name: "FHIR APIs",
-      chip: "HL7 FHIR R4 • RESTful APIs",
-      headline: "Discrete Resource Exchange via FHIR R4, US Core, SMART & UDAP",
+      chip: "HL7 FHIR R4 • App-to-EHR REST",
+      headline: "Discrete Resource APIs (Mostly 3rd-Party Apps & Patient Access → EHR)",
       summaries: {
-        data: "RESTful JSON API framework (HL7 FHIR R4 base standard, profiled by US Core for USCDI data classes, plus Bulk FHIR $export and Subscriptions). Operates independently or within governed networks like TEFCA Facilitated FHIR.",
-        trust: "HTTPS (modern TLS) with OAuth 2.0 / SMART App Launch v2 and SMART Backend Services (note: ONC §170.315(g)(10) certifies Backend Services for Bulk FHIR $export; cross-org single-patient queries require bilateral registration or a UDAP trust network).",
+        data: "RESTful JSON API framework (HL7 FHIR R4 + US Core for USCDI, Bulk $export, Subscriptions). In production today, FHIR is overwhelmingly App-to-EHR (3rd-party clinical point solutions, SMART apps, patient apps)—direct EHR-to-EHR exchange remains rare until TEFCA Facilitated FHIR matures.",
+        trust: "HTTPS (modern TLS) with OAuth 2.0 / SMART App Launch v2 and SMART Backend Services (note: ONC §170.315(g)(10) certifies Backend Services for Bulk FHIR $export; cross-org single-patient queries require bilateral app marketplace registration or a UDAP trust network).",
         directory: "Developers of §170.315(g)(10) certified APIs publish service base URLs (surfaced via CHPL and monitored by ONC Lantern), alongside CMS NPPES, emerging HL7 FAST NDH, and live server self-discovery at /.well-known and /metadata.",
         patient: "Supported under ONC §170.315(g)(10) for certified acute/ambulatory EHRs (and separately for payers under CMS rules). Patients authorize consumer apps via the provider's portal login (OAuth 2.0 + PKCE) or emerging UDAP Tiered OAuth."
       },
@@ -1466,15 +1466,15 @@ window.INTEROP_NETWORKS = (function () {
           h: 78,
           layer: "RESTful API Plane",
           icon: "code",
-          pill: "FHIR Client App",
-          title: "FHIR Client / Engine",
-          subtitle: "SMART App or Backend Service",
-          desc: "Initiating software client (embedded SMART app, care-coordination tool, or backend integration service) that handles OAuth 2.0 authentication, patient matching, HTTPS REST calls, and discrete FHIR JSON parsing.",
+          pill: "3rd-Party FHIR App",
+          title: "3rd-Party App / Point Solution",
+          subtitle: "SMART / Care-Coord / AI / Middleware",
+          desc: "In real-world production, most FHIR traffic originates from 3rd-party clinical apps and point solutions (care coordination, ambient AI, prior auth, CDS, population health, or embedded SMART apps registered in an EHR vendor marketplace like Epic Showroom, Oracle Code, or athenahealth Marketplace)—not direct EHR-to-EHR calls.",
           meta: {
-            "Illustrative Examples": "SMART on FHIR Care Apps, EHR Interop Engines, Population Health Platforms, PACIO Apps",
+            "Common Point Solutions": "Care-Coordination Platforms, Ambient AI Scribes, Prior Auth / CDS, Population Health & Embedded SMART Apps",
+            "How They Connect": "Bilateral registration in EHR vendor app marketplaces (or emerging HL7 FAST UDAP / TEFCA Facilitated FHIR)",
             "Protocols": "HTTPS (modern TLS), RESTful FHIR R4 (GET/POST/PUT), Bulk FHIR ($export), Subscriptions",
-            "Auth Method": "Asymmetric private_key_jwt (Backend) or OAuth PKCE (User-facing SMART)",
-            "Read vs Write": "Production cross-org FHIR today is overwhelmingly read/pull; cross-org write-back is rare."
+            "Read vs Write": "Production FHIR is overwhelmingly App-to-EHR read/pull; direct cross-org EHR write-back is rare."
           }
         },
         {
@@ -1505,14 +1505,14 @@ window.INTEROP_NETWORKS = (function () {
           layer: "Clinical Organization Plane",
           icon: "org",
           dynamicRole: "sender",
-          pill: "API Consumer / Trigger",
-          title: "Initiating Organization",
-          subtitle: "Consuming EHR / Care App",
-          desc: "Care organization initiating a FHIR API request—matching the patient on the target server and pulling discrete clinical resources (where bilateral registration or UDAP/Facilitated FHIR trust exists).",
+          pill: "Care Team (via App)",
+          title: "Consuming Care Team",
+          subtitle: "Using 3rd-Party App / SMART View",
+          desc: "Direct EHR-to-EHR FHIR between unaffiliated care organizations is rare today. Instead, clinicians typically consume another EHR's FHIR data through a 3rd-party point solution, care-coordination platform, or embedded SMART app registered with the target EHR developer.",
           meta: {
-            "Role": "FHIR API Consumer / Initiating Care Team",
-            "Edge Interface": "Native EHR FHIR Client, SMART App Launch, or Integration Engine",
-            "Value": "Retrieves discrete coded JSON fields (meds, labs, allergies) rather than monolithic documents."
+            "Real-World Pattern": "App-to-EHR (via 3rd-party point solution), NOT native EHR-to-EHR FHIR",
+            "Org-to-Org Alternative": "TEFCA / Carequality (XCPD/XCA), DirectTrust, and HL7 v2 ADTs carry most direct org-to-org traffic today",
+            "Value": "Surfaces discrete coded JSON fields (meds, labs, allergies) inside point solutions."
           }
         },
         {
@@ -2036,26 +2036,26 @@ window.INTEROP_NETWORKS = (function () {
         dimension: "Role in the Ecosystem",
         direct: "Targeted transitions, referrals, SNF admission packets, and replacing fax when the recipient organization is known.",
         tefca: "Voluntary national trust &amp; governance floor—locating prior records when care sites are unknown and scaling Facilitated FHIR (alongside Carequality's ongoing live volume).",
-        fhir: "Discrete API and data-model layer for SMART clinical apps, med reconciliation, Bulk analytics, and consumer health apps (rare in LTPAC today)."
+        fhir: "<strong>Primarily App-to-EHR today:</strong> connects 3rd-party clinical point solutions (care coordination, ambient AI, prior auth, embedded SMART apps), patient apps, and Bulk <code>$export</code> analytics to an EHR. Direct org-to-org EHR-to-EHR FHIR remains rare until TEFCA Facilitated FHIR + UDAP matures."
       }
     ],
     maturityMatrix: [
       {
         actor: "Health System (Acute / Hospital)",
         tefca: { level: "Vendor-Gated", detail: "High momentum via Epic Nexus, Oracle & eHealth Exchange; Carequality still carries large parallel volume." },
-        fhir: { level: "Ubiquitous", detail: "§170.315(g)(10) patient & SMART apps are ubiquitous; cross-org B2B single-patient FHIR remains bilateral or UDAP-gated." },
+        fhir: { level: "Ubiquitous", detail: "App-to-EHR & Patient g(10): Ubiquitous via 3rd-party SMART/marketplace point solutions & Bulk $export. Direct EHR-to-EHR org exchange: Rare (bilateral or UDAP-gated)." },
         direct: { level: "Ubiquitous", detail: "Production workhorse for discharge summaries & referrals alongside 42 CFR §482.24(d) HL7 v2 ADT notifications." }
       },
       {
         actor: "Ambulatory Clinic (Outpatient)",
         tefca: { level: "Vendor-Gated", detail: "Depends on cloud EHR vendor QHIN (e.g., eClinicalWorks, CommonWell) or regional HIE Subparticipant enablement." },
-        fhir: { level: "Vendor-Gated", detail: "Certified cloud EHRs expose patient g(10) URLs; clinic-initiated cross-org B2B FHIR remains heavily vendor-gated." },
+        fhir: { level: "Vendor-Gated", detail: "App-to-EHR & Patient g(10): Hosted via cloud EHR developer marketplaces & point solutions. Direct clinic-to-hospital EHR-to-EHR FHIR: Rare today." },
         direct: { level: "Ubiquitous", detail: "Core daily clinical inbox for referrals, consult notes, lab results, and 7-day TCM discharge handoffs." }
       },
       {
         actor: "LTPAC (SNF / Home Health / Rehab)",
         tefca: { level: "Vendor-Gated", detail: "Growing Subparticipant access via post-acute QHINs (Kno2, Netsmart) & state HIEs, but still trails acute coverage." },
-        fhir: { level: "Emerging / Rare", detail: "Excluded from HITECH (no §170.315(g)(10) mandate); production LTPAC FHIR servers & HL7 PACIO endpoints remain rare." },
+        fhir: { level: "Emerging / Rare", detail: "Excluded from HITECH (no §170.315(g)(10) mandate); both App-to-EHR and direct EHR-to-EHR LTPAC FHIR servers & PACIO endpoints remain rare." },
         direct: { level: "Ubiquitous", detail: "Primary electronic channel replacing fax for SNF admissions, medication orders, and care transitions." }
       },
       {
@@ -2071,7 +2071,7 @@ window.INTEROP_NETWORKS = (function () {
         sub: "High IT maturity • Enterprise EHR & Interface Engine",
         bullets: [
           "<strong>TEFCA / QHIN (Vendor-Gated):</strong> TEFCA-connected systems often join as direct Participants (illustrative: Epic Nexus, Oracle, eHealth Exchange), answering qualifying vetted <code>T-TRTMNT</code> &amp; <code>T-IAS</code> queries.",
-          "<strong>FHIR APIs (Ubiquitous g(10) / B2B Gated):</strong> Runs ONC <code>§170.315(g)(10)</code> certified FHIR R4 gateways (US Core / USCDI), SMART apps, and Bulk FHIR (<code>$export</code>); cross-org single-patient B2B still needs bilateral/UDAP trust.",
+          "<strong>FHIR APIs (Ubiquitous for Apps / Rare EHR-to-EHR):</strong> Runs ONC <code>§170.315(g)(10)</code> gateways powering 3rd-party SMART/marketplace point solutions, patient apps, and Bulk <code>$export</code>—while direct org-to-org EHR exchange still runs on TEFCA/Carequality, Direct, and HL7 v2.",
           "<strong>Direct &amp; HL7 v2 (Ubiquitous):</strong> High-volume Direct discharge pushes plus CMS-mandated HL7 v2 ADT event notifications (42 CFR §482.24(d))."
         ]
       },
@@ -2080,7 +2080,7 @@ window.INTEROP_NETWORKS = (function () {
         sub: "Cloud EHR-dependent • Lean local IT staff",
         bullets: [
           "<strong>TEFCA / QHIN (Vendor-Gated):</strong> Participating clinics onboard as <em>Subparticipants</em> only where their EHR vendor QHIN or regional HIE enables TEFCA.",
-          "<strong>FHIR APIs (Vendor-Gated):</strong> Relies on certified API developer-hosted FHIR service base URLs for patient access and vendor-curated embedded SMART apps.",
+          "<strong>FHIR APIs (Vendor-Gated App-to-EHR):</strong> Connects to 3rd-party point solutions (ambient AI, care coordination, patient apps) through the cloud EHR vendor's FHIR gateway &amp; marketplace—not direct EHR-to-EHR queries.",
           "<strong>Direct Messaging (Ubiquitous):</strong> Everyday channel for specialist referrals, consult notes, and 7-day TCM discharge summaries."
         ]
       },
