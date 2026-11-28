@@ -445,7 +445,14 @@
       <div class="fax-modal" id="faxModalCard">
         <div class="fax-modal-top">
           <span class="fax-code-badge">HTTP 404 &bull; 14.4 KBPS ANALOG</span>
-          <button id="faxCloseBtn" class="fax-close-btn" aria-label="Close Fax Modal">&times;</button>
+          <div class="fax-modal-top-actions">
+            <button id="faxMuteBtn" class="fax-mute-btn" type="button" aria-pressed="false" title="Mute / Unmute Fax Modem Sound">
+              <svg id="faxSoundOnIcon" viewBox="0 0 20 20" fill="none"><path d="M4 8h3l4-3.5v11L7 12H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 7.5a3.5 3.5 0 0 1 0 5M16.2 5.5a6.5 6.5 0 0 1 0 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <svg id="faxSoundOffIcon" class="is-hidden" viewBox="0 0 20 20" fill="none"><path d="M4 8h3l4-3.5v11L7 12H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m14 8 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span id="faxMuteLabel">Sound On</span>
+            </button>
+            <button id="faxCloseBtn" class="fax-close-btn" aria-label="Close Fax Modal">&times;</button>
+          </div>
         </div>
 
         <div class="fax-hero">

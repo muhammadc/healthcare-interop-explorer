@@ -27,6 +27,7 @@
     speed: 1,
     playTimer: null,
     faxAttempts: 0,
+    faxMuted: false,
     tourActive: false,
     tourIndex: 0
   };
@@ -108,6 +109,10 @@
   const faxRedialBtn = document.getElementById("faxRedialBtn");
   const faxModemLine = document.getElementById("faxModemLine");
   const faxToast = document.getElementById("faxToast");
+  const faxMuteBtn = document.getElementById("faxMuteBtn");
+  const faxSoundOnIcon = document.getElementById("faxSoundOnIcon");
+  const faxSoundOffIcon = document.getElementById("faxSoundOffIcon");
+  const faxMuteLabel = document.getElementById("faxMuteLabel");
   const faxJumpBtns = document.querySelectorAll(".fax-jump");
 
   // About Modal
@@ -571,30 +576,258 @@
       .join("");
   }
 
-  /* ---------- Fax 404 Easter Egg ---------- */
+  /* ---------- Fax 404 Easter Egg + Web Audio Modem Synthesizer ---------- */
   const FAX_MESSAGES = [
-    { modem: "DIAL TONE → *BEEP BOOP SCREEEEECH* → BUSY SIGNAL (486)", toast: "Attempt 1 of 3 FAILED: Line busy at receiving nursing station." },
-    { modem: "CONNECT 14400 → PAGE 12 OF 47 → *CRUNCH* PAPER JAM IN TRAY 2", toast: "Attempt 2 of 3 FAILED: Paper jam in Tray 2 (page 12 upside down)." },
-    { modem: "HTTP 404 → NO CARRIER → TONER LOW — PLEASE RE-FAX COVER SHEET", toast: "Attempt 3 of 3 FAILED: Analog retries exhausted. Try DirectTrust, TEFCA, or FHIR!" }
+    { sound: "busy", modem: "DIAL TONE → *BEEP BOOP SCREEEEECH* → BUSY SIGNAL (486)", toast: "Attempt 1 of 3 FAILED: Line busy at receiving nursing station." },
+    { sound: "jam", modem: "CONNECT 14400 → PAGE 12 OF 47 → *CRUNCH* PAPER JAM IN TRAY 2", toast: "Attempt 2 of 3 FAILED: Paper jam in Tray 2 (page 12 upside down)." },
+    { sound: "sit", modem: "HTTP 404 → NO CARRIER → TONER LOW — PLEASE RE-FAX COVER SHEET", toast: "Attempt 3 of 3 FAILED: Analog retries exhausted. Try DirectTrust, TEFCA, or FHIR!" }
   ];
 
-  function openFaxModal() {
+  let faxAudioCtx = null;
+  let activeFaxNodes = [];
+
+  function getFaxAudioCtx() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!faxAudioCtx) faxAudioCtx = new AudioCtx();
+    if (faxAudioCtx.state === "suspended") {
+      try { faxAudioCtx.resume(); } catch (_) {}
+    }
+    return faxAudioCtx;
+  }
+
+  function stopFaxAudio() {
+    activeFaxNodes.forEach((node) => {
+      try { node.stop(); } catch (_) {}
+      try { node.disconnect(); } catch (_) {}
+    });
+    activeFaxNodes = [];
+  }
+
+  function createNoiseBuffer(ctx, durationSec) {
+    const length = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    return buffer;
+  }
+
+  function scheduleTone(ctx, dest, freq, start, dur, amp = 0.25, type = "sine") {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(amp, start + 0.01);
+    gain.gain.setValueAtTime(amp, Math.max(start + 0.01, start + dur - 0.012));
+    gain.gain.linearRampToValueAtTime(0.0001, start + dur);
+    osc.connect(gain);
+    gain.connect(dest);
+    osc.start(start);
+    osc.stop(start + dur + 0.015);
+    activeFaxNodes.push(osc);
+    return osc;
+  }
+
+  function scheduleDualTone(ctx, dest, f1, f2, start, dur, amp = 0.2) {
+    scheduleTone(ctx, dest, f1, start, dur, amp, "sine");
+    scheduleTone(ctx, dest, f2, start, dur, amp, "sine");
+  }
+
+  function scheduleModemScreech(ctx, dest, start, dur) {
+    // 2100 Hz CED answer tone with subtle phase warble
+    const ced = ctx.createOscillator();
+    const cedLfo = ctx.createOscillator();
+    const cedLfoGain = ctx.createGain();
+    const cedGain = ctx.createGain();
+    ced.type = "sine";
+    ced.frequency.setValueAtTime(2100, start);
+    cedLfo.frequency.setValueAtTime(14, start);
+    cedLfoGain.gain.setValueAtTime(18, start);
+    cedLfo.connect(cedLfoGain);
+    cedLfoGain.connect(ced.frequency);
+
+    cedGain.gain.setValueAtTime(0.0001, start);
+    cedGain.gain.linearRampToValueAtTime(0.22, start + 0.02);
+    cedGain.gain.setValueAtTime(0.2, start + dur * 0.45);
+    cedGain.gain.linearRampToValueAtTime(0.0001, start + dur);
+    ced.connect(cedGain);
+    cedGain.connect(dest);
+    ced.start(start);
+    cedLfo.start(start);
+    ced.stop(start + dur + 0.02);
+    cedLfo.stop(start + dur + 0.02);
+    activeFaxNodes.push(ced, cedLfo);
+
+    // Classic V.21 / V.29 FSK carrier warble + filtered static screech
+    const carrierStart = start + dur * 0.28;
+    const carrierDur = dur * 0.72;
+    const carrier = ctx.createOscillator();
+    const mod = ctx.createOscillator();
+    const modGain = ctx.createGain();
+    const cGain = ctx.createGain();
+    carrier.type = "square";
+    carrier.frequency.setValueAtTime(1650, carrierStart);
+    mod.type = "square";
+    mod.frequency.setValueAtTime(28, carrierStart);
+    modGain.gain.setValueAtTime(240, carrierStart);
+    mod.connect(modGain);
+    modGain.connect(carrier.frequency);
+
+    const band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.setValueAtTime(1750, carrierStart);
+    band.Q.setValueAtTime(1.8, carrierStart);
+
+    cGain.gain.setValueAtTime(0.0001, carrierStart);
+    cGain.gain.linearRampToValueAtTime(0.16, carrierStart + 0.02);
+    cGain.gain.setValueAtTime(0.16, carrierStart + carrierDur - 0.03);
+    cGain.gain.linearRampToValueAtTime(0.0001, carrierStart + carrierDur);
+    carrier.connect(band);
+    band.connect(cGain);
+    cGain.connect(dest);
+    carrier.start(carrierStart);
+    mod.start(carrierStart);
+    carrier.stop(carrierStart + carrierDur + 0.02);
+    mod.stop(carrierStart + carrierDur + 0.02);
+    activeFaxNodes.push(carrier, mod);
+
+    // Analog telephone-band white noise hash (the iconic "shhhhhhh" modem hiss)
+    const noise = ctx.createBufferSource();
+    noise.buffer = createNoiseBuffer(ctx, carrierDur);
+    const nFilter = ctx.createBiquadFilter();
+    nFilter.type = "bandpass";
+    nFilter.frequency.setValueAtTime(1850, carrierStart);
+    nFilter.Q.setValueAtTime(0.95, carrierStart);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.0001, carrierStart);
+    nGain.gain.linearRampToValueAtTime(0.32, carrierStart + 0.03);
+    nGain.gain.setValueAtTime(0.28, carrierStart + carrierDur - 0.03);
+    nGain.gain.linearRampToValueAtTime(0.0001, carrierStart + carrierDur);
+    noise.connect(nFilter);
+    nFilter.connect(nGain);
+    nGain.connect(dest);
+    noise.start(carrierStart);
+    noise.stop(carrierStart + carrierDur + 0.02);
+    activeFaxNodes.push(noise);
+  }
+
+  function schedulePaperJam(ctx, dest, start) {
+    // Three crunchy mechanical gear stutters
+    [0, 0.14, 0.29].forEach((offset, i) => {
+      const t = start + offset;
+      const dur = 0.095;
+      scheduleTone(ctx, dest, 128 - i * 18, t, dur, 0.3, "sawtooth");
+      const noise = ctx.createBufferSource();
+      noise.buffer = createNoiseBuffer(ctx, dur);
+      const filt = ctx.createBiquadFilter();
+      filt.type = "bandpass";
+      filt.frequency.setValueAtTime(920 - i * 160, t);
+      filt.Q.setValueAtTime(1.4, t);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.34, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      noise.connect(filt);
+      filt.connect(gain);
+      gain.connect(dest);
+      noise.start(t);
+      noise.stop(t + dur + 0.01);
+      activeFaxNodes.push(noise);
+    });
+    // Sad descending fault tone
+    scheduleTone(ctx, dest, 440, start + 0.44, 0.14, 0.24, "triangle");
+    scheduleTone(ctx, dest, 310, start + 0.6, 0.26, 0.24, "triangle");
+  }
+
+  function playFaxSound(kind = "open") {
+    if (state.faxMuted) return;
+    const ctx = getFaxAudioCtx();
+    if (!ctx) return;
+    stopFaxAudio();
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.15, ctx.currentTime);
+    master.connect(ctx.destination);
+
+    let t = ctx.currentTime + 0.02;
+
+    if (kind === "open") {
+      // Brief US dial tone (350 + 440 Hz)
+      scheduleDualTone(ctx, master, 350, 440, t, 0.24, 0.22);
+      t += 0.28;
+      // 4 crisp DTMF digits (5-5-5-0 style)
+      [[770, 1336], [852, 1209], [697, 1477], [941, 1336]].forEach(([f1, f2]) => {
+        scheduleDualTone(ctx, master, f1, f2, t, 0.07, 0.2);
+        t += 0.095;
+      });
+      t += 0.05;
+      // Iconic 1100 Hz ITU-T T.30 fax CNG calling beep + short modem screech
+      scheduleTone(ctx, master, 1100, t, 0.28, 0.24, "sine");
+      t += 0.34;
+      scheduleModemScreech(ctx, master, t, 0.62);
+    } else if (kind === "busy") {
+      // Quick DTMF burst -> V.29 screech -> US Busy Signal (480 + 620 Hz)
+      [[697, 1209], [770, 1336], [852, 1477]].forEach(([f1, f2]) => {
+        scheduleDualTone(ctx, master, f1, f2, t, 0.065, 0.2);
+        t += 0.09;
+      });
+      t += 0.05;
+      scheduleModemScreech(ctx, master, t, 0.68);
+      t += 0.76;
+      scheduleDualTone(ctx, master, 480, 620, t, 0.25, 0.24);
+      scheduleDualTone(ctx, master, 480, 620, t + 0.42, 0.25, 0.24);
+    } else if (kind === "jam") {
+      // Modem handshake -> abrupt mechanical paper jam crunch!
+      scheduleModemScreech(ctx, master, t, 0.58);
+      t += 0.62;
+      schedulePaperJam(ctx, master, t);
+    } else if (kind === "sit") {
+      // Classic North American SIT tri-tone (913.8 -> 1370.6 -> 1776.7 Hz)
+      scheduleTone(ctx, master, 913.8, t, 0.27, 0.26, "sine");
+      scheduleTone(ctx, master, 1370.6, t + 0.28, 0.27, 0.26, "sine");
+      scheduleTone(ctx, master, 1776.7, t + 0.56, 0.33, 0.26, "sine");
+    }
+  }
+
+  function updateFaxMuteUI() {
+    if (!faxMuteBtn) return;
+    faxMuteBtn.classList.toggle("is-muted", state.faxMuted);
+    faxMuteBtn.setAttribute("aria-pressed", String(state.faxMuted));
+    faxSoundOnIcon.classList.toggle("is-hidden", state.faxMuted);
+    faxSoundOffIcon.classList.toggle("is-hidden", !state.faxMuted);
+    faxMuteLabel.textContent = state.faxMuted ? "Muted" : "Sound On";
+  }
+
+  function openFaxModal(withSound = false) {
     state.faxAttempts = 0;
     faxModemLine.textContent = "DIAL TONE → *BEEP BOOP SCREEEEECH* → LINE BUSY";
     faxToast.textContent = "Status: Waiting on analog phone line (Attempt 0 of 3)...";
     faxRedialBtn.textContent = "Try Redialing (14.4 kbps)";
     faxModal.classList.remove("is-hidden");
+    updateFaxMuteUI();
+    if (withSound) playFaxSound("open");
   }
 
   function closeFaxModal() {
+    stopFaxAudio();
     faxModal.classList.add("is-hidden");
   }
 
-  faxEasterEggBtn.addEventListener("click", openFaxModal);
+  faxEasterEggBtn.addEventListener("click", () => openFaxModal(true));
   faxCloseBtn.addEventListener("click", closeFaxModal);
   faxModal.addEventListener("click", (e) => {
     if (e.target === faxModal) closeFaxModal();
   });
+
+  if (faxMuteBtn) {
+    faxMuteBtn.addEventListener("click", () => {
+      state.faxMuted = !state.faxMuted;
+      if (state.faxMuted) stopFaxAudio();
+      updateFaxMuteUI();
+    });
+  }
 
   faxRedialBtn.addEventListener("click", () => {
     const idx = Math.min(state.faxAttempts, FAX_MESSAGES.length - 1);
@@ -606,6 +839,7 @@
     faxModalCard.classList.remove("is-shaking");
     void faxModalCard.offsetWidth;
     faxModalCard.classList.add("is-shaking");
+    playFaxSound(msg.sound);
   });
 
   faxJumpBtns.forEach((btn) => {
