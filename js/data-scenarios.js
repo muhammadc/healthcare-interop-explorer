@@ -9,6 +9,7 @@ window.INTEROP_SCENARIOS = (function () {
   const CARE_SETTINGS = {
     health_system: {
       id: "health_system",
+      slug: "health-system",
       label: "Health System",
       shortLabel: "Health System",
       subLabel: "Acute / Hospital EHR",
@@ -40,6 +41,7 @@ window.INTEROP_SCENARIOS = (function () {
     },
     ambulatory: {
       id: "ambulatory",
+      slug: "ambulatory",
       label: "Ambulatory Clinic",
       shortLabel: "Ambulatory",
       subLabel: "Outpatient / Specialty EHR",
@@ -72,6 +74,7 @@ window.INTEROP_SCENARIOS = (function () {
     },
     ltpac: {
       id: "ltpac",
+      slug: "ltpac",
       label: "LTPAC Facility",
       shortLabel: "LTPAC",
       subLabel: "SNF / Home Health / Rehab",
@@ -104,6 +107,7 @@ window.INTEROP_SCENARIOS = (function () {
     },
     patient: {
       id: "patient",
+      slug: "patient",
       label: "Patient / Consumer",
       shortLabel: "Patient",
       subLabel: "Consumer Health App / Portal",

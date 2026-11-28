@@ -109,6 +109,9 @@ function validateFhirResource(id, res, depth = 0) {
     fail(id, `Unexpected FHIR resourceType '${res.resourceType}'`);
     return;
   }
+  if (res.id !== undefined && !/^[A-Za-z0-9\-\.]{1,64}$/.test(String(res.id))) {
+    fail(id, `FHIR R4 resource.id '${res.id}' violates [A-Za-z0-9\\-\\.]{1,64}`);
+  }
   stats.fhirResourcesValid += 1;
 
   switch (res.resourceType) {

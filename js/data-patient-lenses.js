@@ -90,7 +90,7 @@
           label: "RFC 5751 Wrapped VDT Outbound Direct Envelope",
           format: "RFC 5322 + RFC 5751 S/MIME",
           badge: "Illustrative (Abbreviated)",
-          code: `MIME-Version: 1.0\nDate: Fri, 27 Nov 2026 22:45:10 +0000\nMessage-ID: <vdt-20261127.8841@{{careOrg.id}}.direct.org>\nFrom: portal-vdt@{{careOrg.id}}.direct.org\nTo: eleanor.doe@phr-accredited.direct.org\nContent-Type: application/pkcs7-mime; smime-type=enveloped-data; name="smime.p7m"\nContent-Transfer-Encoding: base64\n\nMIAGCSqGSIb3DQEHA6CAMIACAQAxggGQMIIBjAIBADCB... [Abbreviated CMS EnvelopedData]\n# Inner wrapped message/rfc822 carries:\n# Disposition-Notification-Options: X-DIRECT-FINAL-DESTINATION-DELIVERY=optional,true`,
+          code: `MIME-Version: 1.0\nDate: Fri, 27 Nov 2026 22:45:10 +0000\nMessage-ID: <vdt-20261127.8841@{{careOrg.slug}}.direct.org>\nFrom: portal-vdt@{{careOrg.slug}}.direct.org\nTo: eleanor.doe@phr-accredited.direct.org\nContent-Type: application/pkcs7-mime; smime-type=enveloped-data; name="smime.p7m"\nContent-Transfer-Encoding: base64\n\nMIAGCSqGSIb3DQEHA6CAMIACAQAxggGQMIIBjAIBADCB... [Abbreviated CMS EnvelopedData]\n# Inner wrapped message/rfc822 carries:\n# Disposition-Notification-Options: X-DIRECT-FINAL-DESTINATION-DELIVERY=optional,true`,
           caption: "Under Delivery Notification in Direct v1.0 (§170.315(h)(2)), the final-destination delivery request rides inside `Disposition-Notification-Options` within the wrapped, signed message."
         }
       },
@@ -115,7 +115,7 @@
           label: "RFC 3798 Dispatched MDN from Consumer HISP",
           format: "multipart/report; report-type=disposition-notification",
           badge: "Schema-Valid (Redacted)",
-          code: `MIME-Version: 1.0\nDate: Fri, 27 Nov 2026 22:45:16 +0000\nMessage-ID: <mdn-vdt-8841@phr-accredited.direct.org>\nFrom: eleanor.doe@phr-accredited.direct.org\nTo: portal-vdt@{{careOrg.id}}.direct.org\nContent-Type: multipart/report; report-type=disposition-notification; boundary="mdn-vdt-8841"\n\n--mdn-vdt-8841\nContent-Type: message/disposition-notification\n\nReporting-UA: sta.phr-accredited.direct.org; DirectSTA 4.2\nFinal-Recipient: rfc822;eleanor.doe@phr-accredited.direct.org\nOriginal-Message-ID: <vdt-20261127.8841@{{careOrg.id}}.direct.org>\nDisposition: automatic-action/MDN-sent-automatically; dispatched\nX-DIRECT-FINAL-DESTINATION-DELIVERY:\n--mdn-vdt-8841--`,
+          code: `MIME-Version: 1.0\nDate: Fri, 27 Nov 2026 22:45:16 +0000\nMessage-ID: <mdn-vdt-8841@phr-accredited.direct.org>\nFrom: eleanor.doe@phr-accredited.direct.org\nTo: portal-vdt@{{careOrg.slug}}.direct.org\nContent-Type: multipart/report; report-type=disposition-notification; boundary="mdn-vdt-8841"\n\n--mdn-vdt-8841\nContent-Type: message/disposition-notification\n\nReporting-UA: sta.phr-accredited.direct.org; DirectSTA 4.2\nFinal-Recipient: rfc822;eleanor.doe@phr-accredited.direct.org\nOriginal-Message-ID: <vdt-20261127.8841@{{careOrg.slug}}.direct.org>\nDisposition: automatic-action/MDN-sent-automatically; dispatched\nX-DIRECT-FINAL-DESTINATION-DELIVERY:\n--mdn-vdt-8841--`,
           caption: "MDNs provide technical transport/disposition evidence—they do not prove the patient opened, read, or acted on the summary."
         }
       },
@@ -242,7 +242,7 @@
           label: "RFC 3798 MDN Disposition Payload",
           format: "message/disposition-notification",
           badge: "Schema-Valid (Redacted)",
-          code: `Reporting-UA: sta.{{careOrg.id}}.direct.org; DirectSTA 4.2\nFinal-Recipient: rfc822;{{careOrg.directAddress}}\nOriginal-Message-ID: <pat-fwd-9102@phr-accredited.direct.org>\nDisposition: automatic-action/MDN-sent-automatically; dispatched\nX-DIRECT-FINAL-DESTINATION-DELIVERY:`,
+          code: `Reporting-UA: sta.{{careOrg.slug}}.direct.org; DirectSTA 4.2\nFinal-Recipient: rfc822;{{careOrg.directAddress}}\nOriginal-Message-ID: <pat-fwd-9102@phr-accredited.direct.org>\nDisposition: automatic-action/MDN-sent-automatically; dispatched\nX-DIRECT-FINAL-DESTINATION-DELIVERY:`,
           caption: "Signed S/MIME and transport-level MDNs provide auditable disposition evidence compared to ordinary consumer email or analog fax."
         }
       }
@@ -294,7 +294,7 @@
           label: "FHIR R4 Endpoint Lookup Result for Provider Direct Address",
           format: "application/fhir+json (Endpoint)",
           badge: "Schema-Valid (Redacted)",
-          code: `{\n  "resourceType": "Endpoint",\n  "id": "provider-direct-{{careOrg.id}}",\n  "status": "active",\n  "connectionType": { "system": "http://terminology.hl7.org/CodeSystem/endpoint-connection-type", "code": "direct-project" },\n  "name": "{{careOrg.label}} Direct Intake",\n  "payloadType": [{ "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/endpoint-payload-type", "code": "any" }] }],\n  "address": "mailto:{{careOrg.directAddress}}"\n}`,
+          code: `{\n  "resourceType": "Endpoint",\n  "id": "provider-direct-{{careOrg.slug}}",\n  "status": "active",\n  "connectionType": { "system": "http://terminology.hl7.org/CodeSystem/endpoint-connection-type", "code": "direct-project" },\n  "name": "{{careOrg.label}} Direct Intake",\n  "payloadType": [{ "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/endpoint-payload-type", "code": "any" }] }],\n  "address": "mailto:{{careOrg.directAddress}}"\n}`,
           caption: "The DirectTrust Aggregated Directory is a national aggregated source for published Direct addresses contributed by accredited HISPs."
         }
       },
@@ -374,7 +374,7 @@
           label: "Illustrative CSP OIDC IAL2 Claims Payload (Non-Normative)",
           format: "application/json (OIDC JWT Claims)",
           badge: "Illustrative (Abbreviated)",
-          code: `{\n  "iss": "https://idp.accredited-csp.example",\n  "sub": "urn:uuid:8841-eleanor-doe-ial2",\n  "aud": "https://ias-app.example/callback",\n  "iat": 1795837700,\n  "exp": 1795838600,\n  "acr": "http://idmanagement.gov/ns/assurance/ial/2 http://idmanagement.gov/ns/assurance/aal/2",\n  "given_name": "Eleanor",\n  "family_name": "Doe",\n  "birthdate": "1948-06-14",\n  "address": { "postal_code": "44106", "country": "US" }\n}`,
+          code: `{\n  "iss": "https://idp.accredited-csp.example",\n  "sub": "urn:uuid:550e8400-e29b-41d4-a716-446655441102",\n  "aud": "https://ias-app.example/callback",\n  "iat": 1795837700,\n  "exp": 1795838600,\n  "acr": "http://idmanagement.gov/ns/assurance/ial/2 http://idmanagement.gov/ns/assurance/aal/2",\n  "given_name": "Eleanor",\n  "family_name": "Doe",\n  "birthdate": "1948-06-14",\n  "address": { "postal_code": "44106", "country": "US" }\n}`,
           caption: "Illustrative OIDC claims example: in common IAS implementations, a CSPAO-accredited CSP mints a signed identity assertion bound to the verified individual."
         }
       },
@@ -484,7 +484,7 @@
           label: "FHIR R4 Bundle Parsed by Consumer IAS Wallet",
           format: "application/fhir+json (Bundle)",
           badge: "Schema-Valid (Redacted)",
-          code: `{\n  "resourceType": "Bundle",\n  "id": "ias-timeline-8841",\n  "type": "collection",\n  "entry": [\n    {\n      "fullUrl": "urn:uuid:docref-9901",\n      "resource": {\n        "resourceType": "DocumentReference",\n        "id": "docref-9901",\n        "status": "current",\n        "type": { "coding": [{ "system": "http://loinc.org", "code": "34133-9", "display": "Summarization of Episode Note" }] },\n        "subject": { "reference": "Patient/pat-8841" },\n        "content": [{ "attachment": { "contentType": "application/xml", "title": "Discharge Summary — {{careOrg.label}}" } }]\n      }\n    }\n  ]\n}`,
+          code: `{\n  "resourceType": "Bundle",\n  "id": "ias-timeline-8841",\n  "type": "collection",\n  "entry": [\n    {\n      "fullUrl": "urn:uuid:550e8400-e29b-41d4-a716-446655449901",\n      "resource": {\n        "resourceType": "DocumentReference",\n        "id": "docref-9901",\n        "status": "current",\n        "type": { "coding": [{ "system": "http://loinc.org", "code": "34133-9", "display": "Summarization of Episode Note" }] },\n        "subject": { "reference": "Patient/pat-8841" },\n        "content": [{ "attachment": { "contentType": "application/xml", "title": "Discharge Summary — {{careOrg.label}}" } }]\n      }\n    }\n  ]\n}`,
           caption: "Transporting documents is step one—turning multi-org C-CDAs and FHIR payloads into a clean patient timeline still requires parsing and deduplication."
         }
       }
@@ -687,7 +687,7 @@
           label: "FHIR R4 Endpoint Resource (RCE Facilitated FHIR Base URL)",
           format: "application/fhir+json (Endpoint)",
           badge: "Schema-Valid (Redacted)",
-          code: `{\n  "resourceType": "Endpoint",\n  "id": "rce-ffhir-{{careOrg.id}}",\n  "status": "active",\n  "connectionType": { "system": "http://terminology.hl7.org/CodeSystem/endpoint-connection-type", "code": "hl7-fhir-rest" },\n  "name": "{{careOrg.label}} Facilitated FHIR R4 Endpoint",\n  "payloadType": [{ "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/endpoint-payload-type", "code": "any" }] }],\n  "payloadMimeType": ["application/fhir+json"],\n  "address": "{{careOrg.fhirEndpoint}}"\n}`,
+          code: `{\n  "resourceType": "Endpoint",\n  "id": "rce-ffhir-{{careOrg.slug}}",\n  "status": "active",\n  "connectionType": { "system": "http://terminology.hl7.org/CodeSystem/endpoint-connection-type", "code": "hl7-fhir-rest" },\n  "name": "{{careOrg.label}} Facilitated FHIR R4 Endpoint",\n  "payloadType": [{ "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/endpoint-payload-type", "code": "any" }] }],\n  "payloadMimeType": ["application/fhir+json"],\n  "address": "{{careOrg.fhirEndpoint}}"\n}`,
           caption: "QTF v2.1 supports both established XCPD/XCA document gateways and emerging Facilitated FHIR APIs under one governance framework."
         }
       }
@@ -965,7 +965,7 @@
           label: "Validator-Grade FHIR R4 `Endpoint` Resource (g(10) Patient API)",
           format: "application/fhir+json (Endpoint)",
           badge: "Schema-Valid (Redacted)",
-          code: `{\n  "resourceType": "Endpoint",\n  "id": "patient-fhir-{{careOrg.id}}",\n  "status": "active",\n  "connectionType": {\n    "system": "http://terminology.hl7.org/CodeSystem/endpoint-connection-type",\n    "code": "hl7-fhir-rest"\n  },\n  "name": "{{careOrg.label}} Patient Access FHIR R4",\n  "payloadType": [\n    { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/endpoint-payload-type", "code": "any" }] }\n  ],\n  "payloadMimeType": ["application/fhir+json"],\n  "address": "{{careOrg.fhirEndpoint}}"\n}`,
+          code: `{\n  "resourceType": "Endpoint",\n  "id": "patient-fhir-{{careOrg.slug}}",\n  "status": "active",\n  "connectionType": {\n    "system": "http://terminology.hl7.org/CodeSystem/endpoint-connection-type",\n    "code": "hl7-fhir-rest"\n  },\n  "name": "{{careOrg.label}} Patient Access FHIR R4",\n  "payloadType": [\n    { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/endpoint-payload-type", "code": "any" }] }\n  ],\n  "payloadMimeType": ["application/fhir+json"],\n  "address": "{{careOrg.fhirEndpoint}}"\n}`,
           caption: "Public `Endpoint` Bundle publication lets consumer apps discover participating certified endpoints without manual scraping."
         }
       },
@@ -990,7 +990,7 @@
           label: "SMART Patient Access Brands `Organization` Entry (FHIR R4)",
           format: "application/fhir+json (Organization)",
           badge: "Schema-Valid (Redacted)",
-          code: `{\n  "resourceType": "Organization",\n  "id": "brand-{{careOrg.id}}",\n  "active": true,\n  "name": "{{careOrg.label}}",\n  "alias": ["{{careOrg.patientPortalName}}"],\n  "endpoint": [\n    { "reference": "Endpoint/patient-fhir-{{careOrg.id}}", "display": "{{careOrg.fhirEndpoint}}" }\n  ]\n}`,
+          code: `{\n  "resourceType": "Organization",\n  "id": "brand-{{careOrg.slug}}",\n  "active": true,\n  "name": "{{careOrg.label}}",\n  "alias": ["{{careOrg.patientPortalName}}"],\n  "endpoint": [\n    { "reference": "Endpoint/patient-fhir-{{careOrg.slug}}", "display": "{{careOrg.fhirEndpoint}}" }\n  ]\n}`,
           caption: "SMART Patient Access Brands attaches recognizable organization names, aliases, and logos to raw FHIR service base URLs."
         }
       },

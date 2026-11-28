@@ -1,0 +1,65 @@
+name: Verify Interop Wire Artifacts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java (for HL7 FHIR Validator)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install XML & DNS validation utilities
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils dnsutils
+
+      - name: JS Syntax & DOM ID Parity Check
+        run: |
+          for f in js/*.js; do node --check "$f"; done
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const js = fs.readFileSync("js/app.js", "utf8");
+            const ids = [...js.matchAll(/getElementById\("([^"]+)"\)/g)].map(m => m[1]);
+            const missing = ids.filter(id => !html.includes(`id="${id}"`));
+            if (missing.length) {
+              console.error("Missing DOM IDs in index.html:", missing);
+              process.exit(1);
+            }
+            console.log("DOM ID parity verified:", ids.length, "IDs matched.");
+          '
+
+      - name: Run Repo Wire Artifact & Operational Verifier (+ Export)
+        run: node scripts/verify-wire-artifacts.mjs --export .ci-wire
+
+      - name: Validate Exported IHE / SAML / Direct XDR XML (xmllint)
+        run: xmllint --noout .ci-wire/xml/*.xml
+
+      - name: Cache HL7 FHIR Package Cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.fhir
+          key: fhir-us-core-6.1.0
+
+      - name: Validate Exported FHIR R4 + US Core Resources (validator_cli.jar)
+        run: |
+          curl -fsSL -o validator_cli.jar https://github.com/hapifhir/org.hl7.fhir.core/releases/latest/download/validator_cli.jar
+          java -jar validator_cli.jar .ci-wire/fhir/*.json \
+            -version 4.0.1 \
+            -ig hl7.fhir.us.core#6.1.0 \
+            -extension any \
+            -tx n/a
