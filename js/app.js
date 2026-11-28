@@ -582,9 +582,17 @@
     { sound: "sit", modem: "HTTP 404 → NO CARRIER → TONER LOW — PLEASE RE-FAX COVER SHEET", toast: "Attempt 3 of 3 FAILED: Analog retries exhausted. Try DirectTrust, TEFCA, or FHIR!" }
   ];
 
-  const FAX_SAMPLE_RATE = 22050;
+  const FAX_WAV_SAMPLE_RATE = 44100;
   const faxWavCache = {};
+  const faxAudioBufferCache = {};
+  let faxAudioCtx = null;
+  let activeFaxSource = null;
   let faxAudioEl = null;
+
+  function isIOSDevice() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent || "") ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
 
   function addSineTone(samples, sr, freq, startSec, durSec, amp) {
     const startIdx = Math.max(0, Math.floor(startSec * sr));
@@ -613,6 +621,7 @@
     let lp = 0;
     let hp = 0;
     let prevIn = 0;
+    const lpAlpha = Math.min(0.65, 8400 / sr);
 
     for (let i = 0; i < count; i += 1) {
       const idx = startIdx + i;
@@ -634,11 +643,10 @@
         phase += (2 * Math.PI * bitFreq) / sr;
         const fsk = Math.sin(phase) * 0.36;
 
-        // Simple bandpass filter on white noise (telephone 300-3400 Hz hash)
         const white = Math.random() * 2 - 1;
-        hp = 0.82 * (hp + white - prevIn);
+        hp = 0.86 * (hp + white - prevIn);
         prevIn = white;
-        lp += 0.38 * (hp - lp);
+        lp += lpAlpha * (hp - lp);
         carrier = fsk + lp * 0.65;
       }
 
@@ -664,48 +672,7 @@
     addSineTone(samples, sr, 310, startSec + 0.6, 0.26, amp * 0.65);
   }
 
-  function encodeWavUrl(samples, sr) {
-    // Peak normalize softly to comfortable, clearly audible level (~0.42 peak)
-    let peak = 0;
-    for (let i = 0; i < samples.length; i += 1) {
-      const a = Math.abs(samples[i]);
-      if (a > peak) peak = a;
-    }
-    const scale = peak > 0 ? Math.min(1, 0.42 / peak) : 1;
-
-    const numSamples = samples.length;
-    const buffer = new ArrayBuffer(44 + numSamples * 2);
-    const view = new DataView(buffer);
-    const writeStr = (off, s) => {
-      for (let i = 0; i < s.length; i += 1) view.setUint8(off + i, s.charCodeAt(i));
-    };
-
-    writeStr(0, "RIFF");
-    view.setUint32(4, 36 + numSamples * 2, true);
-    writeStr(8, "WAVE");
-    writeStr(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true); // PCM
-    view.setUint16(22, 1, true); // Mono
-    view.setUint32(24, sr, true);
-    view.setUint32(28, sr * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, "data");
-    view.setUint32(40, numSamples * 2, true);
-
-    for (let i = 0; i < numSamples; i += 1) {
-      const s = Math.max(-1, Math.min(1, samples[i] * scale));
-      view.setInt16(44 + i * 2, Math.round(s * 32767), true);
-    }
-
-    const blob = new Blob([buffer], { type: "audio/wav" });
-    return URL.createObjectURL(blob);
-  }
-
-  function getFaxWavUrl(kind) {
-    if (faxWavCache[kind]) return faxWavCache[kind];
-    const sr = FAX_SAMPLE_RATE;
+  function buildFaxSamples(kind, sr) {
     let totalSec = 1.7;
     if (kind === "busy") totalSec = 1.85;
     else if (kind === "jam") totalSec = 1.65;
@@ -745,37 +712,152 @@
       addSineTone(samples, sr, 1776.7, t + 0.56, 0.33, 0.7);
     }
 
-    faxWavCache[kind] = encodeWavUrl(samples, sr);
+    // Normalize smoothly to clearly audible peak (~0.42 / -7.5 dBFS)
+    let peak = 0;
+    for (let i = 0; i < samples.length; i += 1) {
+      const a = Math.abs(samples[i]);
+      if (a > peak) peak = a;
+    }
+    if (peak > 0) {
+      const scale = 0.42 / peak;
+      for (let i = 0; i < samples.length; i += 1) {
+        samples[i] = Math.max(-1, Math.min(1, samples[i] * scale));
+      }
+    }
+    return samples;
+  }
+
+  function encodeWavDataUri(samples, sr) {
+    const numSamples = samples.length;
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+    const writeStr = (off, s) => {
+      for (let i = 0; i < s.length; i += 1) view.setUint8(off + i, s.charCodeAt(i));
+    };
+
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true);
+    view.setUint32(28, sr * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    for (let i = 0; i < numSamples; i += 1) {
+      view.setInt16(44 + i * 2, Math.round(samples[i] * 32767), true);
+    }
+
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return `data:audio/wav;base64,${btoa(binary)}`;
+  }
+
+  function getFaxWavDataUri(kind) {
+    if (!faxWavCache[kind]) {
+      const samples = buildFaxSamples(kind, FAX_WAV_SAMPLE_RATE);
+      faxWavCache[kind] = encodeWavDataUri(samples, FAX_WAV_SAMPLE_RATE);
+    }
     return faxWavCache[kind];
   }
 
   function stopFaxAudio() {
-    if (!faxAudioEl) return;
-    try {
-      faxAudioEl.pause();
-      faxAudioEl.currentTime = 0;
-    } catch (_) {}
+    if (activeFaxSource) {
+      try { activeFaxSource.stop(); } catch (_) {}
+      try { activeFaxSource.disconnect(); } catch (_) {}
+      activeFaxSource = null;
+    }
+    if (faxAudioEl) {
+      try {
+        faxAudioEl.pause();
+        faxAudioEl.currentTime = 0;
+      } catch (_) {}
+    }
   }
 
-  function playFaxSound(kind = "open") {
-    if (state.faxMuted) return;
+  function playFaxHtmlAudio(kind) {
     try {
-      const url = getFaxWavUrl(kind);
+      const uri = getFaxWavDataUri(kind);
       if (!faxAudioEl) {
         faxAudioEl = new Audio();
         faxAudioEl.preload = "auto";
       }
       faxAudioEl.pause();
-      if (faxAudioEl.src !== url) {
-        faxAudioEl.src = url;
+      if (faxAudioEl.src !== uri) {
+        faxAudioEl.src = uri;
       } else {
         try { faxAudioEl.currentTime = 0; } catch (_) {}
       }
-      const playPromise = faxAudioEl.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {});
-      }
+      const p = faxAudioEl.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
     } catch (_) {}
+  }
+
+  function playFaxWebAudio(kind) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+    try {
+      if (!faxAudioCtx) faxAudioCtx = new AudioCtx();
+      const ctx = faxAudioCtx;
+      const sr = ctx.sampleRate || 44100;
+      const cacheKey = `${kind}@${sr}`;
+      if (!faxAudioBufferCache[cacheKey]) {
+        const samples = buildFaxSamples(kind, sr);
+        const audioBuf = ctx.createBuffer(1, samples.length, sr);
+        audioBuf.getChannelData(0).set(samples);
+        faxAudioBufferCache[cacheKey] = audioBuf;
+      }
+
+      const startSource = () => {
+        if (state.faxMuted) return;
+        stopFaxAudio();
+        const src = ctx.createBufferSource();
+        src.buffer = faxAudioBufferCache[cacheKey];
+        src.connect(ctx.destination);
+        src.onended = () => {
+          if (activeFaxSource === src) activeFaxSource = null;
+        };
+        activeFaxSource = src;
+        src.start(0);
+      };
+
+      if (ctx.state === "running") {
+        startSource();
+      } else if (typeof ctx.resume === "function") {
+        const res = ctx.resume();
+        if (res && typeof res.then === "function") {
+          res.then(startSource).catch(() => playFaxHtmlAudio(kind));
+        } else {
+          startSource();
+        }
+      } else {
+        startSource();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function playFaxSound(kind = "open") {
+    if (state.faxMuted) return;
+    stopFaxAudio();
+    if (isIOSDevice()) {
+      playFaxHtmlAudio(kind);
+      return;
+    }
+    if (!playFaxWebAudio(kind)) {
+      playFaxHtmlAudio(kind);
+    }
   }
 
   function updateFaxMuteUI() {
