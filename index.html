@@ -231,10 +231,35 @@
               <div class="wire-body">
                 <div class="wire-label-row">
                   <div class="wire-label" id="wireLabel">MIME / X.509 Envelope Preview</div>
-                  <span class="wire-illustrative-pill">Illustrative</span>
+                  <span class="wire-illustrative-pill" id="wireBadge">Schema-Valid (Redacted)</span>
                 </div>
                 <pre class="code-block" id="wireCode"></pre>
                 <p class="wire-caption" id="wireCaption"></p>
+              </div>
+            </details>
+
+            <!-- Progressive Disclosure: Operational Failure Mode & Error Artifact (collapsed by default) -->
+            <details class="failure-drawer is-hidden" id="failureDrawer">
+              <summary class="wire-summary failure-summary">
+                <span class="wire-summary-left">
+                  <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.2 2.6 16.2a1 1 0 0 0 .87 1.5h13.06a1 1 0 0 0 .87-1.5L10 3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 8v4m0 2.6h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <span>Real-World Failure Mode</span>
+                  <small id="failureTitleBadge">Error Artifact</small>
+                </span>
+                <span class="wire-chevron" aria-hidden="true">&#9662;</span>
+              </summary>
+              <div class="wire-body failure-body">
+                <p class="failure-symptom" id="failureSymptom"></p>
+                <div class="failure-owner-row">
+                  <span>Remediation Owner</span>
+                  <strong id="failureOwner"></strong>
+                </div>
+                <div class="wire-label-row">
+                  <div class="wire-label">Exact Wire Error Artifact</div>
+                  <span class="wire-illustrative-pill" id="failureFormat">Error Payload</span>
+                </div>
+                <pre class="code-block code-block--error" id="failureArtifact"></pre>
+                <p class="wire-caption" id="failureRemediation"></p>
               </div>
             </details>
           </section>
@@ -293,6 +318,17 @@
         <table class="compare-table" id="compareTable"></table>
       </div>
 
+      <!-- 4x3 Actor-to-Network Production Maturity Matrix -->
+      <section class="maturity-section" aria-label="Production Maturity by Actor and Network">
+        <div class="resources-head">
+          <h3>Real-World Production Maturity (4 Actors &times; 3 Networks)</h3>
+          <p>Eliminating false symmetry: actual production readiness varies sharply by care setting, federal mandate, and vendor enablement.</p>
+        </div>
+        <div class="compare-table-wrap">
+          <table class="compare-table maturity-table" id="maturityTable"></table>
+        </div>
+      </section>
+
       <div class="care-fit-section">
         <h3>Operational Reality by Core Actor</h3>
         <div class="care-fit-grid" id="careFitGrid"></div>
@@ -317,11 +353,11 @@
 
           <article class="care-fit-card">
             <h4>Distinct Legal &amp; Program Frameworks</h4>
-            <p class="care-sub">Related, but legally separate—do not conflate them</p>
+            <p class="care-sub">Statutory mandates vs. contractual flow-downs vs. voluntary profiles</p>
             <ul class="care-fit-list">
-              <li><strong>TEFCA:</strong> <em>Voluntary</em> contractual duties under Common Agreement v2.1 &amp; SOPs—not a universal statutory mandate for non-participating orgs.</li>
-              <li><strong>Information Blocking (45 CFR Part 171):</strong> Separate federal rule; HTI-1 added the <em>TEFCA Manner Exception</em> to incentivize participation.</li>
-              <li><strong>ONC g(10) vs. CMS vs. HIPAA:</strong> ONC certifies EHR APIs (excluding LTPAC); CMS mandates Payer APIs (CARIN Blue Button EOBs); HIPAA establishes Right of Access.</li>
+              <li><strong>TEFCA (45 CFR Part 172 + Common Agreement v2.1):</strong> HTI-2 codified federal QHIN governance in 45 CFR Part 172, while participation remains <em>voluntary</em> and exchange duties flow down contractually (subject to XP SOP v5.1 &sect;4.5 exceptions).</li>
+              <li><strong>Information Blocking (45 CFR Part 171 &amp; &sect;171.403):</strong> Separate federal rule. Under the <em>TEFCA Manner Exception (&sect;171.403(c))</em>, an actor <strong>cannot</strong> divert requests made via <code>45 CFR &sect;170.215</code> FHIR APIs into TEFCA.</li>
+              <li><strong>ONC g(10) vs. CMS vs. HIPAA:</strong> ONC <code>&sect;170.315(g)(10)</code> certifies EHR APIs (excluding LTPAC); CMS mandates Payer APIs (CARIN Blue Button EOBs); HIPAA (<code>45 CFR &sect;164.524</code>) establishes Right of Access.</li>
             </ul>
           </article>
 
@@ -330,17 +366,17 @@
             <p class="care-sub">Moving bytes is only step one of safe clinical interoperability</p>
             <ul class="care-fit-list">
               <li><strong>Read/Push Dominance:</strong> Production cross-org exchange is overwhelmingly read/pull or document-push; true structured write-back into another org&rsquo;s EHR remains rare.</li>
-              <li><strong>Matching &amp; Reconciliation:</strong> Patient matching (false positives/negatives), C-CDA parsing, duplicate reconciliation, and clinician review remain hard problems at the edge.</li>
+              <li><strong>Matching &amp; Reconciliation:</strong> Patient matching (XCPD <code>NF</code> / false-match overlays), C-CDA-wrapped scanned PDFs (<code>nonXMLBody</code>), duplicate reconciliation, and clinician review remain hard edge problems.</li>
               <li><strong>Consent &amp; Sensitive Data:</strong> Segmentation, opt-out, 42 CFR Part 2, and state privacy laws vary by jurisdiction, exchange purpose, and technical capability.</li>
             </ul>
           </article>
 
           <article class="care-fit-card">
-            <h4>Standards vs. Networks &amp; Illustrative Examples</h4>
-            <p class="care-sub">Quick taxonomy check &amp; scope note</p>
+            <h4>Standards vs. Networks &amp; Wire Artifact Scope</h4>
+            <p class="care-sub">Quick taxonomy check &amp; verification note</p>
             <ul class="care-fit-list">
-              <li><strong>Clear Layers:</strong> <strong>C-CDA</strong> is a document format (not a network); <strong>SMART</strong> and <strong>UDAP</strong> are authorization/trust profiles (not clinical data formats); <strong>Direct</strong> is the messaging protocol while <strong>DirectTrust</strong> is the accreditation/trust community &amp; directory.</li>
-              <li><strong>Illustrative Scope:</strong> Wire traces, sample claims, and named vendors/QHINs on this site are <em>illustrative</em> and do not imply every customer, product, or endpoint participates in a given network.</li>
+              <li><strong>Clear Layers:</strong> <strong>C-CDA</strong> is a document format (not a network); <strong>SMART</strong> and <strong>HL7 FAST UDAP</strong> are authorization/trust profiles (not clinical data formats); <strong>Direct</strong> is the messaging protocol while <strong>DirectTrust</strong> is the accreditation/trust community &amp; directory.</li>
+              <li><strong>Redacted Schema-Valid Wires:</strong> Under-the-Hood payloads are redacted, schema-valid examples (FHIR R4 / US Core, IHE XML/SAML, RFC MIME/MDN/DNS); binary/Base64 truncations are explicitly badged <em>Illustrative (Abbreviated)</em>.</li>
             </ul>
           </article>
         </div>

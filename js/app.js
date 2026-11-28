@@ -88,8 +88,17 @@
 
   const wireFormat = document.getElementById("wireFormat");
   const wireLabel = document.getElementById("wireLabel");
+  const wireBadge = document.getElementById("wireBadge");
   const wireCode = document.getElementById("wireCode");
   const wireCaption = document.getElementById("wireCaption");
+
+  const failureDrawer = document.getElementById("failureDrawer");
+  const failureTitleBadge = document.getElementById("failureTitleBadge");
+  const failureSymptom = document.getElementById("failureSymptom");
+  const failureOwner = document.getElementById("failureOwner");
+  const failureFormat = document.getElementById("failureFormat");
+  const failureArtifact = document.getElementById("failureArtifact");
+  const failureRemediation = document.getElementById("failureRemediation");
 
   const backToStepBtn = document.getElementById("backToStepBtn");
   const actorLayerPill = document.getElementById("actorLayerPill");
@@ -99,6 +108,7 @@
   const actorMeta = document.getElementById("actorMeta");
 
   const compareTable = document.getElementById("compareTable");
+  const maturityTable = document.getElementById("maturityTable");
   const careFitGrid = document.getElementById("careFitGrid");
 
   // Fax Easter Egg Modal
@@ -491,8 +501,31 @@
     if (step.wire) {
       wireFormat.textContent = step.wire.format;
       wireLabel.textContent = step.wire.label;
+      if (wireBadge) {
+        const badgeText = step.wire.badge || "Illustrative";
+        wireBadge.textContent = badgeText;
+        wireBadge.classList.toggle("is-valid", badgeText.toLowerCase().includes("schema-valid"));
+      }
       wireCode.textContent = interpolate(step.wire.code, ctx);
       wireCaption.innerHTML = formatInlineRichText(interpolate(step.wire.caption, ctx));
+    }
+
+    // Collapsible Real-World Failure Mode Drawer
+    if (failureDrawer) {
+      if (step.failureMode) {
+        const fm = step.failureMode;
+        failureDrawer.classList.remove("is-hidden");
+        failureDrawer.open = false;
+        failureTitleBadge.textContent = fm.title;
+        failureSymptom.innerHTML = formatInlineRichText(interpolate(fm.symptom, ctx));
+        failureOwner.textContent = interpolate(fm.owner, ctx);
+        failureFormat.textContent = fm.format || "Error Artifact";
+        failureArtifact.textContent = interpolate(fm.artifact, ctx);
+        failureRemediation.innerHTML = `<strong>Remediation:</strong> ${formatInlineRichText(interpolate(fm.remediation, ctx))}`;
+      } else {
+        failureDrawer.classList.add("is-hidden");
+        failureDrawer.open = false;
+      }
     }
 
     // In-Place Actor Inspector (if a node is selected)
@@ -534,6 +567,19 @@
     diagramContainer.scrollTo({ left: targetLeft, behavior: "smooth" });
   }
 
+  function renderMaturityBadge(cell) {
+    const level = (cell && cell.level) || "Vendor-Gated";
+    const cls = level.startsWith("Ubiquitous")
+      ? "maturity-pill--ubiquitous"
+      : level.startsWith("Vendor")
+        ? "maturity-pill--vendor"
+        : "maturity-pill--emerging";
+    return `
+      <span class="maturity-pill ${cls}">${escapeHtml(level)}</span>
+      <p class="maturity-detail">${escapeHtml(cell.detail)}</p>
+    `;
+  }
+
   function renderCompareView() {
     compareTable.innerHTML = `
       <thead>
@@ -559,6 +605,33 @@
           .join("")}
       </tbody>
     `;
+
+    if (maturityTable && COMPARISON.maturityMatrix) {
+      maturityTable.innerHTML = `
+        <thead>
+          <tr>
+            <th>Actor / Care Setting</th>
+            <th><span class="th-badge"><i class="net-dot net-dot--tefca"></i>TEFCA / QHIN</span></th>
+            <th><span class="th-badge"><i class="net-dot net-dot--fhir"></i>FHIR APIs</span></th>
+            <th><span class="th-badge"><i class="net-dot net-dot--direct"></i>DirectTrust</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${COMPARISON.maturityMatrix
+            .map(
+              (row) => `
+            <tr>
+              <td>${escapeHtml(row.actor)}</td>
+              <td>${renderMaturityBadge(row.tefca)}</td>
+              <td>${renderMaturityBadge(row.fhir)}</td>
+              <td>${renderMaturityBadge(row.direct)}</td>
+            </tr>
+          `
+            )
+            .join("")}
+        </tbody>
+      `;
+    }
 
     careFitGrid.innerHTML = COMPARISON.careSettings
       .map(

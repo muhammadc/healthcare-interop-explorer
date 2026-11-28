@@ -21,16 +21,21 @@ window.INTEROP_SCENARIOS = (function () {
       oid: "2.16.840.1.113883.3.1001",
       patientPortalName: "Hospital Patient Portal (e.g., Epic MyChart / Oracle Portal)",
       patientAccessNote: {
-        direct: "Where supported, the patient signs into the hospital patient portal and uses ONC View/Download/Transmit (VDT) to transmit a C-CDA summary to an accredited personal Direct address (rarely used in practice compared to FHIR apps).",
-        tefca: "TEFCA-connected health systems are contractually required under Common Agreement v2.1 and applicable IAS SOPs to respond to qualifying T-IAS requests without charging patients a fee, subject to legal and policy exceptions (e.g., 42 CFR Part 2, state sensitive-data laws, psychotherapy notes).",
-        fhir: "Health systems running ONC §170.315(g)(10) certified API technology expose FHIR R4 service base URLs (with US Core & SMART App Launch) so patients can authorize consumer apps via the provider's patient-facing login and OAuth 2.0 + PKCE."
+        direct: "Where supported, the patient signs into the hospital patient portal and uses ONC View/Download/Transmit (VDT, 45 CFR §170.315(e)(1)) to transmit a C-CDA summary to an accredited personal Direct address (near-zero consumer adoption in practice compared to FHIR apps).",
+        tefca: "TEFCA-connected health systems are contractually required under Common Agreement v2.1 and IAS XP SOP v3.0 to respond to qualifying T-IAS requests without charging patients a fee, subject to legal and policy exceptions (Exchange Purposes SOP v5.1 §4.5, e.g., 42 CFR Part 2, state sensitive-data laws, psychotherapy notes).",
+        fhir: "Health systems running ONC §170.315(g)(10) certified API technology expose FHIR R4 service base URLs (US Core / USCDI & SMART App Launch v2) so patients can authorize consumer apps via the provider's patient-facing login and OAuth 2.0 + PKCE."
+      },
+      maturity: {
+        tefca: { level: "Vendor-Gated", note: "Rapidly expanding via enterprise QHINs (e.g., Epic Nexus, Oracle, eHealth Exchange); Carequality still carries high parallel volume." },
+        fhir: { level: "Ubiquitous", note: "ONC §170.315(g)(10) patient & SMART apps are ubiquitous; cross-org B2B single-patient FHIR remains bilateral or UDAP-gated." },
+        direct: { level: "Ubiquitous", note: "Production staple for referrals, discharge summaries, and fax replacement alongside 42 CFR §482.24(d) HL7 v2 ADTs." }
       },
       onboardingReality:
-        "Often runs dedicated integration teams, enterprise MPI, direct QHIN participation (illustrative examples: Epic Nexus, Oracle Health Info Network, eHealth Exchange), and ONC-certified FHIR R4 API gateways.",
+        "Often runs dedicated integration teams, enterprise MPI, direct QHIN participation (illustrative examples: Epic Nexus, Oracle Health Info Network, eHealth Exchange), and ONC §170.315(g)(10) certified FHIR R4 API gateways.",
       capabilities: {
         direct: "Automated outbound C-CDA discharge pushes & inbound referral ingestion via an accredited HISP.",
-        tefca: "When connected as a Participant on a Designated QHIN, initiates and responds to qualifying T-TRTMNT and T-IAS requests.",
-        fhir: "Typically exposes ONC §170.315(g)(10) certified FHIR R4 APIs (US Core / USCDI), SMART App Launch, and Bulk FHIR ($export)."
+        tefca: "When connected as a Participant on a Designated QHIN, initiates and responds to qualifying T-TRTMNT and T-IAS requests (subject to SOP §4.5 exceptions).",
+        fhir: "Exposes ONC §170.315(g)(10) certified FHIR R4 APIs (US Core / USCDI), SMART App Launch v2, and Bulk FHIR ($export); cross-org B2B queries still require bilateral registration or UDAP."
       }
     },
     ambulatory: {
@@ -48,16 +53,21 @@ window.INTEROP_SCENARIOS = (function () {
       oid: "2.16.840.1.113883.3.2044",
       patientPortalName: "Cloud Clinic Portal (e.g., athenaPatient / healow)",
       patientAccessNote: {
-        direct: "Patient signs into the clinic's patient portal to initiate an ONC VDT Direct push of visit summaries or labs to an accredited personal Direct address (rarely adopted by consumers in practice).",
-        tefca: "When participating as a TEFCA Subparticipant (e.g., via an EHR vendor QHIN or regional HIE), the clinic is contractually required to respond to qualifying T-IAS requests, subject to applicable TEFCA rules and legal exceptions.",
-        fhir: "Typically exposes patient-facing FHIR R4 service base URLs through its cloud EHR developer; patients authenticate via the clinic's portal to authorize supported patient/*.rs scopes."
+        direct: "Patient signs into the clinic's patient portal to initiate an ONC §170.315(e)(1) VDT Direct push of visit summaries or labs to an accredited personal Direct address (near-zero consumer adoption in practice).",
+        tefca: "When participating as a TEFCA Subparticipant (e.g., via an EHR vendor QHIN or regional HIE), the clinic is contractually required to respond to qualifying T-IAS requests, subject to Common Agreement v2.1 and SOP §4.5 legal exceptions.",
+        fhir: "Exposes patient-facing FHIR R4 service base URLs through its §170.315(g)(10) certified cloud EHR developer; patients authenticate via the clinic's portal to authorize supported patient/*.rs scopes."
+      },
+      maturity: {
+        tefca: { level: "Vendor-Gated", note: "Depends on whether the clinic's cloud EHR vendor or regional HIE has enabled Subparticipant onboarding on a QHIN." },
+        fhir: { level: "Vendor-Gated", note: "Patient g(10) endpoints are widely published by certified cloud EHRs; cross-org B2B FHIR consumption/exposure is tightly vendor-gated." },
+        direct: { level: "Ubiquitous", note: "Core daily clinical inbox for referrals, consult notes, lab results, and 7-day TCM discharge summaries." }
       },
       onboardingReality:
         "Typically inherits interoperability through its cloud EHR developer rather than running standalone gateways—relying on vendor-managed HISPs, turnkey QHIN Subparticipant connections (illustrative examples: eClinicalWorks QHIN, CommonWell), and vendor-hosted FHIR service base URLs.",
       capabilities: {
         direct: "Core daily channel for referrals, lab/imaging results, and Transition of Care (ToC) summaries.",
         tefca: "May onboard as a Subparticipant via an EHR vendor QHIN or regional HIE to query hospital charts at point of care.",
-        fhir: "Consumes hospital FHIR APIs via embedded SMART apps or vendor-hosted connectors where trust/registration exists."
+        fhir: "Exposes certified patient g(10) endpoints via its cloud EHR developer; cross-org clinical FHIR queries remain vendor-gated."
       }
     },
     ltpac: {
@@ -77,14 +87,19 @@ window.INTEROP_SCENARIOS = (function () {
       patientAccessNote: {
         direct: "Often mediated by an authorized family caregiver or legal proxy: the care team or portal pushes a C-CDA summary to an accredited Direct address where available.",
         tefca: "When onboarded as a TEFCA Subparticipant (e.g., via a post-acute QHIN or state HIE), the SNF/Home Health agency responds to qualifying T-IAS requests from patients or authorized legal proxies, subject to applicable exceptions.",
-        fhir: "Emerging / early adoption: LTPAC facilities were excluded from HITECH and have no ONC §170.315(g)(10) mandate. Where cloud LTPAC EHRs expose FHIR R4 APIs, patients or legal proxies can authorize apps to pull PACIO functional & medication records."
+        fhir: "Emerging / Rare: LTPAC facilities were excluded from HITECH and have no federal ONC §170.315(g)(10) mandate. Most LTPAC sites do not host production public FHIR R4 endpoints; PACIO functional & advance-directive profiles remain early-adoption pilots."
+      },
+      maturity: {
+        tefca: { level: "Vendor-Gated", note: "Growing via post-acute QHINs (e.g., Kno2, Netsmart) and state HIEs, though overall SNF/home-health coverage still trails acute hospitals." },
+        fhir: { level: "Emerging / Rare", note: "No federal §170.315(g)(10) mandate (excluded from HITECH); production LTPAC FHIR servers & HL7 PACIO endpoints remain rare." },
+        direct: { level: "Ubiquitous", note: "Primary electronic channel replacing fax for SNF admissions, medication orders, and care transitions via EHR add-ons or HISP webmail." }
       },
       onboardingReality:
-        "Often has lean IT staffing, was excluded from HITECH EHR subsidies, and has no federal §170.315(g)(10) FHIR mandate. Relies heavily on Direct messaging (HISP portals or EHR add-ons), TEFCA Subparticipant onboarding via post-acute QHINs or state HIEs, and early-adoption PACIO FHIR profiles.",
+        "Often has lean IT staffing, was excluded from HITECH EHR subsidies, and has no federal §170.315(g)(10) FHIR mandate. Relies heavily on Direct messaging (HISP portals or EHR add-ons), TEFCA Subparticipant onboarding via post-acute QHINs or state HIEs, and rare early-adoption PACIO FHIR pilots.",
       capabilities: {
         direct: "Most widely adopted electronic channel replacing fax for SNF admissions, medication orders, and care transitions.",
         tefca: "Can gain national query access as a Subparticipant via post-acute QHINs (illustrative examples: Kno2, Netsmart) or state HIEs.",
-        fhir: "Emerging / early adoption via HL7 PACIO Project profiles (Functional/Cognitive Status, Advance Directives) and select cloud EHR APIs."
+        fhir: "Emerging / Rare: no federal g(10) mandate; HL7 PACIO profiles (Functional/Cognitive Status, Advance Directives) exist in limited early-adoption deployments."
       }
     },
     patient: {
@@ -100,11 +115,16 @@ window.INTEROP_SCENARIOS = (function () {
       tefcaRole: "Individual (via TEFCA IAS Provider App)",
       oid: "urn:tefca:ias:individual",
       patientPortalName: "Consumer App / Patient Portal",
+      maturity: {
+        tefca: { level: "Emerging / Rare", note: "Contractually fee-free T-IAS is live in early IAS Provider apps, but IAL2 proofing friction and uneven responder readiness limit broad consumer usage." },
+        fhir: { level: "Ubiquitous", note: "Primary consumer pull path today via ONC §170.315(g)(10) portal OAuth 2.0 + PKCE (e.g., Apple Health Records, CommonHealth) for acute/ambulatory." },
+        direct: { level: "Emerging / Rare", note: "Near-zero real-world consumer adoption despite ONC §170.315(e)(1) VDT support; legacy NATE NBB4C consumer bundle is retired." }
+      },
       onboardingReality:
-        "Patients connect via a provider's patient-facing portal login (FHIR §170.315(g)(10) OAuth 2.0 + PKCE or Direct VDT) OR verify identity through a TEFCA IAS Provider (using an accredited Credential Service Provider under current IAS SOP requirements) to pull records across TEFCA-connected organizations.",
+        "Patients connect via a provider's patient-facing portal login (FHIR §170.315(g)(10) OAuth 2.0 + PKCE or Direct VDT) OR verify identity through a TEFCA IAS Provider (using a CSPAO-accredited Credential Service Provider under IAS XP SOP v3.0) to pull records across TEFCA-connected organizations.",
       capabilities: {
-        direct: "Patient-mediated push (ONC VDT) from a patient portal to an accredited personal Direct address, or forwarding records to a provider (near-zero real-world consumer adoption).",
-        tefca: "Individual Access Services (T-IAS): TEFCA-participating organizations are contractually required to respond to qualifying, verified T-IAS requests fee-free, subject to applicable legal exceptions.",
+        direct: "Patient-mediated push (ONC §170.315(e)(1) VDT) from a patient portal to an accredited personal Direct address (near-zero real-world consumer adoption).",
+        tefca: "Individual Access Services (T-IAS): TEFCA-participating organizations are contractually required to respond to qualifying, verified T-IAS requests fee-free, subject to SOP §4.5 legal exceptions.",
         fhir: "ONC §170.315(g)(10) Patient Access API: connect apps via provider portal OAuth 2.0 + PKCE with supported patient/*.rs scopes (or emerging UDAP Tiered OAuth)."
       }
     }
