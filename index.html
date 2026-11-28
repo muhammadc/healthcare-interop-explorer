@@ -544,7 +544,10 @@ Key Iterative Edits:
 3. Added Direct Patient Access with Patient / Consumer as a first-class selectable actor (covering NIST SP 800-63-3 IAL2 + AAL2 CSP OIDC tokens for TEFCA T-IAS, Patient Portal OAuth 2.0 + PKCE for FHIR g(10), and ONC VDT for DirectTrust).
 4. Fact-checked all flows against ONC, Sequoia Project RCE, HL7 FAST/UDAP, and DirectTrust specs (DirectTrust ATAB &amp; two-stage processed/dispatched MDNs; TEFCA Common Agreement v2.1, QTF v2.1, 11 Designated QHINs, T-TRTMNT vs. T-TREAT, and CSP JWKS validation).
 5. Simplified to a calm single-screen layout using progressive disclosure (collapsible Under the Hood wire panel &amp; in-place Actor Inspector), guided by ASTP/ONC's complementary framing of FHIR and TEFCA.
-6. Ordered networks TEFCA → FHIR → DirectTrust, added a visual 11-QHIN peer mesh, added a Learn More &amp; Authoritative Sources section on Compare, and included a Legacy Fax 404 Easter egg.</pre>
+6. Ordered networks TEFCA → FHIR → DirectTrust, added a visual multi-QHIN peer mesh, added a Learn More &amp; Authoritative Sources section on Compare, and included a Legacy Fax 404 Easter egg.
+7. Added a one-time first-load spotlight orientation tour (tracked via localStorage, replayable via [about] or ?tour=1).
+8. Improved mobile responsiveness (compact 2-row header, mobile FROM/TO grid, touch-pannable auto-centering SVG diagram, sticky Compare column) and fixed SVG edge-badge layering &amp; mobile [about] button overlap.
+9. Incorporated independent technical &amp; regulatory accuracy reviews (Gemini 4 &amp; Copilot): fixed Direct MDN Disposition-Notification-Options, DNS CERT (no _cert. prefix), SMTP Port 25 vs. 587, RFC 5751 S/MIME wrapping, and org dNSName cert profiles; moved UDAP registration claims inside software_statement JWT, replaced MedicationStatement with US Core MedicationRequest, and added cross-org FHIR /Patient/$match &amp; g(10) Backend Services context; clarified voluntary contractual TEFCA obligations, CSPAO-accredited CSPs, HITRUST CSF r2, Carequality nuance, and separate legal frameworks (Information Blocking 45 CFR Part 171 + HTI-1 TEFCA Manner Exception); added HL7 v2 / CMS ADT notifications &amp; operational realities on Compare; and labeled wire traces &amp; named vendors as illustrative.</pre>
           </div>
         </details>
         <div class="about-footer">
