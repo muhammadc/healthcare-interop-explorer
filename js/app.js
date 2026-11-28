@@ -141,6 +141,9 @@
   const nuanceHeadSub = document.getElementById("nuanceHeadSub");
   const nuanceGrid = document.getElementById("nuanceGrid");
   const resourcesSection = document.getElementById("resourcesSection");
+  const resourcesHeadTitle = document.getElementById("resourcesHeadTitle");
+  const resourcesHeadSub = document.getElementById("resourcesHeadSub");
+  const resourcesGrid = document.getElementById("resourcesGrid");
   const basicAdvancedCta = document.getElementById("basicAdvancedCta");
   const basicCtaTitle = document.getElementById("basicCtaTitle");
   const basicCtaBody = document.getElementById("basicCtaBody");
@@ -190,7 +193,10 @@
     careFitHeading: careFitHeading ? careFitHeading.textContent : "",
     nuanceTitle: nuanceHeadTitle ? nuanceHeadTitle.textContent : "",
     nuanceSub: nuanceHeadSub ? nuanceHeadSub.textContent : "",
-    nuanceHtml: nuanceGrid ? nuanceGrid.innerHTML : ""
+    nuanceHtml: nuanceGrid ? nuanceGrid.innerHTML : "",
+    resourcesTitle: resourcesHeadTitle ? resourcesHeadTitle.textContent : "",
+    resourcesSub: resourcesHeadSub ? resourcesHeadSub.textContent : "",
+    resourcesHtml: resourcesGrid ? resourcesGrid.innerHTML : ""
   };
 
   // Fax Easter Egg Modal
@@ -928,7 +934,38 @@
           .join("");
       }
 
-      if (resourcesSection) resourcesSection.classList.add("is-hidden");
+      if (resourcesSection) {
+        resourcesSection.classList.remove("is-hidden");
+        if (cmp.resources) {
+          if (resourcesHeadTitle) resourcesHeadTitle.textContent = cmp.resources.title;
+          if (resourcesHeadSub) resourcesHeadSub.textContent = cmp.resources.subtitle;
+          if (resourcesGrid) {
+            resourcesGrid.innerHTML = cmp.resources.groups
+              .map(
+                (g) => `
+              <article class="resource-group">
+                <h4><span class="net-dot net-dot--${escapeHtml(g.mod)}"></span> ${escapeHtml(g.heading)}</h4>
+                <ul class="resource-list">
+                  ${g.links
+                    .map(
+                      (lk) => `
+                    <li>
+                      <a href="${escapeHtml(lk.href)}" target="_blank" rel="noopener noreferrer">
+                        <strong>${escapeHtml(lk.title)}</strong>
+                        <span>${escapeHtml(lk.desc)}</span>
+                      </a>
+                    </li>
+                  `
+                    )
+                    .join("")}
+                </ul>
+              </article>
+            `
+              )
+              .join("");
+          }
+        }
+      }
       if (basicAdvancedCta) {
         basicAdvancedCta.classList.remove("is-hidden");
         if (basicCtaTitle) basicCtaTitle.textContent = cmp.advancedCta.title;
@@ -948,6 +985,9 @@
       if (nuanceHeadSub) nuanceHeadSub.textContent = ADV_COMPARE.nuanceSub;
       if (nuanceGrid) nuanceGrid.innerHTML = ADV_COMPARE.nuanceHtml;
       if (resourcesSection) resourcesSection.classList.remove("is-hidden");
+      if (resourcesHeadTitle) resourcesHeadTitle.textContent = ADV_COMPARE.resourcesTitle;
+      if (resourcesHeadSub) resourcesHeadSub.textContent = ADV_COMPARE.resourcesSub;
+      if (resourcesGrid) resourcesGrid.innerHTML = ADV_COMPARE.resourcesHtml;
       if (basicAdvancedCta) basicAdvancedCta.classList.add("is-hidden");
     }
 

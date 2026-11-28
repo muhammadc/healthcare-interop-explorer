@@ -1814,6 +1814,90 @@ window.INTEROP_BASIC = (function () {
         ]
       }
     ],
+    resources: {
+      title: "Learn More & Authoritative Sources",
+      subtitle: "Official government pages, directories, and nonprofit guides behind how medical record sharing works.",
+      groups: [
+        {
+          mod: "tefca",
+          heading: "National Network",
+          links: [
+            {
+              href: "https://healthit.gov/blog/tefca/one-if-by-fhir-two-if-by-tefca/",
+              title: "Federal Blog: How the National Network & Health Apps Fit Together",
+              desc: "Plain-spoken overview from federal health technology leaders on why both approaches complement each other."
+            },
+            {
+              href: "https://rce.sequoiaproject.org/tefca-and-rce-resources/",
+              title: "National Sharing Network Library (The Sequoia Project)",
+              desc: "Official shared rulebook, patient access policies, and security standards for participating hubs."
+            },
+            {
+              href: "https://rce.sequoiaproject.org/tefca-map/",
+              title: "Participating Hubs & Hospitals Map",
+              desc: "Live map of approved regional hubs, hospitals, and clinics currently connected nationwide."
+            },
+            {
+              href: "https://rce.sequoiaproject.org/rce/",
+              title: "National Address Book & Oversight",
+              desc: "How the national coordinator oversees member organizations and keeps the shared address book current."
+            }
+          ]
+        },
+        {
+          mod: "fhir",
+          heading: "Health Apps",
+          links: [
+            {
+              href: "https://hl7.org/fhir/R4/",
+              title: "Universal Health App Data Standard",
+              desc: "The common digital format that lets health apps read medicines, labs, allergies, and visit notes cleanly."
+            },
+            {
+              href: "https://docs.smarthealthit.org/",
+              title: "Health App Sign-In & Permission Guide",
+              desc: "How phone apps and outside care tools safely request your permission to view parts of your chart."
+            },
+            {
+              href: "https://udap.org/",
+              title: "Shared App Verification Standards",
+              desc: "Emerging digital trust badges helping verified apps connect without registering one clinic at a time."
+            },
+            {
+              href: "https://lantern.healthit.gov/",
+              title: "Public Clinic Connection Tracker",
+              desc: "Government tracker monitoring public web doorways published by hospital and clinic software vendors."
+            }
+          ]
+        },
+        {
+          mod: "direct",
+          heading: "Secure Health Email, Care Homes & Identity",
+          links: [
+            {
+              href: "https://directtrust.org/",
+              title: "Accredited Secure Health Mail Community",
+              desc: "The independent group that accredits secure healthcare mail providers and runs the shared clinic address book."
+            },
+            {
+              href: "https://pacioproject.org/",
+              title: "Rehab & Nursing Home Sharing Project",
+              desc: "Collaborative work helping nursing homes, rehab centers, and home health teams share care wishes digitally."
+            },
+            {
+              href: "https://www.healthit.gov/",
+              title: "Federal Health Information Office (HealthIT.gov)",
+              desc: "Official government hub for patient record-access rights, anti-blocking rules, and medical software standards."
+            },
+            {
+              href: "https://pages.nist.gov/800-63-3/",
+              title: "Federal Digital Identity Guidelines",
+              desc: "National playbook for photo-ID checks and extra sign-in security codes protecting your medical privacy."
+            }
+          ]
+        }
+      ]
+    },
     advancedCta: {
       title: "Want to See How It Works Under the Hood?",
       body: "Slide to Advanced View for official industry standards, legal rules, real-world failure modes, and technical message examples.",
