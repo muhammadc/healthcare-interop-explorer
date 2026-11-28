@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Healthcare Interoperability Explorer — TEFCA/QHIN, FHIR &amp; DirectTrust</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="shortcut icon" href="favicon.ico?v=2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=2" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=2" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+  <link rel="mask-icon" href="favicon-mask.svg?v=2" color="#4f46e5" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2" />
   <meta name="theme-color" content="#4f46e5" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
@@ -538,26 +541,25 @@
               <span class="prompt-hint">Initial prompt + summarized iterative refinements</span>
               <button id="copyPromptBtn" class="copy-btn" type="button">Copy</button>
             </div>
-            <pre class="code-block prompt-code" id="promptCodeBlock">Initial Prompt:
-Build a working, animated visual explainer website describing healthcare network interoperability capabilities across TEFCA/QHIN, FHIR, and DirectTrust.
-- Let users cycle through sender/receiver pairings (focusing on Health System, Ambulatory, and LTPAC)
-- Represent actors at each abstraction layer (edge systems, HISP/QHIN, certificate authorities, directories, and direct vs. brokered hops)
-- Show 3 lenses for each network:
-  1. Data Movement (triggers, sender/receiver, supported payloads)
-  2. Trust &amp; Security (how trust is established, validated, and enforced)
-  3. Directories &amp; Discovery (how endpoints are managed and who is authoritative)
-- Design: pleasant, professional, animated, and engaging for a slightly technical audience.
+            <pre class="code-block prompt-code" id="promptCodeBlock">Prompt:
+Build a zero-build, static (vanilla HTML/CSS/JS) animated visual explainer website teaching how healthcare interoperability works across TEFCA / QHIN, FHIR APIs, and Direct / DirectTrust—plus a Compare view framing them as complementary layers rather than an either-or choice.
 
-Key Iterative Edits:
-1. Added Light / Dark mode toggle with full SVG theme adaptation.
-2. Increased visual weight on the From/To participant selectors and the 3 lens switches.
-3. Added Direct Patient Access with Patient / Consumer as a first-class selectable actor (covering NIST SP 800-63-3 IAL2 + AAL2 CSP OIDC tokens for TEFCA T-IAS, Patient Portal OAuth 2.0 + PKCE for FHIR g(10), and ONC VDT for DirectTrust).
-4. Fact-checked all flows against ONC, Sequoia Project RCE, HL7 FAST/UDAP, and DirectTrust specs (DirectTrust ATAB &amp; two-stage processed/dispatched MDNs; TEFCA Common Agreement v2.1, QTF v2.1, 11 Designated QHINs, T-TRTMNT vs. T-TREAT, and CSP JWKS validation).
-5. Simplified to a calm single-screen layout using progressive disclosure (collapsible Under the Hood wire panel &amp; in-place Actor Inspector), guided by ASTP/ONC's complementary framing of FHIR and TEFCA.
-6. Ordered networks TEFCA → FHIR → DirectTrust, added a visual multi-QHIN peer mesh, added a Learn More &amp; Authoritative Sources section on Compare, and included a Legacy Fax 404 Easter egg.
-7. Added a one-time first-load spotlight orientation tour (tracked via localStorage, replayable via [about] or ?tour=1).
-8. Improved mobile responsiveness (compact 2-row header, mobile FROM/TO grid, touch-pannable auto-centering SVG diagram, sticky Compare column) and fixed SVG edge-badge layering &amp; mobile [about] button overlap.
-9. Incorporated independent technical &amp; regulatory accuracy reviews (Gemini 4 &amp; Copilot): fixed Direct MDN Disposition-Notification-Options, DNS CERT (no _cert. prefix), SMTP Port 25 vs. 587, RFC 5751 S/MIME wrapping, and org dNSName cert profiles; moved UDAP registration claims inside software_statement JWT, replaced MedicationStatement with US Core MedicationRequest, and added cross-org FHIR /Patient/$match &amp; g(10) Backend Services context; clarified voluntary contractual TEFCA obligations, CSPAO-accredited CSPs, HITRUST CSF r2, Carequality nuance, and separate legal frameworks (Information Blocking 45 CFR Part 171 + HTI-1 TEFCA Manner Exception); added HL7 v2 / CMS ADT notifications &amp; operational realities on Compare; and labeled wire traces &amp; named vendors as illustrative.</pre>
+Core Capabilities &amp; Architecture:
+- Networks &amp; Navigation: Topbar tabs ordered TEFCA / QHIN → FHIR APIs → DirectTrust → Compare, plus a Light / Dark mode toggle (adapting both UI and SVG palettes) and a Legacy Fax 404 Easter egg modal with synthesized 14.4 kbps dial/DTMF/modem/paper-jam/SIT audio and mute toggle.
+- Orthogonal Controls: Prominent FROM / TO participant selectors with a swap button across 4 core actors—Health System (Acute), Ambulatory Clinic, LTPAC (SNF / Post-Acute), and Patient / Consumer—paired with 3 inspection lenses:
+  1. Data Movement (clinical triggers, hops, payloads, and patient-initiated pulls vs. pushes)
+  2. Trust &amp; Security (contractual vs. regulatory trust, PKI/mTLS, OAuth 2.0 / SMART / UDAP, S/MIME, and MDNs)
+  3. Directories &amp; Discovery (RCE Directory Service + local MPI/RLS, ONC g(10) service base URLs / CHPL / Lantern / .well-known, and DirectTrust Aggregated Directory + DNS CERT/LDAP + DNS MX)
+- Illustrated Animated SVG Stage: Custom vector actor silhouettes across architectural swimlanes, multi-QHIN peer mesh indicator, animated directional packets &amp; status badges layered cleanly above dimmed cards, symmetric horizontal mirroring when Patient is the receiver, playback controls (Play/Pause, Prev/Next, 1x/1.5x speed, clickable step rail, and ←/→/Space keyboard shortcuts), and click-to-inspect Actor Inspector.
+- Progressive Disclosure: Calm single-screen workspace keeping technical depth one click away inside a collapsible "Under the Hood" wire drawer (clearly marked Illustrative) and an in-place Actor Inspector ("← Back to Step").
+- Compare View: Side-by-side capability matrix, Operational Reality by Core Actor, ONC pacing factors, Companion Channels &amp; Legal Frameworks (HL7 v2 / CMS hospital ADT alerts, Information Blocking 45 CFR Part 171 + TEFCA Manner Exception, transport vs. clinical usability/write-back, and standards vs. networks), and Learn More authoritative links.
+- Onboarding, Mobile &amp; Deep Links: One-time first-load spotlight orientation tour (localStorage, replayable via [about] or ?tour=1), shareable query-parameter deep links (?net, ?lens, ?sender, ?receiver, ?step, ?theme, ?fax, ?about, ?tour), and mobile-friendly responsive layout with a touch-pannable auto-centering SVG diagram and sticky Compare column.
+
+Key Iterative Edits (Summary):
+1. Layout &amp; Polish: Added Light/Dark theme, stronger FROM/TO + lens controls, progressive-disclosure drawers, one-time orientation tour, and custom browser favicons.
+2. Patient Access &amp; Framing: Promoted Patient/Consumer to a first-class actor with dedicated 3-lens flows and symmetric SVG mirroring; framed TEFCA, FHIR, and Direct as complementary layers with authoritative sources.
+3. Mobile &amp; Easter Egg: Made the layout mobile-friendly (compact header, pannable auto-centering diagram, fixed SVG badge &amp; [about] overlaps) and added the Legacy Fax 404 modal with cross-browser synthesized modem audio.
+4. Independent Technical &amp; Regulatory Review (Gemini 4 &amp; Copilot): Audited and tightened specs across all flows—fixing Direct MDN headers, DNS CERT, SMTP ports, S/MIME wrapping, and org cert SANs; correcting UDAP registration, US Core MedicationRequest, and cross-org FHIR patient matching; distinguishing voluntary contractual TEFCA rules from federal Information Blocking/ONC/CMS/HIPAA frameworks; adding HL7 v2/ADT context; and labeling wire traces and named vendors as illustrative.</pre>
           </div>
         </details>
         <div class="about-footer">
