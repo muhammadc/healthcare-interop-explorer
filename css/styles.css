@@ -1873,7 +1873,7 @@ summary {
 
   /* Explorer & Toolbar */
   .explorer-view {
-    padding: 10px 12px calc(58px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 12px 12px;
     gap: 10px;
   }
 
@@ -1970,12 +1970,16 @@ summary {
   }
 
   .patient-spec-strip {
-    padding: 7px 12px;
+    padding: 8px 12px;
     gap: 6px;
   }
 
   .pspec-pill {
-    font-size: 10.8px;
+    font-size: 11px;
+    line-height: 1.38;
+    border-radius: 10px;
+    padding: 5px 10px;
+    width: 100%;
   }
 
   .diagram-container {
@@ -2067,7 +2071,7 @@ summary {
 
   /* Compare View & Sticky First Table Column */
   .compare-view {
-    padding: 16px 12px calc(60px + env(safe-area-inset-bottom, 0px));
+    padding: 16px 12px 14px;
     gap: 14px;
   }
 
@@ -2103,33 +2107,25 @@ summary {
     box-shadow: 1px 0 0 var(--border-subtle);
   }
 
-  /* Modals & Floating [about] Trigger */
-  .fax-modal-backdrop,
-  .about-modal-backdrop {
+  /* Modals */
+  .fax-modal-backdrop {
     padding: 12px;
   }
 
-  .fax-modal,
-  .about-modal {
+  .fax-modal {
     padding: 16px;
     max-height: 90dvh;
     overflow-y: auto;
     gap: 12px;
   }
 
-  .fax-hero h2,
-  .about-modal h2 {
+  .fax-hero h2 {
     font-size: 18px;
   }
 
   .fax-redial-btn {
     width: 100%;
     min-height: 40px;
-  }
-
-  .about-fab {
-    right: 12px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -2584,6 +2580,29 @@ html[data-theme="dark"] .tour-card {
 
 html[data-theme="dark"] .tour-btn--primary {
   color: #08101c;
+}
+
+@media (max-width: 720px) {
+  .about-fab {
+    position: static;
+    align-self: flex-end;
+    margin: 4px 12px calc(18px + env(safe-area-inset-bottom, 0px)) auto;
+    opacity: 0.85;
+  }
+
+  .about-modal-backdrop {
+    padding: 12px;
+  }
+
+  .about-modal {
+    padding: 16px;
+    max-height: 90dvh;
+    gap: 12px;
+  }
+
+  .about-modal h2 {
+    font-size: 18px;
+  }
 }
 
 @media (max-width: 640px) {

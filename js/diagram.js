@@ -478,10 +478,10 @@ window.InteropDiagram = (function () {
         }
       });
 
-      // Layer 3: Active Animated Edges, Badges & Packets
+      // Layer 3: Active Animated Edges, Badges & Packets (badges/packets raised above nodes after Layer 4)
       const activeEdgesGroup = el("g", { class: "layer-edges-active" }, this.svg);
-      const badgesGroup = el("g", { class: "layer-edge-badges" }, this.svg);
-      const packetsGroup = el("g", { class: "layer-packets" }, this.svg);
+      const packetsGroup = el("g", { class: "layer-packets", "pointer-events": "none" }, this.svg);
+      const badgesGroup = el("g", { class: "layer-edge-badges", "pointer-events": "none" }, this.svg);
 
       (step.activeEdges || []).forEach((ae, idx) => {
         const src = nodeMap[ae.from];
@@ -754,6 +754,10 @@ window.InteropDiagram = (function () {
           }
         });
       });
+
+      // Layer 5 & 6: Keep animated packets and edge label pills crisp above dimmed cards
+      this.svg.appendChild(packetsGroup);
+      this.svg.appendChild(badgesGroup);
 
       if (this.activePackets.length > 0) {
         this.lastTimestamp = null;
