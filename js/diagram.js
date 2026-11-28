@@ -412,10 +412,10 @@ window.InteropDiagram = (function () {
           }, meshG);
         });
 
-        // Two compact peer QHIN chips representing the broader 11-QHIN network
+        // Two compact peer QHIN chips representing the broader multi-QHIN network
         [
-          { x: peerA.x, label: "Peer QHIN #3" },
-          { x: peerB.x, label: "+8 More QHINs" }
+          { x: peerA.x, label: "Peer QHINs" },
+          { x: peerB.x, label: "+Other QHINs" }
         ].forEach((p) => {
           const pg = el("g", { transform: `translate(${p.x}, ${peerA.y})` }, meshG);
           el("rect", {

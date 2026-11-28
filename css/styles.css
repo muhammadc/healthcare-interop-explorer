@@ -1150,11 +1150,39 @@ html[data-theme="dark"] .ctrl-btn--primary:hover {
   border-top: 1px solid var(--border-subtle);
 }
 
+.wire-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 9px 0 6px;
+}
+
 .wire-label {
   font-size: 11.5px;
   font-weight: 700;
   color: var(--ink-secondary);
-  margin: 9px 0 6px;
+  margin: 0;
+}
+
+.wire-illustrative-pill {
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.nuance-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .code-block {

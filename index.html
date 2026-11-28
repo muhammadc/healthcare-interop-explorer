@@ -222,7 +222,10 @@
                 <span class="wire-chevron" aria-hidden="true">&#9662;</span>
               </summary>
               <div class="wire-body">
-                <div class="wire-label" id="wireLabel">MIME / X.509 Envelope Preview</div>
+                <div class="wire-label-row">
+                  <div class="wire-label" id="wireLabel">MIME / X.509 Envelope Preview</div>
+                  <span class="wire-illustrative-pill">Illustrative</span>
+                </div>
                 <pre class="code-block" id="wireCode"></pre>
                 <p class="wire-caption" id="wireCaption"></p>
               </div>
@@ -248,26 +251,26 @@
     <main id="compareView" class="compare-view is-hidden">
       <div class="compare-hero">
         <span class="compare-kicker">Network Comparison</span>
-        <h2>How TEFCA, FHIR &amp; DirectTrust Work Together</h2>
-        <p>These capabilities solve different layers of healthcare interoperability rather than competing as an &ldquo;either-or&rdquo; choice. <strong>TEFCA</strong> provides the nationwide governance and trust fabric, <strong>FHIR APIs</strong> deliver modern discrete REST exchange, and <strong>DirectTrust</strong> handles targeted clinical push.</p>
+        <h2>How TEFCA, FHIR &amp; Direct Work Together</h2>
+        <p>These capabilities solve different layers of healthcare interoperability rather than competing as an &ldquo;either-or&rdquo; choice. <strong>TEFCA</strong> provides a voluntary nationwide governance and trust fabric, <strong>FHIR</strong> provides a RESTful API and data-model framework, and <strong>Direct</strong> (over the <strong>DirectTrust</strong> trust community) handles addressed store-and-forward push.</p>
       </div>
 
       <!-- 3 Complementary Layers Strip -->
       <section class="together-grid" aria-label="How the Three Networks Complement Each Other">
         <article class="together-card together-card--tefca">
-          <span class="together-tag">Nationwide Trust &amp; Scale Fabric</span>
+          <span class="together-tag">Governed Network-of-Networks</span>
           <h3>TEFCA / QHIN</h3>
-          <p>One Common Agreement (v2.1) and RCE Directory across <strong>11 Designated QHINs</strong>. Discovers prior records when care sites are unknown, powers mandatory <code>T-TRTMNT</code> &amp; <code>T-IAS</code> (IAL2), and scales <strong>Facilitated FHIR</strong>.</p>
+          <p>Voluntary Common Agreement v2.1 and RCE Directory across <strong>Designated QHINs</strong> (11 as of 2026). Helps participating orgs locate records when prior care sites are unknown, sets contractual response duties for qualifying <code>T-TRTMNT</code> &amp; <code>T-IAS</code> requests, and scales <strong>Facilitated FHIR</strong>—operating alongside <strong>Carequality</strong> (not a QHIN), which still carries major live query volume.</p>
         </article>
         <article class="together-card together-card--fhir">
-          <span class="together-tag">Modern Discrete API Experience</span>
+          <span class="together-tag">RESTful API &amp; Data-Model Framework</span>
           <h3>FHIR APIs</h3>
-          <p>Direct HTTPS JSON access for discrete USCDI v3 med rec, SMART apps, PACIO post-acute data, and consumer patient apps today—shifting more server capability to edge EHRs over time.</p>
+          <p>HL7 FHIR R4 paired with <strong>US Core</strong> (for USCDI data classes), <strong>SMART App Launch</strong>, and <strong>Bulk FHIR</strong> powers discrete clinical and patient apps today—operating independently or inside governed networks like Facilitated FHIR (with LTPAC PACIO profiles still emerging).</p>
         </article>
         <article class="together-card together-card--direct">
-          <span class="together-tag">Targeted Clinical Push</span>
-          <h3>DirectTrust</h3>
-          <p>Fastest path to replace fax when you know the exact recipient—especially lean <strong>LTPAC</strong> facilities, referrals, and transition packets backed by auditable two-stage MDN receipts.</p>
+          <span class="together-tag">Addressed Store-and-Forward Push</span>
+          <h3>Direct / DirectTrust</h3>
+          <p>Practical path to replace fax when you know the destination organization—especially lean <strong>LTPAC</strong> facilities, referrals, and transition packets anchored in the <strong>DirectTrust ATAB</strong> with transport-level <code>processed</code>/<code>dispatched</code> MDN notices.</p>
         </article>
       </section>
 
@@ -275,8 +278,8 @@
       <div class="pacing-bar">
         <strong>Why Legacy &amp; Modern Coexist (ONC Pacing Factors):</strong>
         <span>(1) <em>Transition costs</em> shifting network work to edge FHIR servers,</span>
-        <span>(2) <em>Pull of the status quo</em> across established HL7 v2/CDA workflows, and</span>
-        <span>(3) <em>Implementation timelines</em> for every care setting to host production FHIR endpoints.</span>
+        <span>(2) <em>Pull of the status quo</em> across established HL7 v2/C-CDA workflows, and</span>
+        <span>(3) <em>Implementation timelines</em> for every care setting (especially LTPAC) to host production FHIR endpoints.</span>
       </div>
 
       <div class="compare-table-wrap">
@@ -287,6 +290,54 @@
         <h3>Operational Reality by Core Actor</h3>
         <div class="care-fit-grid" id="careFitGrid"></div>
       </div>
+
+      <!-- Companion Channels, Distinct Legal Frameworks & Real-World Nuances -->
+      <section class="nuance-section" aria-label="Companion Channels, Legal Frameworks and Operational Realities">
+        <div class="resources-head">
+          <h3>Companion Channels, Legal Frameworks &amp; Operational Realities</h3>
+          <p>Important real-world context that sits alongside TEFCA, FHIR, and Direct.</p>
+        </div>
+
+        <div class="care-fit-grid">
+          <article class="care-fit-card">
+            <h4>HL7 v2 &amp; Hospital ADT Event Notifications</h4>
+            <p class="care-sub">The real-time channel still moving a massive share of care transitions</p>
+            <ul class="care-fit-list">
+              <li><strong>CMS CoP Mandate (42 CFR &sect;482.24(d)):</strong> Hospitals must send electronic Admit/Discharge/Transfer (ADT) event notifications to primary care providers, care coordinators, and post-acute teams.</li>
+              <li><strong>Why It Matters:</strong> HL7 v2 ADT feeds (via HIEs, ENS networks, or interface engines) often trigger the very TEFCA queries, Direct summaries, or FHIR lookups shown on this site.</li>
+            </ul>
+          </article>
+
+          <article class="care-fit-card">
+            <h4>Distinct Legal &amp; Program Frameworks</h4>
+            <p class="care-sub">Related, but legally separate—do not conflate them</p>
+            <ul class="care-fit-list">
+              <li><strong>TEFCA:</strong> <em>Voluntary</em> contractual duties under Common Agreement v2.1 &amp; SOPs—not a universal statutory mandate for non-participating orgs.</li>
+              <li><strong>Information Blocking (45 CFR Part 171):</strong> Separate federal rule; HTI-1 added the <em>TEFCA Manner Exception</em> to incentivize participation.</li>
+              <li><strong>ONC g(10) vs. CMS vs. HIPAA:</strong> ONC certifies EHR APIs (excluding LTPAC); CMS mandates Payer APIs (CARIN Blue Button EOBs); HIPAA establishes Right of Access.</li>
+            </ul>
+          </article>
+
+          <article class="care-fit-card">
+            <h4>Transport &ne; Clinical Usability (or Write-Back)</h4>
+            <p class="care-sub">Moving bytes is only step one of safe clinical interoperability</p>
+            <ul class="care-fit-list">
+              <li><strong>Read/Push Dominance:</strong> Production cross-org exchange is overwhelmingly read/pull or document-push; true structured write-back into another org&rsquo;s EHR remains rare.</li>
+              <li><strong>Matching &amp; Reconciliation:</strong> Patient matching (false positives/negatives), C-CDA parsing, duplicate reconciliation, and clinician review remain hard problems at the edge.</li>
+              <li><strong>Consent &amp; Sensitive Data:</strong> Segmentation, opt-out, 42 CFR Part 2, and state privacy laws vary by jurisdiction, exchange purpose, and technical capability.</li>
+            </ul>
+          </article>
+
+          <article class="care-fit-card">
+            <h4>Standards vs. Networks &amp; Illustrative Examples</h4>
+            <p class="care-sub">Quick taxonomy check &amp; scope note</p>
+            <ul class="care-fit-list">
+              <li><strong>Clear Layers:</strong> <strong>C-CDA</strong> is a document format (not a network); <strong>SMART</strong> and <strong>UDAP</strong> are authorization/trust profiles (not clinical data formats); <strong>Direct</strong> is the messaging protocol while <strong>DirectTrust</strong> is the accreditation/trust community &amp; directory.</li>
+              <li><strong>Illustrative Scope:</strong> Wire traces, sample claims, and named vendors/QHINs on this site are <em>illustrative</em> and do not imply every customer, product, or endpoint participates in a given network.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
 
       <!-- Learn More & Authoritative Sources -->
       <section class="resources-section" aria-label="Learn More and Authoritative Sources">
@@ -308,19 +359,19 @@
               <li>
                 <a href="https://rce.sequoiaproject.org/tefca-and-rce-resources/" target="_blank" rel="noopener noreferrer">
                   <strong>TEFCA &amp; RCE Resource Library (The Sequoia Project)</strong>
-                  <span>Common Agreement v2.1, QTF v2.1, Exchange Purpose SOPs (T-TRTMNT &amp; T-IAS), and Facilitated FHIR SOP.</span>
+                  <span>Common Agreement v2.1, QTF v2.1, Exchange Purpose SOPs (T-TRTMNT &amp; T-IAS), Security SOP, and Facilitated FHIR SOP.</span>
                 </a>
               </li>
               <li>
                 <a href="https://rce.sequoiaproject.org/tefca-map/" target="_blank" rel="noopener noreferrer">
                   <strong>TEFCA Participant Map &amp; QHIN Directory</strong>
-                  <span>Public lookup of Designated QHINs, Participants, and Subparticipants live on TEFCA.</span>
+                  <span>Current list of Designated QHINs, Participants, and Subparticipants live on TEFCA.</span>
                 </a>
               </li>
               <li>
                 <a href="https://rce.sequoiaproject.org/rce/" target="_blank" rel="noopener noreferrer">
-                  <strong>RCE Directory Service Implementation Guide</strong>
-                  <span>FHIR-based technical spec for the authoritative national TEFCA endpoint directory.</span>
+                  <strong>RCE Directory Service &amp; Governance Resources</strong>
+                  <span>Requirements and technical documentation for TEFCA Node directory entries and endpoint distribution.</span>
                 </a>
               </li>
             </ul>
@@ -332,25 +383,25 @@
               <li>
                 <a href="https://hl7.org/fhir/R4/" target="_blank" rel="noopener noreferrer">
                   <strong>HL7 FHIR R4 Specification</strong>
-                  <span>Core RESTful resource standard powering US Core (USCDI v3) and ONC &sect;170.315(g)(10).</span>
+                  <span>Base RESTful API and data-model standard paired with US Core (USCDI) and ONC &sect;170.315(g)(10).</span>
                 </a>
               </li>
               <li>
                 <a href="https://docs.smarthealthit.org/" target="_blank" rel="noopener noreferrer">
                   <strong>SMART Health IT Documentation</strong>
-                  <span>SMART App Launch v2 (OAuth 2.0 + PKCE, patient/*.rs scopes) and SMART Backend Services.</span>
+                  <span>SMART App Launch v2 (OAuth 2.0 + PKCE, patient/*.rs scopes) and SMART Backend Services (Bulk FHIR).</span>
                 </a>
               </li>
               <li>
                 <a href="https://udap.org/" target="_blank" rel="noopener noreferrer">
                   <strong>UDAP &amp; HL7 FAST Security Profiles</strong>
-                  <span>/.well-known/udap metadata, Dynamic Client Registration, and Tiered OAuth for scalable FHIR trust.</span>
+                  <span>/.well-known/udap metadata, Dynamic Client Registration (software_statement JWT), and Tiered OAuth.</span>
                 </a>
               </li>
               <li>
                 <a href="https://lantern.healthit.gov/" target="_blank" rel="noopener noreferrer">
                   <strong>ONC Lantern &mdash; Public FHIR Endpoint Tracker</strong>
-                  <span>Monitors public certified EHR FHIR R4 base URLs and CapabilityStatements nationwide.</span>
+                  <span>Monitors public certified API developer FHIR R4 service base URLs and CapabilityStatements.</span>
                 </a>
               </li>
             </ul>
@@ -368,19 +419,19 @@
               <li>
                 <a href="https://pacioproject.org/" target="_blank" rel="noopener noreferrer">
                   <strong>PACIO Project (Post-Acute / LTPAC Interop)</strong>
-                  <span>HL7 FHIR profiles for SNF/Home Health functional &amp; cognitive status, transitions, and advance directives.</span>
+                  <span>Emerging HL7 FHIR profiles for SNF/Home Health functional &amp; cognitive status, transitions, and advance directives.</span>
                 </a>
               </li>
               <li>
                 <a href="https://www.healthit.gov/" target="_blank" rel="noopener noreferrer">
                   <strong>ASTP / ONC HealthIT.gov</strong>
-                  <span>HTI-1 Final Rule, USCDI v3, and Certification Criteria (&sect;170.315(g)(10) &amp; &sect;170.315(h)(2)).</span>
+                  <span>HTI-1 Final Rule, Information Blocking (45 CFR Part 171), USCDI, and Certification Criteria (&sect;170.315(g)(10) &amp; &sect;170.315(h)(2)).</span>
                 </a>
               </li>
               <li>
                 <a href="https://pages.nist.gov/800-63-3/" target="_blank" rel="noopener noreferrer">
                   <strong>NIST SP 800-63-3 Digital Identity Guidelines</strong>
-                  <span>Baseline specification for IAL2 identity proofing and AAL2 MFA mandated under TEFCA T-IAS.</span>
+                  <span>Identity proofing (IAL2) and authentication (AAL2) baseline referenced by the TEFCA IAS SOP.</span>
                 </a>
               </li>
             </ul>

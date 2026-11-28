@@ -1,7 +1,9 @@
 /* ==========================================================================
-   Interoperability Network Models: DirectTrust, TEFCA / QHIN, and FHIR APIs
+   Interoperability Network Models: Direct / DirectTrust, TEFCA / QHIN, and FHIR APIs
    Each network defines actors, abstraction layers, topology edges,
-   3 analytical lenses (data, trust, directory), wire previews, and comparison data.
+   3 analytical lenses (data, trust, directory), illustrative wire previews,
+   and comparison data. Patient-involved lenses live in js/data-patient-lenses.js.
+   Note: Wire traces and named vendors/QHINs are illustrative, not normative specs.
    ========================================================================== */
 
 window.INTEROP_NETWORKS = (function () {
@@ -9,20 +11,20 @@ window.INTEROP_NETWORKS = (function () {
     direct: {
       id: "direct",
       name: "DirectTrust",
-      chip: "DirectTrust • Encrypted Push",
+      chip: "Direct • DirectTrust Community",
       headline: "Direct Secure Messaging via HISP Infrastructure",
       summaries: {
-        data: "Asynchronous push transport built on SMTP + S/MIME. Moves clinical documents (C-CDA, PDF, XDM zips, eICR, lab/ADT payloads) point-to-point with two-stage MDN receipts (processed & dispatched).",
-        trust: "PKI trust fabric enforced by DirectTrust Accredited CAs and the production Accredited Trust Anchor Bundle (ATAB). Every message is Sign-then-Encrypt S/MIME with X.509 certificates.",
-        directory: "No single national mandatory inbox registry; HISPs publish provider addresses to the DirectTrust Aggregated Directory while X.509 public encryption keys are authoritatively resolved via DNS CERT / LDAP.",
-        patient: "Supported via ONC View/Download/Transmit (VDT) from a Patient Portal to an accredited personal Direct address (anchored in ATAB; legacy separate NATE NBB4C consumer bundle retired as consumer pull shifted to FHIR & TEFCA)."
+        data: "Asynchronous push transport built on SMTP + wrapped S/MIME. Moves clinical documents (C-CDA, PDF, XDM zips, eICR, lab payloads) point-to-point with optional two-stage transport MDN notices (processed & dispatched).",
+        trust: "PKI trust community anchored by DirectTrust Accredited CAs and the production Accredited Trust Anchor Bundle (ATAB). Messages use RFC 5751 message wrapping and Sign-then-Encrypt S/MIME with X.509 certificates.",
+        directory: "Separates address discovery (DirectTrust Aggregated Directory of accredited HISP entries), certificate discovery (DNS CERT or LDAP depending on profile), and SMTP MX transport routing.",
+        patient: "Supported via ONC View/Download/Transmit (VDT) from a patient portal to an accredited personal Direct address (anchored in ATAB; legacy NATE NBB4C retired). Real-world consumer Direct adoption is near zero as patient pull moved to FHIR and TEFCA."
       },
       patientAccess: {
         supported: true,
         shortBadge: "Patient Access: Portal VDT",
         badge: "Patient Access: Supported (Portal VDT + ATAB)",
-        model: "Patient-Mediated Push (ONC VDT)",
-        identity: "Patient Portal Auth (AAL1/AAL2) + Accredited Consumer HISP",
+        model: "Patient-Mediated Push (ONC VDT — Rare in Practice)",
+        identity: "Provider Patient Portal Auth + Accredited Consumer HISP",
         credential: "Provider Portal Login + Accredited HISP X.509 Cert",
         mandate: "ONC View/Download/Transmit (VDT) & DirectTrust ATAB",
         nodeOverrides: {
@@ -31,43 +33,43 @@ window.INTEROP_NETWORKS = (function () {
             pill: "Patient • PHR / Portal",
             title: "Patient / Caregiver",
             subtitle: "Personal PHR or Portal VDT",
-            desc: "Patient (or authorized family proxy) initiating a View/Download/Transmit (VDT) push from the provider's Patient Portal to an accredited personal Direct address, or forwarding records to another care team.",
+            desc: "Patient (or authorized family proxy) initiating a View/Download/Transmit (VDT) push from the provider's patient portal to an accredited personal Direct address, or forwarding records to a care team.",
             meta: {
-              "Identity Mechanism": "Existing Provider Patient Portal Credentials (Username/Password + MFA) for VDT; identity proofing via Accredited Consumer HISP for personal inbox",
-              "Personal Direct Address": "eleanor.doe@phr-accredited.direct.org",
-              "Ecosystem Note": "Historically used NATE's separate NBB4C bundle (now retired); today accredited consumer HISPs participate in the production ATAB."
+              "Identity Mechanism": "Provider patient portal credentials for VDT; identity proofing via an accredited Consumer HISP for a personal inbox",
+              "Personal Direct Address": "eleanor.doe@phr-accredited.direct.org (illustrative)",
+              "Ecosystem Reality": "Legacy NATE NBB4C consumer bundle was retired; accredited consumer HISPs use production ATAB, though consumer Direct adoption is near zero today."
             }
           },
           dt_ca: {
             pill: "Accredited Bundle (ATAB)",
             title: "DirectTrust ATAB & CAs",
             subtitle: "Production Trust Anchor Bundle",
-            desc: "DirectTrust's active production trust bundle—the Accredited Trust Anchor Bundle (ATAB)—aggregates roots for all accredited HISPs, CAs, and RAs (including consumer-facing accredited HISPs). Legacy separate consumer bundles like NATE NBB4C have been retired.",
+            desc: "DirectTrust's primary production trust bundle—the Accredited Trust Anchor Bundle (ATAB)—aggregates trust anchors for accredited HISPs, CAs, and RAs (including accredited consumer-facing HISPs). Legacy separate consumer bundles like NATE NBB4C were retired.",
             meta: {
               "Active Production Bundle": "DirectTrust Accredited Trust Anchor Bundle (ATAB)",
               "Testing Bundle": "Interoperability Testing / Validation Bundle",
-              "Historical Context": "NATE Blue Button for Consumers (NBB4C) was historically separate and phased out as consumer access shifted to FHIR & TEFCA IAS."
+              "Historical Context": "NATE Blue Button for Consumers (NBB4C) was phased out as consumer access shifted to FHIR and TEFCA IAS."
             }
           },
           sender_hisp: {
             pill: "Consumer / Patient HISP",
             title: "Patient / Consumer HISP",
             subtitle: "Accredited Personal Direct Inbox",
-            desc: "DirectTrust-accredited consumer HISP that provisions the patient's personal Direct address, manages HSM-backed X.509 S/MIME keys under ATAB, and receives VDT pushes from provider portals.",
+            desc: "DirectTrust-accredited consumer HISP that provisions a personal Direct address, manages X.509 S/MIME keys under ATAB, and receives VDT pushes from provider portals.",
             meta: {
               "Operated By": "DirectTrust-Accredited Consumer HISP / PHR Vendor",
-              "User Credential": "PHR Login + MFA (X.509 keys remain HSM-managed by HISP)",
-              "Direction": "Receives VDT pushes from Provider HISP or sends patient records to a new provider"
+              "User Credential": "PHR Login (X.509 keys managed by the HISP STA)",
+              "Direction": "Receives VDT pushes from Provider HISP or forwards patient records to a provider"
             }
           },
           receiver_hisp: {
             pill: "Provider HISP / STA",
             title: "Provider HISP",
             subtitle: "Care Org STA & Portal Bridge",
-            desc: "The care organization's Accredited HISP bridging the Patient Portal VDT transmit workflow and clinical inbox with the DirectTrust network under the production ATAB.",
+            desc: "The care organization's accredited HISP bridging the patient portal VDT transmit workflow and clinical inbox with the DirectTrust community under the production ATAB.",
             meta: {
               "Operated By": "Care Org's EHR-embedded or contracted Accredited HISP",
-              "Protocols": "Portal VDT / XDR Edge -> SMTP + STARTTLS + S/MIME",
+              "Protocols": "Portal VDT / XDR Edge -> SMTP (Port 25) + STARTTLS + S/MIME",
               "Trust Duty": "Validates destination HISP certs against DirectTrust ATAB + OCSP/CRL"
             }
           }
@@ -90,12 +92,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Trust Anchor",
           title: "Accredited CA & Bundle",
           subtitle: "DirectTrust X.509 Roots",
-          desc: "DirectTrust-accredited Certificate Authorities issue organizational or address-bound X.509 certificates. HISPs synchronize the DirectTrust Accredited Trust Bundle to decide which peer HISPs are trusted automatically.",
+          desc: "DirectTrust-accredited Certificate Authorities issue organizational (domain-bound) or address-bound X.509 certificates. HISPs synchronize the DirectTrust Accredited Trust Anchor Bundle (ATAB) to evaluate peer trust automatically.",
           meta: {
-            "Operated By": "DirectTrust Accredited CAs (e.g., DigiCert, EMR Direct, Surescripts, Updox)",
-            "Authoritative For": "X.509 identity proofing, certificate issuance, CRL / OCSP revocation status",
+            "Operated By": "DirectTrust Accredited CAs (illustrative: DigiCert, EMR Direct, Surescripts, Updox)",
+            "Authoritative For": "X.509 identity proofing, certificate issuance, and CRL / OCSP revocation status",
             "Protocols": "X.509 v3, PKIX, OCSP / CRL, DirectTrust Trust Bundle (PKCS#7)",
-            "Why It Matters": "Eliminates bilateral point-to-point BAAs/key-swaps across 2.8M+ Direct addresses."
+            "Why It Matters": "Replaces bilateral point-to-point key swaps with a shared accredited trust community."
           }
         },
         {
@@ -109,12 +111,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Address Lookup",
           title: "Aggregated Directory",
           subtitle: "DirectTrust & HISP Directories",
-          desc: "Federated provider directory aggregating Direct addresses contributed by participating HISPs, alongside NPPES endpoint listings, so senders can find the right recipient inbox before sending.",
+          desc: "DirectTrust's Aggregated Directory combines permitted Direct-address entries contributed through accredited HISPs (refreshed periodically per DirectTrust policy), alongside CMS NPPES and local HISP directories.",
           meta: {
-            "Operated By": "DirectTrust (Aggregated Directory) + HISP & EHR local directories",
-            "Authoritative For": "Mapping provider/org NPIs & specialty roles to Direct email addresses",
-            "Protocols": "FHIR Directory / REST sync, CSV/SFTP batch feeds, LDAP / EHR search API",
-            "Real-World Gap": "Address hygiene requires HISPs to remove stale addresses when clinicians leave."
+            "Operated By": "DirectTrust (Aggregated Directory) + each HISP's local directory",
+            "Authoritative For": "National aggregated source for published Direct addresses (individual HISPs provision their own domains)",
+            "Protocols": "REST / FHIR directory sync, batch feeds, EHR search APIs",
+            "Operational Note": "Address accuracy depends on HISPs updating and pruning stale addresses."
           }
         },
         {
@@ -125,15 +127,15 @@ window.INTEROP_NETWORKS = (function () {
           h: 76,
           layer: "Directory & Key Plane",
           icon: "key",
-          pill: "Public Key Host",
+          pill: "Cert & MX Lookup",
           title: "DNS CERT / LDAP Store",
-          subtitle: "Recipient X.509 Public Keys",
-          desc: "Authoritative discovery mechanism specified by the Direct Applicability Statement. The Receiver HISP hosts its domain or address X.509 public certificate in DNS CERT records (RFC 4398) and/or public LDAP.",
+          subtitle: "Recipient X.509 Public Certs",
+          desc: "Certificate discovery layer specified by the Direct Applicability Statement. Depending on the Direct implementation profile, the Receiver HISP publishes its domain-bound or address-bound X.509 certificate in DNS CERT (RFC 4398) and/or LDAP, while DNS MX handles mail routing.",
           meta: {
-            "Operated By": "Receiver's HISP (authoritative DNS zone & LDAP server)",
-            "Authoritative For": "Publishing the exact X.509 public key used to encrypt inbound S/MIME messages",
-            "Protocols": "DNS CERT (Type 37) over UDP/TCP, LDAPv3 (port 389)",
-            "Resolution Order": "Address-bound cert first, then domain-bound org cert fallback."
+            "Operated By": "Receiver's HISP (DNS zone &/or LDAP directory)",
+            "Authoritative For": "Publishing the X.509 public certificate needed for trusted S/MIME encryption",
+            "Protocols": "DNS CERT (Type 37, no _cert. prefix), LDAPv3, and DNS MX for routing",
+            "Resolution Order": "Address-bound cert first (local.domain), then domain-bound cert fallback (domain)."
           }
         },
         {
@@ -147,12 +149,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Sending HISP / STA",
           title: "Sender HISP",
           subtitle: "Security / Trust Agent (STA)",
-          desc: "Health Information Service Provider acting as the cryptographic Security/Trust Agent (STA). Accepts clinical payloads from the Sender's Edge EHR, verifies trust anchors, signs with sender key, encrypts with receiver's public key, and relays over SMTP.",
+          desc: "Health Information Service Provider acting as the Security and Trust Agent (STA). Accepts payloads from the Sender's Edge EHR, verifies trust anchors, wraps and signs/encrypts S/MIME, and relays over SMTP (Port 25 + STARTTLS).",
           meta: {
-            "Operated By": "EHR-embedded HISP or standalone HISP (Surescripts, MaxMD, EMR Direct, Updox, Kno2)",
-            "Protocols": "Edge: IHE XDR / SMTP / REST; Backbone: SMTP + STARTTLS + S/MIME (RFC 5751)",
-            "Trust Duty": "Enforces DirectTrust bundle checks; blocks delivery if trust chain fails",
-            "Delivery Assurance": "Tracks RFC 3798 MDN 'dispatched' / 'processed' receipts."
+            "Operated By": "EHR-embedded or standalone HISP (illustrative: Surescripts, MaxMD, EMR Direct, Updox, Kno2)",
+            "Protocols": "Edge: IHE XDR / SMTP (Port 587) / REST; Relay: SMTP (Port 25) + STARTTLS + S/MIME",
+            "Trust Duty": "Validates ATAB trust chain & revocation; rejects untrusted destinations",
+            "Disposition Tracking": "Tracks RFC 3798 MDN 'processed' / 'dispatched' transport notices."
           }
         },
         {
@@ -166,12 +168,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Receiving HISP / STA",
           title: "Receiver HISP",
           subtitle: "Inbound STA & Decryptor",
-          desc: "Terminates inbound SMTP from the Sender HISP, validates the sender's X.509 signature against the DirectTrust Accredited Trust Bundle, decrypts S/MIME using its private key, hands off to the receiving EHR/portal, and sends back an MDN receipt.",
+          desc: "Receives inbound SMTP on Port 25, validates the sender's X.509 signature against the DirectTrust ATAB, decrypts S/MIME, delivers to the receiving EHR or portal, and emits transport-level MDN notices.",
           meta: {
-            "Operated By": "Receiver's HISP (e.g., Kno2 for LTPAC, Surescripts/EHR HISP for Acute/Ambulatory)",
-            "Protocols": "Inbound SMTP+S/MIME -> Edge IHE XDR, IMAP/POP3, or Webmail Portal",
-            "Trust Duty": "Rejects unsigned, untrusted, or revoked certificates before PHI enters edge EHR",
-            "LTPAC Relevance": "Often provides zero-install secure webmail or EHR inbox bridge for SNFs."
+            "Operated By": "Receiver's HISP (illustrative: Kno2 for LTPAC, Surescripts/EHR HISP for Acute/Ambulatory)",
+            "Protocols": "Inbound SMTP+S/MIME -> Edge IHE XDR, IMAP/POP3, or Secure Webmail",
+            "Trust Duty": "Rejects unsigned, untrusted, or revoked certificates before PHI enters edge systems",
+            "LTPAC Relevance": "Often provides browser-based secure inbox or EHR bridge for lean SNF teams."
           }
         },
         {
@@ -186,10 +188,10 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Sender Edge",
           title: "Sender Organization",
           subtitle: "Edge EHR / Interface Engine",
-          desc: "Originating clinical site where a care event (discharge, referral, transfer) triggers assembly of a structured clinical document (C-CDA, PDF, XDM) and submission to its HISP.",
+          desc: "Originating clinical site where a care event (discharge, referral, transfer) triggers assembly of a clinical document (C-CDA, PDF, XDM) and submission to its HISP.",
           meta: {
             "Role": "Originating Clinical Entity & Edge System",
-            "Edge Interface": "IHE XDR (SOAP/MTOM), Edge SMTP/TLS, or Vendor API to Sender HISP",
+            "Edge Interface": "IHE XDR (SOAP/MTOM), Edge SMTP (Port 587 + TLS), or Vendor API",
             "Supported Payloads": "C-CDA R2.1 (CCD, Discharge, Referral), PDF, XDM ZIP, HL7 v2, FHIR JSON"
           }
         },
@@ -205,11 +207,11 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Receiver Edge",
           title: "Receiver Organization",
           subtitle: "Destination EHR / Clinical Inbox",
-          desc: "Receiving clinical organization where decrypted documents land in an automated EHR intake queue (C-CDA reconciliation) or a clinician's secure HISP inbox.",
+          desc: "Receiving clinical organization where decrypted documents arrive in an EHR intake queue (for clinical review and reconciliation) or a secure HISP inbox.",
           meta: {
             "Role": "Destination Clinical Entity & Edge System",
             "Edge Interface": "IHE XDR, Edge IMAP/SMTP, EHR Inbox Integration, or HISP Web Portal",
-            "Clinical Action": "Patient matching, medication/allergy reconciliation, chart filing."
+            "Clinical Action": "Local patient matching, duplicate reconciliation, and clinician review."
           }
         }
       ],
@@ -232,7 +234,7 @@ window.INTEROP_NETWORKS = (function () {
             title: "Clinical Event Triggers Payload Assembly",
             protocol: "EHR Event -> C-CDA / XDM",
             description:
-              "A care transition event inside the Sender's Edge EHR triggers packaging of the patient's clinical summary (typically C-CDA R2.1 XML plus optional PDF/XDM attachments) addressed to the Receiver's Direct address.",
+              "A care transition event inside the Sender's Edge EHR triggers packaging of the patient's clinical summary (commonly a C-CDA R2.1 document plus optional PDF/XDM attachments) addressed to the Receiver's Direct address.",
             facts: [
               { label: "Trigger", value: "{{scenario.trigger}}" },
               { label: "Payloads", value: "{{scenario.payloads}}" },
@@ -242,95 +244,95 @@ window.INTEROP_NETWORKS = (function () {
             activeNodes: ["sender_org"],
             activeEdges: [],
             wire: {
-              label: "Edge Payload & Addressing Metadata",
+              label: "Illustrative Edge Payload & Addressing Metadata",
               format: "C-CDA R2.1 + Edge Envelope",
-              code: `Trigger: {{scenario.trigger}}\nFrom:    {{sender.directAddress}}\nTo:      {{receiver.directAddress}}\nSubject: Transition of Care — Discharge / Referral Packet\n\nAttachments:\n  [1] ClinicalSummary_CCDA_R21.xml  (application/xml, 142 KB)\n  [2] Active_MedList_And_Orders.pdf (application/pdf, 88 KB)`,
-              caption: "Direct is payload-agnostic at the transport layer, though C-CDA R2.1 is the standard for structured EHR reconciliation."
+              code: `// Illustrative clinical push payload\nTrigger: {{scenario.trigger}}\nFrom:    {{sender.directAddress}}\nTo:      {{receiver.directAddress}}\nSubject: Transition of Care — Discharge / Referral Packet\n\nAttachments:\n  [1] ClinicalSummary_CCDA_R21.xml  (application/xml)\n  [2] Active_MedList_And_Orders.pdf (application/pdf)`,
+              caption: "Direct is payload-agnostic at the transport layer (C-CDA is a document format, not a network), though C-CDA R2.1 is common for clinical handoffs."
             }
           },
           {
             shortLabel: "Edge -> HISP",
             title: "Edge System Submits Message to Sender HISP",
-            protocol: "IHE XDR / Edge SMTP+TLS",
+            protocol: "IHE XDR / Edge SMTP (Port 587)",
             description:
-              "The Sender's Edge EHR transmits the unencrypted clinical payload over a locally trusted, TLS-secured edge link (commonly IHE XDR over SOAP or authenticated SMTP) to its contracted Sender HISP.",
+              "The Sender's Edge EHR submits the clinical payload over a locally trusted, TLS-secured edge connection—commonly IHE XDR or authenticated SMTP submission (**Port 587**)—to its contracted Sender HISP.",
             facts: [
               { label: "Hop", value: "Sender Edge -> Sender HISP" },
-              { label: "Edge Protocol", value: "IHE XDR or SMTP + TLS 1.3" },
+              { label: "Edge Protocol", value: "IHE XDR or SMTP Submission (Port 587 + TLS)" },
               { label: "Security Boundary", value: "Local BAA / Org-to-HISP Auth" },
               { label: "Actor Role", value: "HISP takes custody as STA" }
             ],
             activeNodes: ["sender_org", "sender_hisp"],
             activeEdges: [
-              { from: "sender_org", to: "sender_hisp", flowType: "data", label: "Edge XDR / SMTP", packetType: "envelope" }
+              { from: "sender_org", to: "sender_hisp", flowType: "data", label: "Edge XDR / SMTP 587", packetType: "envelope" }
             ],
             wire: {
-              label: "Edge-to-HISP Submission",
-              format: "IHE XDR / Authenticated SMTP",
-              code: `POST /hisp/xdr/provideAndRegister HTTP/1.1\nHost: sta.{{sender.id}}.hisp.net\nAuthorization: mTLS-ClientCert (CN={{sender.id}}-edge-gateway)\nContent-Type: multipart/related; type="application/xop+xml"\n\n<DirectFrom>{{sender.directAddress}}</DirectFrom>\n<DirectTo>{{receiver.directAddress}}</DirectTo>`,
-              caption: "The edge protocol connects the local EHR to its own HISP; S/MIME wrapping has not occurred yet."
+              label: "Illustrative Edge-to-HISP Submission",
+              format: "IHE XDR / Edge Submission",
+              code: `// Illustrative edge submission (before S/MIME wrapping)\nPOST /hisp/xdr/provideAndRegister HTTP/1.1\nHost: sta.{{sender.id}}.hisp.example\nContent-Type: multipart/related; type="application/xop+xml"\n\n<DirectFrom>{{sender.directAddress}}</DirectFrom>\n<DirectTo>{{receiver.directAddress}}</DirectTo>`,
+              caption: "The edge link connects the local EHR to its own HISP (Port 587 for SMTP submission or XDR); S/MIME wrapping happens inside the HISP STA."
             }
           },
           {
-            shortLabel: "Cert & Encrypt",
-            title: "Public Key Discovery & S/MIME Wrapping",
-            protocol: "DNS CERT + S/MIME (AES-256)",
+            shortLabel: "Cert & Wrap",
+            title: "Certificate Discovery, Message Wrapping & S/MIME Encryption",
+            protocol: "DNS CERT / LDAP + RFC 5751 S/MIME",
             description:
-              "Before anything leaves the Sender HISP, the STA looks up the Receiver's X.509 public certificate in DNS CERT / LDAP, validates it against the DirectTrust Trust Bundle, signs the message with the Sender's private key, and encrypts it with AES-256.",
+              "Before leaving the Sender HISP, the STA obtains the Receiver's X.509 certificate (via DNS CERT or LDAP), validates it against the DirectTrust ATAB, wraps the inner `message/rfc822` (so `Subject` headers don't leak PHI per Direct AS v1.2+), signs with the sender key, encrypts content with an approved symmetric cipher, and wraps that session key with the receiver's RSA public key.",
             facts: [
-              { label: "Key Lookup", value: "DNS CERT / LDAP Query" },
-              { label: "Signing", value: "Sender Private Key (SHA-256)" },
-              { label: "Encryption", value: "Receiver Public Key (AES-256-CBC)" },
-              { label: "Enforcement", value: "Hard fail if untrusted" }
+              { label: "Cert Discovery", value: "DNS CERT or LDAP (profile-dependent)" },
+              { label: "Message Wrap", value: "RFC 5751 message/rfc822 hides Subject PHI" },
+              { label: "Content Cipher", value: "Approved symmetric cipher (e.g., AES-CBC)" },
+              { label: "Key Wrapping", value: "Session key encrypted w/ Receiver RSA pubkey" }
             ],
             activeNodes: ["sender_hisp", "dns_cert", "dt_ca"],
             radarNodes: ["dns_cert"],
             nodeStamps: { sender_hisp: "S/MIME SEAL", dt_ca: "VERIFIED" },
             activeEdges: [
-              { from: "sender_hisp", to: "dns_cert", flowType: "dir", label: "DNS CERT Lookup", packetType: "search" },
-              { from: "dt_ca", to: "sender_hisp", flowType: "trust", label: "Verify Anchor", packetType: "cert" }
+              { from: "sender_hisp", to: "dns_cert", flowType: "dir", label: "Cert Lookup", packetType: "search" },
+              { from: "dt_ca", to: "sender_hisp", flowType: "trust", label: "Verify ATAB Anchor", packetType: "cert" }
             ],
             wire: {
-              label: "S/MIME Cryptographic Wrapper",
-              format: "RFC 5751 S/MIME (PKCS#7)",
-              code: `MIME-Version: 1.0\nFrom: {{sender.directAddress}}\nTo: {{receiver.directAddress}}\nContent-Type: application/pkcs7-mime; smime-type=enveloped-data;\n  name="smime.p7m"\nContent-Transfer-Encoding: base64\nDisposition-Notification-To: {{sender.directAddress}}\n\n[Signed w/ Sender STA Key -> Encrypted w/ Receiver X.509 PubKey]`,
-              caption: "Both payload encryption AND sender signature happen inside S/MIME, ensuring confidentiality even across SMTP relays."
+              label: "Illustrative RFC 5751 Wrapped S/MIME Envelope",
+              format: "RFC 5751 S/MIME (Illustrative)",
+              code: `// Outer S/MIME Envelope:\nMIME-Version: 1.0\nFrom: {{sender.directAddress}}\nTo:   {{receiver.directAddress}}\nContent-Type: application/pkcs7-mime; smime-type=enveloped-data; name="smime.p7m"\n\n// Protected Inner Wrapped Message (message/rfc822 -> Signed -> Encrypted):\nSubject: Transition of Care Packet  (hidden from cleartext outer headers)\nDisposition-Notification-To: {{sender.directAddress}}\nDisposition-Notification-Options:\n  X-DIRECT-FINAL-DESTINATION-DELIVERY=optional,true`,
+              caption: "Direct AS v1.2+ mandates RFC 5751 message wrapping so sensitive headers stay encrypted, and S/MIME combines symmetric content encryption with asymmetric RSA key wrapping."
             }
           },
           {
             shortLabel: "HISP -> HISP",
-            title: "Encrypted Push Across Open Internet via SMTP",
-            protocol: "SMTP + STARTTLS + S/MIME",
+            title: "Server-to-Server Relay Over SMTP (Port 25 + STARTTLS)",
+            protocol: "SMTP Port 25 + STARTTLS + S/MIME",
             description:
-              "The Sender HISP establishes an SMTP session (typically upgraded with STARTTLS) directly to the Receiver HISP's MX endpoint and pushes the encrypted S/MIME envelope.",
+              "The Sender HISP connects server-to-server over **SMTP Port 25** (upgraded with STARTTLS) directly to the Receiver HISP's MX mail exchanger and transmits the encrypted S/MIME envelope.",
             facts: [
               { label: "Hop", value: "Sender HISP -> Receiver HISP" },
-              { label: "Transport", value: "SMTP (Port 25/587) + TLS" },
-              { label: "Intermediaries", value: "Zero central message hub" },
-              { label: "Latency", value: "Seconds (Store & Forward)" }
+              { label: "MX Transport", value: "SMTP Port 25 + STARTTLS (server relay)" },
+              { label: "Intermediaries", value: "No central message-routing hub" },
+              { label: "Delivery Model", value: "Asynchronous Store & Forward" }
             ],
             activeNodes: ["sender_hisp", "receiver_hisp"],
             activeEdges: [
-              { from: "sender_hisp", to: "receiver_hisp", flowType: "data", label: "S/MIME over SMTP", packetType: "lock" }
+              { from: "sender_hisp", to: "receiver_hisp", flowType: "data", label: "SMTP 25 + S/MIME", packetType: "lock" }
             ],
             wire: {
-              label: "HISP-to-HISP SMTP Session",
-              format: "ESMTP + STARTTLS",
-              code: `> EHLO mail.sender-hisp.org\n< 250-STARTTLS\n> STARTTLS  [TLS 1.3 Tunnel Established]\n> MAIL FROM:<{{sender.directAddress}}>\n> RCPT TO:<{{receiver.directAddress}}>\n> DATA\n  [Encrypted smime.p7m payload — unreadable on the wire]\n< 250 2.0.0 OK queued as 9F4C2A18`,
-              caption: "Unlike TEFCA or an HIE, DirectTrust has no central data hub—HISPs route directly to each other via standard DNS MX records."
+              label: "Illustrative HISP-to-HISP SMTP Relay (Port 25)",
+              format: "ESMTP + STARTTLS (Illustrative)",
+              code: `// Server-to-server MX relay on Port 25:\n> EHLO mail.sender-hisp.example\n< 250-STARTTLS\n> STARTTLS  [Modern TLS Tunnel Established]\n> MAIL FROM:<{{sender.directAddress}}>\n> RCPT TO:<{{receiver.directAddress}}>\n> DATA\n  [Encrypted smime.p7m payload — wrapped & unreadable on the wire]\n< 250 2.0.0 OK queued`,
+              caption: "Port 25 (+ STARTTLS) is used for HISP-to-HISP MX relay, whereas Port 587 is for authenticated client/edge submission."
             }
           },
           {
             shortLabel: "Decrypt & Deliver",
-            title: "Receiver HISP Validates, Decrypts & Delivers",
+            title: "Receiver HISP Validates, Decrypts & Hands Off to Edge",
             protocol: "S/MIME Decrypt -> Edge Delivery",
             description:
-              "The Receiver HISP verifies the Sender's digital signature against the DirectTrust Trust Bundle, decrypts the payload with its private key, and delivers the clinical document into the Receiver's EHR inbox or HISP portal.",
+              "The Receiver HISP verifies the Sender's digital signature against the DirectTrust ATAB, unwraps and decrypts the S/MIME envelope, and delivers the clinical document into the Receiver's EHR intake queue or secure portal—where local patient matching and clinical reconciliation still happen.",
             facts: [
-              { label: "Verification", value: "Signature + Trust Anchor + CRL" },
+              { label: "Verification", value: "Signature + ATAB Anchor + Revocation" },
               { label: "Receiver Edge", value: "{{receiver.edgeSystem}}" },
-              { label: "Delivery Mode", value: "EHR Queue or Secure Webmail" },
-              { label: "Clinical Action", value: "Patient Match & Reconcile" }
+              { label: "Delivery Mode", value: "EHR Intake Queue or Secure Webmail" },
+              { label: "Workflow Step", value: "Local patient match, dedupe & clinician review" }
             ],
             activeNodes: ["receiver_hisp", "receiver_org", "dt_ca"],
             activeEdges: [
@@ -338,49 +340,49 @@ window.INTEROP_NETWORKS = (function () {
               { from: "receiver_hisp", to: "receiver_org", flowType: "data", label: "Decrypted C-CDA", packetType: "envelope" }
             ],
             wire: {
-              label: "Inbound EHR Ingestion",
+              label: "Illustrative Inbound EHR Delivery",
               format: "Edge XDR / IMAP / EHR Inbox",
-              code: `Status: S/MIME Signature VALID (Accredited DirectTrust Anchor)\nDecrypted Payload: ClinicalSummary_CCDA_R21.xml\nDestination: {{receiver.label}} ({{receiver.edgeSystem}})\nAction: Routed to Admissions / Clinical Intake Queue\nAuto-Reconcile: Meds, Allergies, Problem List ready for review`,
-              caption: "For LTPAC sites without deep EHR integration, the Receiver HISP can also surface the decrypted packet in a secure browser portal."
+              code: `// Illustrative inbound delivery trace\nStatus: S/MIME Signature VALID (DirectTrust ATAB)\nDecrypted Payload: ClinicalSummary_CCDA_R21.xml\nDestination: {{receiver.label}} ({{receiver.edgeSystem}})\nNext Step: Patient matching & clinician reconciliation (not auto-write-back)`,
+              caption: "Transporting a document is only step one—receiving teams still match the patient, reconcile duplicates, and review items before filing into the chart."
             }
           },
           {
-            shortLabel: "MDN Receipt",
-            title: "Two-Stage Delivery Confirmation: `processed` vs. `dispatched` MDN",
+            shortLabel: "MDN Notices",
+            title: "Two-Stage Transport MDNs: `processed` vs. `dispatched`",
             protocol: "RFC 3798 Signed MDN",
             description:
-              "Under the *Implementation Guide for Delivery Notification in Direct v1.0* (ONC `§170.315(h)(2)`), the Receiver HISP first emits a **`processed` MDN** upon decrypting and taking custodianship—and, when requested via `X-DIRECT-FINAL-DESTINATION-DELIVERY`, follows with a **`dispatched` MDN** once delivered to the end EHR/mailbox.",
+              "Under *Delivery Notification in Direct v1.0* (`§170.315(h)(2)`), the Receiver HISP emits a **`processed` MDN** upon accepting custody—and, where supported and requested inside `Disposition-Notification-Options`, emits a **`dispatched` MDN** upon delivery to the downstream EHR or mailbox. MDNs are technical disposition evidence, not proof a clinician read or acted on the message.",
             facts: [
-              { label: "Processed MDN", value: "Custody shift to Receiver HISP/STA" },
-              { label: "Dispatched MDN", value: "Final delivery to Receiver Edge EHR" },
-              { label: "Request Header", value: "X-DIRECT-FINAL-DESTINATION-DELIVERY" },
-              { label: "Failure Mode", value: "Failure MDN / DSN alerts sender on timeout" }
+              { label: "Processed MDN", value: "Custody accepted by Receiver HISP/STA" },
+              { label: "Dispatched MDN", value: "Delivered to downstream EHR/mailbox" },
+              { label: "Header Option", value: "Disposition-Notification-Options parameter" },
+              { label: "Important Limit", value: "Transport evidence—not proof of clinical review" }
             ],
             activeNodes: ["receiver_hisp", "sender_hisp", "sender_org"],
             activeEdges: [
               { from: "receiver_hisp", to: "sender_hisp", flowType: "ack", label: "MDN Processed / Dispatched", packetType: "check" },
-              { from: "sender_hisp", to: "sender_org", flowType: "ack", label: "Final Delivery Confirmed", packetType: "check" }
+              { from: "sender_hisp", to: "sender_org", flowType: "ack", label: "Disposition Notice", packetType: "check" }
             ],
             wire: {
-              label: "Two-Stage MDN Delivery Trail",
+              label: "Illustrative Two-Stage MDN Trail",
               format: "multipart/report; report-type=disposition-notification",
-              code: `// Stage 1 — Custodianship at Receiver HISP:\nDisposition: automatic-action/MDN-sent-automatically; processed\n\n// Stage 2 — Final Edge Delivery (X-DIRECT-FINAL-DESTINATION-DELIVERY):\nOriginal-Recipient: rfc822;{{receiver.directAddress}}\nDisposition: automatic-action/MDN-sent-automatically; dispatched`,
-              caption: "If a requested `dispatched` MDN times out, the Sender HISP generates an error notification so clinical teams know the edge drop failed."
+              code: `// Stage 1 — Custodianship at Receiver HISP:\nDisposition: automatic-action/MDN-sent-automatically; processed\n\n// Stage 2 — Downstream Dispatch (when requested via Disposition-Notification-Options):\nOriginal-Recipient: rfc822;{{receiver.directAddress}}\nDisposition: automatic-action/MDN-sent-automatically; dispatched`,
+              caption: "If a requested `dispatched` MDN is not received within the timeout window, the Sender HISP alerts the sender that edge delivery failed."
             }
           }
         ],
         trust: [
           {
             shortLabel: "Accreditation",
-            title: "DirectTrust Accreditation & Identity Proofing",
-            protocol: "EHNAC / DirectTrust Audit",
+            title: "DirectTrust Accreditation & X.509 Certificate Profiles",
+            protocol: "DirectTrust Accreditation + X.509",
             description:
-              "Before a HISP or Certificate Authority can join the DirectTrust production trust community, it undergoes third-party accreditation (HIPAA privacy/security, NIST identity proofing, cryptographic key management) and signs the DirectTrust Trust Framework.",
+              "Before joining the DirectTrust production trust community, a HISP or Certificate Authority completes third-party accreditation (security, identity proofing, and key-management controls). Organizational (domain-bound) certificates bind a domain via `dNSName`, whereas address-bound certificates bind an individual inbox via `rfc822Name`.",
             facts: [
               { label: "Governance", value: "DirectTrust (ANSI Standards Org)" },
-              { label: "Vetting", value: "Independent audit + identity proofing" },
-              { label: "Cert Issuance", value: "X.509 issued to vetted org/user" },
-              { label: "Scale", value: "Eliminates 1:1 bilateral agreements" }
+              { label: "Vetting", value: "Independent accreditation + identity proofing" },
+              { label: "Org Cert SAN", value: "dNSName (domain-bound org cert)" },
+              { label: "Addr Cert SAN", value: "rfc822Name (address-bound user cert)" }
             ],
             activeNodes: ["dt_ca", "sender_hisp", "receiver_hisp"],
             activeEdges: [
@@ -388,70 +390,70 @@ window.INTEROP_NETWORKS = (function () {
               { from: "dt_ca", to: "receiver_hisp", flowType: "trust", label: "Issue X.509 Cert", packetType: "cert" }
             ],
             wire: {
-              label: "Organizational X.509 Certificate Profile",
-              format: "X.509 v3 Direct Certificate",
-              code: `Subject: CN={{sender.directAddress}}, O={{sender.label}}\nIssuer:  CN=DirectTrust Accredited Root CA G2\nKey Usage: Digital Signature, Key Encipherment\nSubjectAltName: rfc822Name={{sender.directAddress}}\nAIA / OCSP: http://ocsp.accredited-ca.org\nValidity: 24 Months (HSM-backed private key)`,
-              caption: "Private keys remain guarded inside the HISP's Security/Trust Agent (STA)—individual clinicians never manage raw keys."
+              label: "Illustrative Domain-Bound Org X.509 Certificate Profile",
+              format: "X.509 v3 Direct Certificate (Illustrative)",
+              code: `// Domain-bound organizational cert (uses dNSName; address-bound certs use rfc822Name):\nSubject: O={{sender.label}}, CN=metrohealth.direct.org\nIssuer:  CN=DirectTrust Accredited Root CA\nKey Usage: Digital Signature, Key Encipherment\nSubjectAltName: dNSName=metrohealth.direct.org\nAIA / OCSP: http://ocsp.accredited-ca.example`,
+              caption: "Private keys are managed inside the HISP's Security/Trust Agent (STA)—individual clinicians do not handle raw certificate files."
             }
           },
           {
             shortLabel: "Trust Bundles",
-            title: "Automated Production ATAB Trust Bundle Distribution",
+            title: "Production ATAB Trust Bundle Distribution",
             protocol: "Signed PKCS#7 ATAB",
             description:
-              "DirectTrust publishes the signed **Accredited Trust Anchor Bundle (ATAB)** containing every accredited CA/HISP root anchor (plus an Interoperability Testing bundle). Both HISPs auto-refresh the ATAB continuously.",
+              "DirectTrust distributes the signed **Accredited Trust Anchor Bundle (ATAB)** containing trust anchors for accredited CAs and HISPs (alongside an Interoperability Testing bundle). Accredited HISPs refresh the ATAB regularly to enforce community membership.",
             facts: [
               { label: "Production Artifact", value: "Accredited Trust Anchor Bundle (ATAB)" },
-              { label: "Refresh Cadence", value: "Automated daily / hourly polling" },
-              { label: "Policy Effect", value: "Auto-trusts all accredited peers" },
-              { label: "Revocation", value: "Removed CA immediately loses trust" }
+              { label: "Refresh", value: "Automated periodic bundle polling" },
+              { label: "Policy Effect", value: "Shared trust across ATAB-accredited peers" },
+              { label: "Revocation", value: "Removed anchor loses community trust" }
             ],
             activeNodes: ["dt_ca", "sender_hisp", "receiver_hisp"],
             activeEdges: [
-              { from: "dt_ca", to: "sender_hisp", flowType: "trust", label: "Sync Trust Bundle", packetType: "cert" },
-              { from: "dt_ca", to: "receiver_hisp", flowType: "trust", label: "Sync Trust Bundle", packetType: "cert" }
+              { from: "dt_ca", to: "sender_hisp", flowType: "trust", label: "Sync ATAB Bundle", packetType: "cert" },
+              { from: "dt_ca", to: "receiver_hisp", flowType: "trust", label: "Sync ATAB Bundle", packetType: "cert" }
             ],
             wire: {
-              label: "Trust Bundle Synchronization",
+              label: "Illustrative ATAB Synchronization",
               format: "HTTPS Signed PKCS#7 (.p7b)",
-              code: `GET https://bundles.directtrust.org/bundles/accredited.p7b\nSignature-Verified: DirectTrust Bundle Signing Cert (VALID)\nAnchors Loaded: 240+ Accredited HISP / CA Trust Anchors\n\nRule: Reject any inbound/outbound cert not chaining to this bundle.`,
-              caption: "The Trust Bundle is the secret sauce of DirectTrust—it turns decentralized email into a closed, high-assurance healthcare trust network."
+              code: `// Illustrative trust bundle sync\nGET https://bundles.directtrust.org/bundles/accredited.p7b\nSignature-Verified: DirectTrust Bundle Signing Cert (VALID)\n\nPolicy: Reject outbound/inbound certs that do not chain to a trusted anchor.`,
+              caption: "The ATAB turns decentralized SMTP into a controlled healthcare trust community without one-off bilateral key exchanges."
             }
           },
           {
             shortLabel: "Sign & Bind",
-            title: "Sender Authenticates & Signs the Payload",
-            protocol: "S/MIME SHA-256 Signature",
+            title: "Sender HISP Signs & Wraps the Message",
+            protocol: "RFC 5751 Wrap + S/MIME Signature",
             description:
-              "When the Sender Edge hands off the message, the Sender HISP binds the clinical content to the sender's vetted identity by generating an S/MIME cryptographic signature with the sender's private key.",
+              "Once the Sender Edge hands off the message, the Sender HISP wraps the inner `message/rfc822` payload and generates a cryptographic S/MIME signature using an approved algorithm under the Direct security profile.",
             facts: [
-              { label: "Guarantee", value: "Integrity + Sender Authenticity" },
-              { label: "Tamper Proof", value: "Any altered byte breaks hash" },
-              { label: "Identity Level", value: "Domain-bound or Address-bound" },
-              { label: "Edge Auth", value: "Local EHR user + HISP mTLS" }
+              { label: "Assurance", value: "Sender authenticity & message integrity" },
+              { label: "Tamper Check", value: "Altered bytes fail signature verification" },
+              { label: "Cert Scope", value: "Domain-bound (dNSName) or Address-bound" },
+              { label: "Edge Auth", value: "Local EHR-to-HISP trust boundary" }
             ],
             activeNodes: ["sender_org", "sender_hisp"],
             activeEdges: [
               { from: "sender_org", to: "sender_hisp", flowType: "data", label: "Authenticated Edge", packetType: "envelope" }
             ],
             wire: {
-              label: "Cryptographic Signature Block",
+              label: "Illustrative S/MIME Signature Metadata",
               format: "CMS SignedData (RFC 5652)",
-              code: `SignerInfo:\n  Signer: {{sender.directAddress}}\n  DigestAlgorithm: SHA-256\n  SignatureAlgorithm: sha256WithRSAEncryption\n  SigningTime: 2026-11-27T22:48:00Z\n  CertChain: [Leaf -> Intermediate CA -> Accredited Anchor]`,
-              caption: "Signing happens BEFORE encryption (Sign-then-Encrypt), so the receiver can prove who authored the clinical packet."
+              code: `// Illustrative CMS SignedData block\nSignerInfo:\n  Signer: {{sender.directAddress}}\n  DigestAlgorithm: SHA-256 (per Direct security profile)\n  CertChain: [Leaf -> Intermediate CA -> DirectTrust ATAB Anchor]`,
+              caption: "Sign-then-Encrypt lets the receiving STA verify sender identity and payload integrity after decrypting the outer envelope."
             }
           },
           {
             shortLabel: "Chain & OCSP",
-            title: "Real-Time Certificate Validation & Encryption",
-            protocol: "PKIX Path Validation + OCSP/CRL",
+            title: "Certificate Chain Validation, Revocation & Encryption",
+            protocol: "PKIX Validation + OCSP / CRL",
             description:
-              "The Sender HISP retrieves the Receiver's public cert from DNS/LDAP and validates four things: expiration dates, chain to a DirectTrust Trust Anchor, matching domain/address, and real-time revocation status via OCSP/CRL.",
+              "The Sender HISP retrieves the Receiver's public certificate (via DNS CERT or LDAP) and checks validity dates, chain to the DirectTrust ATAB, domain/address binding, and revocation status via OCSP or CRL before encrypting.",
             facts: [
-              { label: "Check 1", value: "Chains to Accredited Trust Bundle" },
-              { label: "Check 2", value: "Not expired & valid KeyUsage" },
-              { label: "Check 3", value: "Not revoked (OCSP / CRL)" },
-              { label: "Failure Action", value: "Message blocked; never sent clear" }
+              { label: "Check 1", value: "Chains to DirectTrust ATAB anchor" },
+              { label: "Check 2", value: "Valid dates & X.509 KeyUsage" },
+              { label: "Check 3", value: "Not revoked (OCSP / CRL check)" },
+              { label: "Fail-Closed", value: "Blocks delivery if cert is untrusted" }
             ],
             activeNodes: ["sender_hisp", "dns_cert", "dt_ca"],
             activeEdges: [
@@ -459,23 +461,23 @@ window.INTEROP_NETWORKS = (function () {
               { from: "sender_hisp", to: "dt_ca", flowType: "trust", label: "OCSP / CRL Check", packetType: "lock" }
             ],
             wire: {
-              label: "STA Trust Policy Decision",
+              label: "Illustrative STA Trust Policy Decision",
               format: "PKIX Validation Log",
-              code: `Target: {{receiver.directAddress}}\n[PASS] Cert retrieved via DNS CERT record\n[PASS] SubjectAltName matches domain/address\n[PASS] Chain verified against DirectTrust Accredited Bundle\n[PASS] OCSP Status: GOOD (checked 18ms ago)\nDecision: PERMIT -> Encrypt S/MIME & Transmit`,
-              caption: "Direct enforces fail-closed security: if the receiver lacks a trusted certificate, the HISP refuses to send PHI."
+              code: `// Illustrative STA validation log\nTarget: {{receiver.directAddress}}\n[PASS] Certificate obtained via DNS CERT / LDAP\n[PASS] SubjectAltName matches domain/address\n[PASS] Chain verified against DirectTrust ATAB\n[PASS] Revocation Status: GOOD -> Encrypt S/MIME & Relay`,
+              caption: "Direct STAs fail closed: if the recipient lacks a valid trusted certificate, PHI is not transmitted."
             }
           },
           {
-            shortLabel: "Verify & Enforce",
-            title: "Receiver HISP Validates Sender & Closes Loop",
+            shortLabel: "Verify & Audit",
+            title: "Receiver HISP Validates Sender & Logs Disposition",
             protocol: "Inbound Trust Check + Signed MDN",
             description:
-              "On arrival, the Receiver HISP repeats full PKIX trust validation on the Sender's signing certificate before decrypting and delivering PHI to the Receiver's EHR, then signs the MDN receipt.",
+              "On receipt, the Receiver HISP repeats PKIX validation on the Sender's certificate before decrypting and handing off PHI to the edge system, then returns signed transport-level MDNs and writes audit records.",
             facts: [
-              { label: "Inbound Guard", value: "Blocks spam, spoofing & untrusted CAs" },
-              { label: "Decryption", value: "Receiver STA Private Key only" },
-              { label: "Non-Repudiation", value: "Signed payload + Signed MDN" },
-              { label: "HIPAA Fit", value: "Encryption in transit + audit trail" }
+              { label: "Trust Boundary", value: "Controlled ATAB community (not open email)" },
+              { label: "Decryption", value: "Receiver STA private key only" },
+              { label: "Evidence", value: "Sender auth, integrity & MDN disposition" },
+              { label: "Audit Records", value: "Supports monitoring & accountability" }
             ],
             activeNodes: ["sender_hisp", "receiver_hisp", "dt_ca", "receiver_org"],
             activeEdges: [
@@ -484,119 +486,119 @@ window.INTEROP_NETWORKS = (function () {
               { from: "receiver_hisp", to: "receiver_org", flowType: "ack", label: "Trusted Delivery", packetType: "check" }
             ],
             wire: {
-              label: "Receiver STA Audit Log",
-              format: "Security Enforcement Record",
-              code: `Inbound Message ID: <20261127.8412@metrohealth.direct.org>\nDecryption: SUCCESS (Receiver HSM Key #4)\nSender Signature: VALID (Verified against DirectTrust Bundle)\nSpam / Untrusted Check: PASS\nHand-off: Delivered to {{receiver.label}} EHR -> Signed MDN Queued`,
-              caption: "Because both HISPs verify each other against the shared Trust Bundle, clinical inboxes stay completely isolated from public email spam."
+              label: "Illustrative Receiver STA Audit Record",
+              format: "Security Enforcement Log",
+              code: `// Illustrative inbound audit log\nInbound Message ID: <20261127.8412@metrohealth.direct.org>\nDecryption: SUCCESS (Receiver STA Key)\nSender Signature: VALID (DirectTrust ATAB)\nHand-off: Delivered to {{receiver.label}} -> Signed MDN Queued`,
+              caption: "Mutual verification against the shared ATAB creates a controlled clinical trust community separate from ordinary consumer email."
             }
           }
         ],
         directory: [
           {
             shortLabel: "Provision",
-            title: "HISPs Provision Direct Addresses & Host Keys",
-            protocol: "HISP Admin + DNS/LDAP Publish",
+            title: "HISPs Provision Direct Addresses & Publish Certificates",
+            protocol: "HISP Admin + DNS CERT / LDAP",
             description:
-              "Each care organization's HISP is the local source of truth for its Direct addresses (individual provider or departmental role addresses like admissions@...) and publishes the matching X.509 public certificate to DNS/LDAP.",
+              "Each organization's HISP provisions its Direct addresses (individual clinician or departmental role addresses like `admissions@...`) and publishes the matching X.509 public certificate to DNS CERT (at the domain/address directly, with no `_cert.` prefix) and/or LDAP.",
             facts: [
-              { label: "Authoritative For", value: "HISP owns its domain & active inboxes" },
+              { label: "Provisioning", value: "HISP manages its Direct domain & inboxes" },
               { label: "Address Styles", value: "Role-based (admissions@) or NPI user" },
-              { label: "LTPAC Tip", value: "Role inboxes avoid turnover breakage" },
-              { label: "Cert Publish", value: "DNS CERT + LDAP updated automatically" }
+              { label: "LTPAC Practice", value: "Role inboxes survive staff turnover" },
+              { label: "Cert Publish", value: "DNS CERT (RFC 4398) and/or LDAP" }
             ],
             activeNodes: ["receiver_org", "receiver_hisp", "dns_cert"],
             activeEdges: [
               { from: "receiver_org", to: "receiver_hisp", flowType: "dir", label: "Provision Inbox", packetType: "search" },
-              { from: "receiver_hisp", to: "dns_cert", flowType: "dir", label: "Publish X.509 Key", packetType: "cert" }
+              { from: "receiver_hisp", to: "dns_cert", flowType: "dir", label: "Publish X.509 Cert", packetType: "cert" }
             ],
             wire: {
-              label: "Authoritative HISP Provisioning",
+              label: "Illustrative HISP Provisioning Record",
               format: "HISP Directory Record",
-              code: `Organization: {{receiver.label}} (NPI: 1234567890)\nDirect Address: {{receiver.directAddress}}\nAddress Type: Organizational / Departmental Inbox\nPublic Cert DNS: _cert.meadowbrooksnf.direct.care -> PUBLISHED\nStatus: ACTIVE (Synced to DirectTrust Aggregated Directory)`,
-              caption: "Departmental addresses (e.g., admissions@, referrals@) are heavily preferred for LTPAC and Hospital intake workflows."
+              code: `// Illustrative provisioning record (RFC 4398 DNS CERT uses domain directly — no _cert. prefix)\nOrganization: {{receiver.label}} (NPI: 1234567890)\nDirect Address: {{receiver.directAddress}}\nAddress Type: Organizational / Departmental Inbox\nDNS CERT Host: meadowbrooksnf.direct.care (domain-bound) or admissions.meadowbrooksnf.direct.care\nStatus: ACTIVE (Contributed to DirectTrust Aggregated Directory)`,
+              caption: "Departmental addresses (such as admissions@ or referrals@) reduce workflow breaks when individual staff change roles."
             }
           },
           {
             shortLabel: "Aggregate",
-            title: "HISPs Sync to DirectTrust Aggregated Directory",
-            protocol: "Federated Directory Upload",
+            title: "Accredited HISPs Contribute to DirectTrust Aggregated Directory",
+            protocol: "DirectTrust Aggregated Directory",
             description:
-              "Participating HISPs regularly push their active Direct addresses, NPIs, specialties, and organizational metadata into the DirectTrust Aggregated Directory (and optionally CMS NPPES endpoints) so external senders can find them.",
+              "Under DirectTrust's data-sharing policy, accredited HISPs contribute permitted Direct-address entries (refreshed periodically—identified by DirectTrust as every 72 hours) into the **DirectTrust Aggregated Directory**, providing a national aggregated source for published addresses alongside CMS NPPES.",
             facts: [
-              { label: "Aggregator", value: "DirectTrust Directory (2.8M+ entries)" },
-              { label: "Secondary Source", value: "CMS NPPES Endpoint File" },
-              { label: "Authority Model", value: "Federated — HISPs remain authoritative" },
-              { label: "Key Challenge", value: "Keeping inactive addresses pruned" }
+              { label: "Aggregator", value: "DirectTrust Aggregated Directory" },
+              { label: "Refresh Policy", value: "Periodic refresh (e.g., 72-hr policy)" },
+              { label: "Authority Split", value: "HISPs provision; DirectTrust aggregates" },
+              { label: "Key Challenge", value: "Pruning stale addresses on staff turnover" }
             ],
             activeNodes: ["receiver_hisp", "sender_hisp", "dt_dir"],
             activeEdges: [
-              { from: "receiver_hisp", to: "dt_dir", flowType: "dir", label: "Publish Entries", packetType: "search" },
-              { from: "sender_hisp", to: "dt_dir", flowType: "dir", label: "Sync Directory", packetType: "search" }
+              { from: "receiver_hisp", to: "dt_dir", flowType: "dir", label: "Contribute Entries", packetType: "search" },
+              { from: "sender_hisp", to: "dt_dir", flowType: "dir", label: "Access Aggregated Dir", packetType: "search" }
             ],
             wire: {
-              label: "Aggregated Directory Entry",
-              format: "JSON / FHIR HealthcareService",
-              code: `{\n  "directAddress": "{{receiver.directAddress}}",\n  "organization": "{{receiver.label}}",\n  "npi": "1982736451",\n  "specialty": "Skilled Nursing / Post-Acute Care",\n  "hisp": "Kno2 / Post-Acute HISP",\n  "trustBundle": "DirectTrust Accredited Production"\n}`,
-              caption: "DirectTrust aggregates records across competing HISPs so a Health System on Epic can look up an LTPAC facility on PointClickCare/Kno2."
+              label: "Illustrative Aggregated Directory Entry",
+              format: "Directory Record (Illustrative)",
+              code: `// Illustrative DirectTrust Aggregated Directory entry\n{\n  "directAddress": "{{receiver.directAddress}}",\n  "organization": "{{receiver.label}}",\n  "npi": "1982736451",\n  "specialty": "Skilled Nursing / Post-Acute Care",\n  "trustCommunity": "DirectTrust Accredited Production (ATAB)"\n}`,
+              caption: "Accredited HISPs contribute permitted directory entries and receive access to the aggregated directory for cross-HISP lookup."
             }
           },
           {
             shortLabel: "Discover Addr",
-            title: "Sender Looks Up Recipient's Direct Address",
+            title: "Layer 1 — Address Discovery: Which Direct Inbox?",
             protocol: "EHR Search / Directory API",
             description:
-              "Inside the Sender's EHR workflow (e.g., Discharge Planner or Referral Coordinator), the user—or an automated routing rule—searches the synced directory by facility name, NPI, or zip code to select the recipient's Direct address.",
+              "Direct messaging separates three discovery layers: (1) **Address discovery** (which Direct address?), (2) **Certificate discovery** (which trusted X.509 cert?), and (3) **Transport routing** (which SMTP MX server?). Here, the sender searches synced directory entries by org, practitioner, location, or workflow address.",
             facts: [
-              { label: "Initiator", value: "{{sender.label}} EHR / Discharge Planner" },
-              { label: "Search Keys", value: "NPI, Org Name, Specialty, Location" },
+              { label: "Layer 1", value: "Address Discovery (org/practitioner/role)" },
+              { label: "Search Keys", value: "NPI, Org Name, Location, Workflow" },
               { label: "Result", value: "{{receiver.directAddress}}" },
-              { label: "Automation", value: "Saved in EHR External Address Book" }
+              { label: "Visibility", value: "Subject to HISP directory sharing policy" }
             ],
             activeNodes: ["sender_org", "dt_dir"],
             activeEdges: [
               { from: "sender_org", to: "dt_dir", flowType: "dir", label: "Search NPI / Org", packetType: "search" }
             ],
             wire: {
-              label: "EHR Directory Lookup Query",
+              label: "Illustrative EHR Directory Lookup",
               format: "Directory Search API",
-              code: `GET /directory/search?org={{receiver.shortLabel}}&state=OH&capability=direct\n\n200 OK — 1 Verified Match:\n  Name:    {{receiver.label}}\n  Address: {{receiver.directAddress}}\n  Source:  DirectTrust Aggregated Directory (Verified)`,
-              caption: "Discovery has TWO distinct layers in DirectTrust: (1) finding the Direct email address, and (2) resolving its X.509 certificate."
+              code: `// Layer 1: Address Discovery\nGET /directory/search?org={{receiver.shortLabel}}&capability=direct\n\n200 OK:\n  Name:    {{receiver.label}}\n  Address: {{receiver.directAddress}}\n  Source:  DirectTrust Aggregated Directory`,
+              caption: "Address discovery identifies the target Direct address—certificate discovery and mail routing happen separately at the HISP."
             }
           },
           {
             shortLabel: "Resolve Cert",
-            title: "Sender HISP Queries DNS CERT / LDAP for Key",
+            title: "Layer 2 — Certificate Discovery via DNS CERT or LDAP",
             protocol: "RFC 4398 DNS CERT / LDAPv3",
             description:
-              "Once the message reaches the Sender HISP, the STA performs real-time cryptographic discovery—querying the receiver domain's authoritative DNS CERT records (or SRV -> LDAP) to fetch the recipient's X.509 public certificate.",
+              "At send time, the Sender HISP resolves the trusted X.509 public certificate using DNS CERT (Type 37) and/or LDAP depending on the Direct implementation profile—checking an address-bound record (`local.domain`) first and falling back to a domain-bound org cert (`domain`).",
             facts: [
-              { label: "Lookup Step 1", value: "Address-bound cert (user.domain)" },
-              { label: "Lookup Step 2", value: "Fallback to domain-bound cert" },
-              { label: "Fallback Proto", value: "DNS SRV _ldap._tcp -> LDAP query" },
-              { label: "Authoritative", value: "Receiver HISP's DNS/LDAP server" }
+              { label: "Layer 2", value: "Certificate Discovery (X.509 public key)" },
+              { label: "Lookup Order", value: "Address-bound -> Domain-bound fallback" },
+              { label: "Mechanisms", value: "DNS CERT (Type 37) and/or LDAP" },
+              { label: "Authoritative For", value: "Receiver HISP's encryption certificate" }
             ],
             activeNodes: ["sender_hisp", "dns_cert"],
             activeEdges: [
-              { from: "sender_hisp", to: "dns_cert", flowType: "dir", label: "DNS Type 37 (CERT)", packetType: "cert" }
+              { from: "sender_hisp", to: "dns_cert", flowType: "dir", label: "DNS CERT / LDAP", packetType: "cert" }
             ],
             wire: {
-              label: "DNS CERT Record Resolution",
+              label: "Illustrative DNS CERT Resolution (RFC 4398)",
               format: "DNS RFC 4398 Query",
-              code: `;; QUESTION SECTION:\nmeadowbrooksnf.direct.care.   IN  CERT\n\n;; ANSWER SECTION:\nmeadowbrooksnf.direct.care. 3600 IN CERT PKIX 0 5 (\n  MIIG2DCCBcCgAwIBAgIQD9f2... [Base64 X.509 Public Key]\n)`,
-              caption: "Using global DNS makes certificate discovery decentralized, fast, and scalable without a single runtime bottleneck."
+              code: `;; Layer 2: Certificate Discovery (no _cert. prefix)\n;; QUESTION SECTION:\nmeadowbrooksnf.direct.care.   IN  CERT\n\n;; ANSWER SECTION:\nmeadowbrooksnf.direct.care. 3600 IN CERT PKIX 0 5 (\n  MIIG2DCCBcCgAwIBAgIQD9f2... [Base64 X.509 Public Cert]\n)`,
+              caption: "Exact certificate-discovery mechanisms (DNS CERT vs. LDAP) depend on the Direct implementation and applicable profile."
             }
           },
           {
             shortLabel: "MX Routing",
-            title: "DNS MX Routing Delivers to Receiver HISP",
-            protocol: "DNS MX -> SMTP Delivery",
+            title: "Layer 3 — Transport Routing via DNS MX",
+            protocol: "DNS MX -> SMTP Port 25",
             description:
-              "Finally, the Sender HISP resolves standard DNS MX records for the recipient's Direct domain to identify the Receiver HISP's mail gateway IP, completing end-to-end discovery and routing.",
+              "Finally, standard DNS MX records identify the Receiver HISP's SMTP mail exchanger so the encrypted message routes peer-to-peer over Port 25 + STARTTLS. Direct discovers organization/inbox endpoints—not where a patient's unknown records live.",
             facts: [
-              { label: "Routing Record", value: "DNS MX (Mail Exchanger)" },
+              { label: "Layer 3", value: "Transport Routing (DNS MX -> Port 25)" },
               { label: "Destination", value: "Receiver HISP SMTP Gateway" },
-              { label: "No Patient Index", value: "Direct routes to Org, not MPI" },
-              { label: "Patient Match", value: "Done locally at Receiver EHR" }
+              { label: "No Patient Index", value: "Routes to an inbox, not a national MPI" },
+              { label: "Patient Match", value: "Handled locally by Receiver EHR/staff" }
             ],
             activeNodes: ["sender_hisp", "dns_cert", "receiver_hisp"],
             activeEdges: [
@@ -604,331 +606,79 @@ window.INTEROP_NETWORKS = (function () {
               { from: "sender_hisp", to: "receiver_hisp", flowType: "data", label: "Route to HISP MX", packetType: "envelope" }
             ],
             wire: {
-              label: "DNS MX Resolution",
+              label: "Illustrative DNS MX Resolution",
               format: "DNS MX Record",
-              code: `;; QUESTION SECTION:\nmeadowbrooksnf.direct.care.   IN  MX\n\n;; ANSWER SECTION:\nmeadowbrooksnf.direct.care. 300 IN MX 10 mx1.receiver-hisp.care.`,
-              caption: "Note the architectural distinction: DirectTrust discovers organization endpoints, NOT where a patient's unknown records live."
-            }
-          }
-        ]
-      },
-      patientLenses: {
-        data: [
-          {
-            shortLabel: "Portal Login",
-            title: "Patient Triggers VDT Transmit in Patient Portal",
-            protocol: "Portal Auth (ONC VDT)",
-            description:
-              "The patient logs into **{{careOrg.patientPortalName}}** with portal credentials + MFA and selects **Transmit** to push their C-CDA Visit/Discharge Summary to their personal Direct address.",
-            facts: [
-              { label: "Credential", value: "{{careOrg.patientPortalName}} + MFA" },
-              { label: "Payload", value: "C-CDA R2.1 Summary + Med List" },
-              { label: "Pattern", value: "Patient-Directed Push (VDT)" }
-            ],
-            activeNodes: ["sender_org", "receiver_org"],
-            nodeStamps: { sender_org: "PORTAL MFA", receiver_org: "VDT READY" },
-            activeEdges: [
-              { from: "sender_org", to: "receiver_org", flowType: "trust", label: "Portal Login + Transmit", packetType: "token" }
-            ],
-            wire: {
-              label: "Patient Portal VDT Request",
-              format: "HTTPS Portal Session",
-              code: `Portal: {{careOrg.patientPortalName}}\nPatient: Eleanor Doe (MFA Verified)\nAction: Transmit C-CDA Summary -> eleanor.doe@phr-patients.direct.org`,
-              caption: "Certified EHR portals must allow patients to transmit C-CDA summaries to any trusted Direct address."
-            }
-          },
-          {
-            shortLabel: "Encrypt Push",
-            title: "Provider HISP Encrypts & Pushes to Consumer HISP",
-            protocol: "SMTP + STARTTLS + S/MIME",
-            description:
-              "{{careOrg.label}}'s HISP validates the patient's public key against the **DirectTrust Patients Bundle**, seals the C-CDA with AES-256 S/MIME, and pushes it over SMTP to the Consumer HISP.",
-            facts: [
-              { label: "Encryption", value: "AES-256 S/MIME (Patient PubKey)" },
-              { label: "Trust Bundle", value: "DirectTrust Patients Bundle" },
-              { label: "Transport", value: "Direct HISP → Consumer HISP" }
-            ],
-            activeNodes: ["receiver_org", "receiver_hisp", "sender_hisp"],
-            nodeStamps: { receiver_hisp: "SEALED" },
-            activeEdges: [
-              { from: "receiver_org", to: "receiver_hisp", flowType: "data", label: "C-CDA VDT Payload", packetType: "envelope" },
-              { from: "receiver_hisp", to: "sender_hisp", flowType: "data", label: "Encrypted S/MIME", packetType: "lock" }
-            ],
-            wire: {
-              label: "Outbound VDT S/MIME Envelope",
-              format: "RFC 5751 S/MIME",
-              code: `From: portal-vdt@{{careOrg.id}}.direct.org\nTo:   eleanor.doe@phr-patients.direct.org\nContent-Type: application/pkcs7-mime; smime-type=enveloped-data\n[Signed by {{careOrg.label}} -> Encrypted for Patient PHR]`,
-              caption: "Records move end-to-end encrypted without any unencrypted email exposure."
-            }
-          },
-          {
-            shortLabel: "PHR Deliver",
-            title: "Consumer HISP Decrypts to Patient PHR + MDN",
-            protocol: "PHR Inbox + Signed MDN",
-            description:
-              "The Consumer HISP verifies {{careOrg.label}}'s Accredited signature, delivers the C-CDA into the patient's PHR inbox, and returns a signed **MDN delivery receipt**.",
-            facts: [
-              { label: "Delivery", value: "Patient PHR App / Inbox" },
-              { label: "Receipt", value: "Signed RFC 3798 MDN" },
-              { label: "Compliance", value: "Auditable HIPAA Right of Access" }
-            ],
-            activeNodes: ["sender_hisp", "sender_org", "receiver_hisp"],
-            nodeStamps: { sender_org: "DELIVERED", receiver_hisp: "MDN OK" },
-            activeEdges: [
-              { from: "sender_hisp", to: "sender_org", flowType: "ack", label: "Deliver to PHR", packetType: "check" },
-              { from: "sender_hisp", to: "receiver_hisp", flowType: "ack", label: "Signed MDN", packetType: "check" }
-            ],
-            wire: {
-              label: "Patient PHR Delivery Confirmation",
-              format: "RFC 3798 MDN",
-              code: `PHR Inbox: eleanor.doe@phr-patients.direct.org\nVerified Sender: {{careOrg.label}} (Accredited Provider Bundle)\nMDN Status: automatic-action/MDN-sent-automatically; dispatched`,
-              caption: "Both the patient and the hospital get cryptographic proof of delivery."
-            }
-          },
-          {
-            shortLabel: "Patient Share",
-            title: "Patient Forwards Summary to Another Care Team",
-            protocol: "Consumer → Provider Push",
-            description:
-              "The patient can also send their C-CDA or Advance Directive from their PHR Direct address to another clinic or SNF—provided the receiving HISP trusts the **Patients Bundle**.",
-            facts: [
-              { label: "Direction", value: "Patient PHR → Provider EHR" },
-              { label: "Requirement", value: "Receiver enables Patients Bundle" },
-              { label: "Limitation", value: "Push-only (no patient query)" }
-            ],
-            activeNodes: ["sender_org", "sender_hisp", "receiver_hisp", "receiver_org"],
-            nodeStamps: { sender_hisp: "SIGNED", receiver_org: "PATIENT-SENT" },
-            activeEdges: [
-              { from: "sender_org", to: "sender_hisp", flowType: "data", label: "Send C-CDA", packetType: "envelope" },
-              { from: "sender_hisp", to: "receiver_hisp", flowType: "data", label: "Patients-Bundle S/MIME", packetType: "lock" },
-              { from: "receiver_hisp", to: "receiver_org", flowType: "ack", label: "Intake Queue", packetType: "check" }
-            ],
-            wire: {
-              label: "Patient-Originated Direct Message",
-              format: "Consumer S/MIME",
-              code: `From: eleanor.doe@phr-patients.direct.org\nTo:   {{careOrg.directAddress}}\nTrust Anchor: DirectTrust Patients Bundle\nEHR Flag: [PATIENT-SUBMITTED] -> Clinical Intake`,
-              caption: "DirectTrust handles patient-directed push; TEFCA IAS and FHIR enable patient-initiated query."
-            }
-          }
-        ],
-        trust: [
-          {
-            shortLabel: "Portal Auth",
-            title: "Patient Identity Verified via Provider Portal MFA",
-            protocol: "Portal Credentials (AAL1/AAL2)",
-            description:
-              "For VDT push, **no external IAL2 proofing is needed**—the provider already vetted the patient in person when issuing their **{{careOrg.patientPortalName}}** account and MFA credential.",
-            facts: [
-              { label: "Identity Proof", value: "In-person org vetting at registration" },
-              { label: "Credential", value: "Portal Login + MFA" },
-              { label: "No External CSP", value: "Provider EHR is the IdP" }
-            ],
-            activeNodes: ["sender_org", "receiver_org"],
-            nodeStamps: { sender_org: "PORTAL AUTH" },
-            activeEdges: [
-              { from: "sender_org", to: "receiver_org", flowType: "trust", label: "Portal Credentials + MFA", packetType: "token" }
-            ],
-            wire: {
-              label: "Portal Authentication Context",
-              format: "Provider Portal Auth",
-              code: `Portal: {{careOrg.patientPortalName}}\nIdentity Basis: Existing EHR Registration + Portal Activation\nMFA Factor: SMS / TOTP / Passkey -> VERIFIED`,
-              caption: "Portal credentials establish who can authorize VDT outbound transmission from the EHR."
-            }
-          },
-          {
-            shortLabel: "Patients Bundle",
-            title: "Separate DirectTrust Patients (Consumer) Trust Bundle",
-            protocol: "PKCS#7 Consumer Trust Bundle",
-            description:
-              "DirectTrust isolates consumer HISPs into a dedicated **Patients Trust Bundle** separate from the Provider Accredited Bundle—so hospital HISPs always know whether an endpoint belongs to a clinician or a consumer.",
-            facts: [
-              { label: "Trust Anchor", value: "DirectTrust Patients Bundle" },
-              { label: "Separation", value: "Distinct from Provider Bundle" },
-              { label: "Consumer Proof", value: "Consumer HISP identity proofing" }
-            ],
-            activeNodes: ["dt_ca", "sender_hisp", "receiver_hisp"],
-            nodeStamps: { dt_ca: "PATIENTS BUNDLE" },
-            radarNodes: ["dt_ca"],
-            activeEdges: [
-              { from: "dt_ca", to: "sender_hisp", flowType: "trust", label: "Consumer X.509 Cert", packetType: "cert" },
-              { from: "dt_ca", to: "receiver_hisp", flowType: "trust", label: "Sync Patients Bundle", packetType: "cert" }
-            ],
-            wire: {
-              label: "Dual Trust Bundle Architecture",
-              format: "DirectTrust PKCS#7",
-              code: `1. Accredited Production Bundle -> Vetted Hospitals, Clinics, LTPAC\n2. Patients / Consumer Bundle   -> Personal PHR Direct Inboxes\nPolicy: Provider HISP opts into Patients Bundle for VDT & patient intake.`,
-              caption: "Keeping bundles separate prevents consumer addresses from masquerading as licensed healthcare organizations."
-            }
-          },
-          {
-            shortLabel: "PKIX & OCSP",
-            title: "Real-Time X.509 Chain & Revocation Check",
-            protocol: "PKIX + OCSP / CRL",
-            description:
-              "Before releasing PHI, {{careOrg.label}}'s HISP fetches the patient's public key from DNS CERT/LDAP, verifies it chains to the **Patients Trust Bundle**, and confirms via OCSP it isn't revoked.",
-            facts: [
-              { label: "Validation", value: "Chain + Expiry + OCSP/CRL" },
-              { label: "Fail-Closed", value: "Blocks delivery if untrusted" },
-              { label: "Encryption", value: "Sign-then-Encrypt (S/MIME)" }
-            ],
-            activeNodes: ["receiver_hisp", "dns_cert", "dt_ca"],
-            nodeStamps: { receiver_hisp: "VERIFIED", dt_ca: "OCSP GOOD" },
-            radarNodes: ["dns_cert"],
-            activeEdges: [
-              { from: "receiver_hisp", to: "dns_cert", flowType: "dir", label: "Fetch Patient PubKey", packetType: "cert" },
-              { from: "dt_ca", to: "receiver_hisp", flowType: "trust", label: "Verify Anchor & OCSP", packetType: "lock" }
-            ],
-            wire: {
-              label: "STA Trust Policy Check",
-              format: "PKIX Validation Log",
-              code: `Recipient: eleanor.doe@phr-patients.direct.org\n[PASS] Chains to DirectTrust Patients Trust Bundle\n[PASS] OCSP Status: GOOD\nDecision: PERMIT -> Encrypt S/MIME`,
-              caption: "Fail-closed validation guarantees PHI is never transmitted in cleartext email."
-            }
-          }
-        ],
-        directory: [
-          {
-            shortLabel: "PHR Inbox",
-            title: "Consumer HISP Provisions Personal Direct Address",
-            protocol: "Consumer HISP + DNS CERT",
-            description:
-              "When the patient enrolls in a PHR app, the **Consumer HISP** provisions their personal Direct address and publishes their X.509 public certificate to authoritative **DNS CERT / LDAP**.",
-            facts: [
-              { label: "Authoritative", value: "Consumer HISP DNS / LDAP" },
-              { label: "Privacy", value: "Patients NOT listed in public provider dir" },
-              { label: "Cert Host", value: "DNS Type 37 (CERT) record" }
-            ],
-            activeNodes: ["sender_org", "sender_hisp", "dns_cert"],
-            nodeStamps: { dns_cert: "KEY HOSTED" },
-            activeEdges: [
-              { from: "sender_org", to: "sender_hisp", flowType: "dir", label: "Enroll Personal Inbox", packetType: "search" },
-              { from: "sender_hisp", to: "dns_cert", flowType: "dir", label: "Publish X.509 Cert", packetType: "cert" }
-            ],
-            wire: {
-              label: "Consumer Key Publication",
-              format: "DNS CERT (RFC 4398)",
-              code: `phr-patients.direct.org.  IN  CERT PKIX (\n  [Consumer HISP X.509 Public Key]\n)\n// Note: Patient addresses are private—never scraped into provider directories.`,
-              caption: "For privacy, personal patient Direct addresses are NOT published in the public Aggregated Provider Directory."
-            }
-          },
-          {
-            shortLabel: "Enter Addr",
-            title: "Patient Supplies Address Inside Portal VDT Form",
-            protocol: "User-Provided Direct Address",
-            description:
-              "Because patient addresses are private, the patient types or pastes their personal Direct address directly into **{{careOrg.patientPortalName}}** (while providers can still be searched in the Aggregated Directory).",
-            facts: [
-              { label: "Patient Lookup", value: "Patient provides own Direct address" },
-              { label: "Provider Lookup", value: "DirectTrust Aggregated Directory" },
-              { label: "Resolution", value: "DNS CERT + DNS MX at send time" }
-            ],
-            activeNodes: ["sender_org", "receiver_org", "dt_dir"],
-            nodeStamps: { receiver_org: "ADDR SET" },
-            activeEdges: [
-              { from: "sender_org", to: "receiver_org", flowType: "dir", label: "Enter Personal Direct Addr", packetType: "search" }
-            ],
-            wire: {
-              label: "VDT Address Input",
-              format: "Portal Directory Entry",
-              code: `Portal Form: Transmit To Direct Address\nInput: eleanor.doe@phr-patients.direct.org\nStatus: Valid Direct domain syntax -> Hand off to Provider HISP`,
-              caption: "The Provider HISP then resolves DNS CERT and DNS MX dynamically without needing pre-registration."
-            }
-          },
-          {
-            shortLabel: "DNS Route",
-            title: "DNS CERT & MX Resolve Patient's Consumer HISP",
-            protocol: "DNS CERT + DNS MX",
-            description:
-              "{{careOrg.label}}'s HISP queries DNS for the patient's domain—retrieving the **CERT** public key for encryption and the **MX** mail gateway for routing.",
-            facts: [
-              { label: "Key Record", value: "DNS Type 37 (CERT) / LDAP" },
-              { label: "Route Record", value: "DNS MX → Consumer HISP" },
-              { label: "Scalability", value: "Decentralized global DNS" }
-            ],
-            activeNodes: ["receiver_hisp", "dns_cert", "sender_hisp"],
-            radarNodes: ["dns_cert"],
-            nodeStamps: { dns_cert: "RESOLVED" },
-            activeEdges: [
-              { from: "receiver_hisp", to: "dns_cert", flowType: "dir", label: "DNS CERT + MX Lookup", packetType: "search" },
-              { from: "receiver_hisp", to: "sender_hisp", flowType: "data", label: "Route to Consumer HISP", packetType: "envelope" }
-            ],
-            wire: {
-              label: "DNS Resolution for Patient Domain",
-              format: "DNS CERT + MX",
-              code: `phr-patients.direct.org.  IN  CERT  [X.509 Public Key]\nphr-patients.direct.org.  IN  MX 10 mx1.consumer-hisp.org.`,
-              caption: "Standard DNS allows any hospital HISP to route encrypted PHI to any accredited Consumer HISP."
+              code: `;; Layer 3: Transport Routing\n;; QUESTION SECTION:\nmeadowbrooksnf.direct.care.   IN  MX\n\n;; ANSWER SECTION:\nmeadowbrooksnf.direct.care. 300 IN MX 10 mx1.receiver-hisp.example.`,
+              caption: "Direct messaging excels when you know the destination organization; TEFCA exists to discover where unknown prior records live."
             }
           }
         ]
       }
     },
 
-    /* ======================================================================
-       NETWORK 2: TEFCA / QHIN
-       ====================================================================== */
     tefca: {
       id: "tefca",
       name: "TEFCA / QHIN",
       chip: "TEFCA / QHIN • Common Agreement v2.1",
-      headline: "National Network-of-Networks via 11 Designated QHINs (QTF v2.1)",
+      headline: "National Network-of-Networks via Designated QHINs (QTF v2.1)",
       ecosystemCallout: {
         title: "How Does TEFCA Relate to Carequality & CommonWell?",
-        text: "TEFCA builds directly on the same IHE XCPD/XCA query DNA pioneered by Carequality and CommonWell—adding a federal governance floor (ASTP/ONC + Sequoia RCE), mandatory response rules (T-TRTMNT & T-IAS), and QTF v2.1 Facilitated FHIR. CommonWell is itself a Designated QHIN, and major Carequality implementers (Epic Nexus, eHealth Exchange, eClinicalWorks, Kno2, Netsmart, Oracle) operate as Designated QHINs."
+        text: "TEFCA builds on the same IHE XCPD/XCA query foundations pioneered by Carequality and CommonWell—adding a voluntary national governance floor (ASTP/ONC + Sequoia RCE), contractual response duties for participating entities (T-TRTMNT & T-IAS), and QTF v2.1 Facilitated FHIR. Notably, Carequality itself is not a QHIN and still carries a large share of live nationwide query traffic during TEFCA's ramp-up, while CommonWell and several major Carequality implementers operate as Designated QHINs."
       },
       summaries: {
-        data: "QTF v2.1 defines three modalities: QHIN Query (IHE XCPD/XCA), QHIN Message Delivery (push), and Facilitated FHIR. Enables discovering & pulling longitudinal records nationwide without knowing where the patient was treated.",
-        trust: "Governed by ASTP/ONC & the RCE (The Sequoia Project) under Common Agreement v2.1. Enforces RCE PKI mTLS, SAML 2.0 assertions, and mandatory Exchange Purposes: T-TRTMNT (Required Treatment) & T-IAS (Individual Access).",
-        directory: "The RCE Directory is the single authoritative national registry of all 11 Designated QHINs, Participants, Subparticipants, HomeCommunityIDs, and endpoints—paired with distributed local MPI/RLS engines.",
-        patient: "Supported & MANDATORY (fee-free) via T-IAS. Patients verify once to NIST SP 800-63-3 IAL2 + AAL2 via an RCE-approved CSP (CLEAR, ID.me), which mints a signed OIDC IAL2 Claims Token verified by Responding Nodes via CSP JWKS."
+        data: "QTF v2.1 defines QHIN Query (IHE XCPD/XCA), Facilitated FHIR, and optional QHIN Message Delivery (XDR push, rarely used in production compared to Query). Helps participating orgs locate and retrieve records without knowing prior care sites.",
+        trust: "Voluntary national governance overseen by ASTP/ONC & the RCE (The Sequoia Project) under Common Agreement v2.1. Enforces TEFCA PKI mTLS, SAML 2.0 assertions, and contractual response obligations for qualifying T-TRTMNT and T-IAS requests.",
+        directory: "The RCE Directory Service holds required organizational and technical entries for TEFCA Nodes (including endpoints), distributed to QHINs per RCE requirements and paired with local QHIN/participant routing and MPI engines.",
+        patient: "Contractually required (fee-free) for TEFCA-participating orgs answering qualifying T-IAS requests, subject to legal exceptions. IAS Providers verify individual identity under the TEFCA IAS SOP (NIST SP 800-63-3 IAL2 + AAL2 via CSPAO-accredited CSPs)."
       },
       patientAccess: {
         supported: true,
-        shortBadge: "Patient Access: Mandatory T-IAS (IAL2)",
-        badge: "Patient Access: Mandatory T-IAS (NIST IAL2 + OIDC JWKS)",
-        model: "Individual Access Services (T-IAS) — Mandatory & Fee-Free",
-        identity: "NIST SP 800-63-3 IAL2 + AAL2 (No Portal Login Needed!)",
-        credential: "CSP-Signed OIDC IAL2 Claims Token (Verified via CSP JWKS)",
-        mandate: "Mandatory, Fee-Free under Common Agreement v2.1 & IAS SOP",
+        shortBadge: "Patient Access: T-IAS (IAL2)",
+        badge: "Patient Access: Contractual T-IAS (NIST IAL2 / IAS SOP)",
+        model: "Individual Access Services (T-IAS) — Fee-Free for Qualifying Requests",
+        identity: "NIST SP 800-63-3 IAL2 + AAL2 (per TEFCA IAS SOP)",
+        credential: "CSPAO-Accredited CSP Proofing (Illustrative OIDC/JWKS Flow)",
+        mandate: "Contractually required for TEFCA participants under Common Agreement v2.1 & IAS SOP",
         nodeOverrides: {
           sender_org: {
             icon: "person",
             pill: "Patient • IAS App",
             title: "Patient (IAS App)",
-            subtitle: "Consumer Health Wallet / PHR",
-            desc: "Patient using a TEFCA-connected Individual Access Services (IAS) Provider app. Unlike FHIR portal logins, the patient does NOT need to remember separate passwords for every hospital, clinic, or SNF.",
+            subtitle: "Consumer Health App / IAS Provider",
+            desc: "Patient using a TEFCA-connected Individual Access Services (IAS) Provider app to pull records from participating organizations without separate portal logins at each facility.",
             meta: {
-              "Examples": "b.well, CommonHealth, Apple Health (TEFCA-ready), MyLinks, Consumer IAS Wallets",
+              "Illustrative Examples": "Consumer IAS apps & health wallets (participation varies by product and time)",
               "TEFCA Role": "IAS Provider (Participant or Subparticipant bound by TEFCA IAS SOP)",
-              "Privacy Rule": "Strict IAS SOP consent, plain-language privacy notice, and deletion rights even if app is non-HIPAA"
+              "Privacy Rule": "IAS SOP contractually requires plain-language privacy notices, consent, and deletion rights even for non-HIPAA apps"
             }
           },
           rce_gov: {
-            pill: "CSP • NIST IAL2 / JWKS",
+            pill: "CSP • NIST IAL2 / IAS",
             title: "CSP & RCE IAS Policy",
-            subtitle: "NIST IAL2 OIDC Token + JWKS",
-            desc: "RCE-approved Credential Service Provider (CSP) performs NIST SP 800-63-3 IAL2 proofing (gov photo ID + biometric liveness) + AAL2 MFA and signs an OIDC IAL2 Claims Token (JWT) that Responding Nodes verify directly against the CSP's public JWKS.",
+            subtitle: "CSPAO-Accredited IAL2 Proofing",
+            desc: "Credential Service Provider (CSP) accredited through an RCE-designated CSP Approval Organization (CSPAO, e.g., Kantara or DirectTrust) to verify identity at NIST SP 800-63-3 IAL2 + AAL2 under the TEFCA IAS SOP. Exact token and verification mechanics vary by implementation.",
             meta: {
-              "Identity Assurance": "NIST SP 800-63-3 IAL2 (RCE-selected CSP approval org)",
-              "Auth Assurance": "NIST SP 800-63-3 AAL2 (Passkey, FIDO2, or TOTP MFA)",
-              "Real-World CSPs": "CLEAR, ID.me, Login.gov (OIDC IAL2 Claims Token + JWKS)",
-              "Why JWKS?": "Responding Nodes independently verify the CSP's cryptographic signature."
+              "Identity Assurance": "NIST SP 800-63-3 IAL2 (accredited via RCE-designated CSPAOs)",
+              "Auth Assurance": "NIST SP 800-63-3 AAL2 (MFA / Passkey)",
+              "Illustrative CSPs": "Commercial CSPAO-accredited CSPs (e.g., CLEAR, ID.me — subject to current accreditation)",
+              "Implementation Note": "OIDC IAL2 Claims Token + JWKS verification is shown as an illustrative implementation."
             }
           },
           init_qhin: {
             pill: "IAS Initiating QHIN",
             title: "Initiating QHIN (IAS)",
-            subtitle: "Asserts T-IAS + CSP JWT",
-            desc: "Designated QHIN connecting the patient's IAS Provider app to the national TEFCA backbone. Attaches `T-IAS` (OID 2.16.840.1.113883.3.7204.1.5.2.1) alongside the CSP-signed OIDC IAL2 Claims Token.",
+            subtitle: "Asserts T-IAS + Proofing Evidence",
+            desc: "Designated QHIN connecting the patient's IAS Provider app to the TEFCA network. Attaches T-IAS (OID 2.16.840.1.113883.3.7204.1.5.2.1) alongside verified IAS identity evidence.",
             meta: {
-              "Exchange Purpose": "T-IAS (Individual Access Services — Mandatory & Fee-Free)",
-              "Validation": "Confirms IAS Provider is RCE-listed & carries CSP OIDC IAL2 Token",
-              "Protocols": "TEFCA mTLS + SAML 2.0 + OIDC IAL2 Claims Token + XCPD/XCA or Facilitated FHIR"
+              "Exchange Purpose": "T-IAS (Individual Access Services — Fee-Free for Qualifying Requests)",
+              "Validation": "Confirms IAS Provider is listed in RCE Directory & meets IAS SOP checks",
+              "Protocols": "TEFCA mTLS + SAML 2.0 + IAS identity proof + XCPD/XCA or Facilitated FHIR"
             }
           }
         }
       },
       lanes: [
-        { y: 14, h: 138, label: "RCE Governance, National Directory & Patient Discovery Plane" },
+        { y: 14, h: 138, label: "RCE Governance, Directory Service & Patient Discovery Plane" },
         { y: 168, h: 152, label: "QHIN Backbone Plane (Federated mTLS + XCPD / XCA / Facilitated FHIR)" },
         { y: 336, h: 162, label: "Participant & Subparticipant Edge Plane" }
       ],
@@ -943,13 +693,13 @@ window.INTEROP_NETWORKS = (function () {
           icon: "shield",
           pill: "RCE / Policy Root",
           title: "RCE & TEFCA PKI",
-          subtitle: "Common Agreement & CA",
-          desc: "The Recognized Coordinating Entity (The Sequoia Project), designated by ASTP/ONC, governs the Common Agreement, QHIN Technical Framework (QTF), Standard Operating Procedures (SOPs), and the TEFCA PKI root certificates.",
+          subtitle: "Common Agreement v2.1 & CA",
+          desc: "The Recognized Coordinating Entity (The Sequoia Project), designated by ASTP/ONC, governs Common Agreement v2.1, the QHIN Technical Framework (QTF v2.1), Standard Operating Procedures (SOPs), and the TEFCA PKI.",
           meta: {
             "Operated By": "The Sequoia Project (ASTP/ONC-designated RCE)",
-            "Authoritative For": "QHIN Designation, Common Agreement legal terms, QTF specs, TEFCA CA root",
-            "Protocols": "X.509 PKI (mTLS), QTF v2, Exchange Purpose SOPs (TPO, IAS, Public Health)",
-            "Why It Matters": "One legal agreement ('floor' of trust) replaces dozens of fragmented HIE contracts."
+            "Authoritative For": "QHIN designation, Common Agreement v2.1 terms, QTF v2.1, SOPs, and TEFCA PKI",
+            "Protocols": "X.509 PKI (mTLS), QTF v2.1, Exchange Purpose SOPs (T-TRTMNT, T-IAS, etc.)",
+            "Why It Matters": "One voluntary contractual governance floor reduces bilateral HIE contract friction."
           }
         },
         {
@@ -960,15 +710,15 @@ window.INTEROP_NETWORKS = (function () {
           h: 76,
           layer: "Directory Plane",
           icon: "directory",
-          pill: "National Registry",
+          pill: "Node Directory",
           title: "RCE Directory",
-          subtitle: "QHINs, Participants & Endpoints",
-          desc: "The authoritative national technical directory of all Designated QHINs, their connected Participants, Subparticipants, OIDs (HomeCommunityIDs), and query endpoints—continuously synced to every QHIN.",
+          subtitle: "TEFCA Nodes & Endpoints",
+          desc: "The RCE Directory Service holds required organizational and technical entries for TEFCA Nodes (QHINs, Participants, Subparticipants, endpoints, and authorized exchange purposes), distributed to QHINs per RCE requirements and complemented by local routing and MPI data.",
           meta: {
             "Operated By": "The Sequoia Project (RCE)",
-            "Authoritative For": "All active TEFCA nodes, OIDs, QHIN routing endpoints, & authorized purposes",
-            "Protocols": "FHIR-based RCE Directory API / mTLS-authenticated sync",
-            "Routing Role": "Tells Initiating QHIN which Responding QHINs to fan out queries to."
+            "Authoritative For": "Required TEFCA Node entries, endpoints, and authorized exchange purposes",
+            "Protocols": "FHIR-based RCE Directory Service distributed to QHINs per RCE requirements",
+            "Scope Note": "Not a complete public registry of every clinician, care location, or local routing rule."
           }
         },
         {
@@ -982,12 +732,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Patient Locator",
           title: "MPI / Record Locator",
           subtitle: "Demographic Match & RLS",
-          desc: "Master Patient Index (MPI) and Record Locator Service operated at the Responding QHIN or Responding Participant level. Matches incoming patient demographics (Name, DOB, Gender, Address) to local MRNs.",
+          desc: "Master Patient Index (MPI) and Record Locator Service operated at the Responding QHIN or Responding Organization level. Matches incoming demographics (name, DOB, administrative sex, address, etc.) against local patient records.",
           meta: {
-            "Operated By": "Responding QHIN, regional HIE, or Health System EMPI",
-            "Authoritative For": "Probabilistic/deterministic patient identity matching within its domain",
+            "Operated By": "Responding QHIN, regional HIE, or Participating Organization MPI",
+            "Authoritative For": "Patient identity matching within its local domain",
             "Protocols": "IHE XCPD (HL7 v3 PRPA_IN201305UV02) or FHIR $match",
-            "Privacy Note": "TEFCA does NOT build a single centralized national patient database."
+            "Matching Reality": "No central patient DB; false positives, false negatives & demographic drift remain challenges."
           }
         },
         {
@@ -1000,13 +750,13 @@ window.INTEROP_NETWORKS = (function () {
           icon: "hub",
           pill: "Initiating QHIN",
           title: "Initiating QHIN",
-          subtitle: "1 of 11 Designated QHINs",
-          desc: "Designated national broker node that connects the Initiating Participant/Subparticipant to the TEFCA mesh. Validates local credentials, injects/verifies SAML 2.0 Exchange Purpose assertions, and fans out queries to peer QHINs.",
+          subtitle: "Designated QHIN Gateway",
+          desc: "Designated national broker node connecting the Initiating Participant or Subparticipant to the TEFCA network. Validates local credentials, enforces SAML 2.0 Exchange Purpose assertions, and routes queries to appropriate peer QHINs.",
           meta: {
-            "11 Designated QHINs": "CommonWell, eClinicalWorks, eHealth Exchange, Epic Nexus, Health Gorilla, Kno2, KONZA, MedAllies, Netsmart, Oracle Health Info Network, Surescripts",
-            "QTF v2.1 Modalities": "QHIN Query (XCPD/XCA), QHIN Message Delivery (Push), and Facilitated FHIR",
-            "Legal Role": "Signed Common Agreement v2.1; flows down Terms of Participation",
-            "SLA & Duty": "Must support mandatory Exchange Purposes (T-TRTMNT & T-IAS)"
+            "Designated QHINs (as of 2026)": "11 Designated QHINs (illustrative examples: CommonWell, eClinicalWorks, eHealth Exchange, Epic Nexus, Health Gorilla, Kno2, KONZA, MedAllies, Netsmart, Oracle Health Info Network, Surescripts — list evolves)",
+            "QTF v2.1 Modalities": "QHIN Query (XCPD/XCA), Facilitated FHIR, and optional QHIN Message Delivery (rarely used in production)",
+            "Security Requirement": "HITRUST CSF r2 certification required under TEFCA Security SOP",
+            "Contractual Duty": "Signed Common Agreement v2.1; flows down Terms of Participation"
           }
         },
         {
@@ -1019,13 +769,13 @@ window.INTEROP_NETWORKS = (function () {
           icon: "hub",
           pill: "Responding QHIN",
           title: "Responding QHIN",
-          subtitle: "Matched Peer QHIN (1 of 11)",
-          desc: "Peer Designated QHIN that verifies mTLS and SAML Exchange Purpose assertions from the Initiating QHIN, queries its connected Participants/Subparticipants (or centralized RLS), and returns consolidated clinical records.",
+          subtitle: "Peer Designated QHIN",
+          desc: "Peer Designated QHIN that verifies mTLS and SAML Exchange Purpose assertions from the Initiating QHIN, queries its connected Participants/Subparticipants (or local RLS), and returns permitted clinical records.",
           meta: {
-            "Care-Setting Leaders": "Epic Nexus / Oracle (Acute), eClinicalWorks / CommonWell (Ambulatory), Kno2 / Netsmart (LTPAC & Behavioral Health)",
+            "Illustrative Care-Setting Reach": "Multiple QHINs serve Acute, Ambulatory, and LTPAC organizations (membership varies by customer)",
             "Protocols": "Mutual TLS (TEFCA PKI), SAML 2.0 + XCPD/XCA / Facilitated FHIR R4",
-            "Policy Role": "Verifies T-TRTMNT / T-IAS / Payment / Operations / Public Health eligibility",
-            "Mandatory Response": "Required to respond automatically for T-TRTMNT & T-IAS under Common Agreement v2.1."
+            "Policy Role": "Checks Exchange Purpose authorization (T-TRTMNT, T-IAS, Payment, Operations, Public Health)",
+            "Response Duty": "Contractually required to respond to qualifying T-TRTMNT & T-IAS requests, subject to exceptions."
           }
         },
         {
@@ -1040,11 +790,11 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Initiating Node",
           title: "Initiating Organization",
           subtitle: "Participant / Subparticipant EHR",
-          desc: "Care organization initiating a TEFCA query (or responding in reverse). Health Systems often connect as direct Participants; Ambulatory clinics and LTPAC facilities usually connect as Subparticipants via their EHR vendor or HIE.",
+          desc: "TEFCA-connected organization initiating a query (or responding in reverse). Large health systems often connect as Participants; ambulatory clinics and LTPAC facilities frequently connect as Subparticipants via an EHR vendor or HIE.",
           meta: {
-            "Role": "QHIN Participant or Subparticipant",
-            "Edge Interface": "EHR Gateway -> QHIN API / XCA / FHIR",
-            "Supported Payloads": "C-CDA R2.1 Document Sets, PDFs, FHIR R4 Clinical Bundles (Facilitated FHIR)"
+            "Role": "TEFCA Participant or Subparticipant",
+            "Edge Interface": "EHR Gateway -> QHIN API / XCA / Facilitated FHIR",
+            "Supported Payloads": "C-CDA R2.1 Document Sets, PDFs, FHIR R4 Clinical Bundles"
           }
         },
         {
@@ -1059,17 +809,17 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Responding Node",
           title: "Responding Organization",
           subtitle: "Source Clinical Repository",
-          desc: "Care organization holding historical clinical encounters, discharge summaries, labs, or medication lists. Responds through its QHIN gateway whenever a valid TEFCA query matches a patient.",
+          desc: "TEFCA-connected organization holding prior encounters, discharge summaries, labs, or medication records. Responds through its QHIN gateway for qualifying queries, subject to applicable federal/state privacy exceptions.",
           meta: {
-            "Role": "QHIN Participant or Subparticipant",
+            "Role": "TEFCA Participant or Subparticipant",
             "Edge Interface": "Local EHR Repository / HIE Edge Gateway -> Responding QHIN",
-            "Mandatory Duty": "Must honor valid Treatment & Individual Access queries per Common Agreement."
+            "Contractual Duty": "Required to respond to qualifying T-TRTMNT & T-IAS requests under Common Agreement v2.1, subject to legal exceptions."
           }
         }
       ],
       edges: [
         { id: "e_sorg_iqhin", from: "sender_org", to: "init_qhin", curve: -22 },
-        { id: "e_iqhin_rqhin", from: "init_qhin", to: "resp_qhin", curve: 0, baseLabel: "11-QHIN mTLS Mesh" },
+        { id: "e_iqhin_rqhin", from: "init_qhin", to: "resp_qhin", curve: 0, baseLabel: "Multi-QHIN mTLS Mesh" },
         { id: "e_rqhin_rorg", from: "resp_qhin", to: "receiver_org", curve: 22 },
         { id: "e_rce_iqhin", from: "rce_gov", to: "init_qhin", curve: -18 },
         { id: "e_rce_rqhin", from: "rce_gov", to: "resp_qhin", curve: 42 },
@@ -1082,10 +832,10 @@ window.INTEROP_NETWORKS = (function () {
         data: [
           {
             shortLabel: "Trigger",
-            title: "Point-of-Care Event Triggers Longitudinal Query",
+            title: "Point-of-Care Event Initiates Longitudinal Query",
             protocol: "ADT Check-In / Chart Open",
             description:
-              "When a patient arrives or is admitted, the Initiating Organization's EHR automatically triggers a TEFCA query using the patient's demographics—no prior knowledge of which hospitals or clinics treated the patient is needed.",
+              "When a patient arrives or is admitted, a TEFCA-connected Initiating Organization's EHR triggers a query using patient demographics—helping locate prior records even when the care team does not know every facility the patient visited.",
             facts: [
               { label: "Trigger", value: "{{scenario.trigger}}" },
               { label: "Exchange Pattern", value: "Federated Pull (Query / Response)" },
@@ -1095,34 +845,34 @@ window.INTEROP_NETWORKS = (function () {
             activeNodes: ["sender_org"],
             activeEdges: [],
             wire: {
-              label: "EHR Query Trigger Context",
+              label: "Illustrative EHR Query Trigger Context",
               format: "TEFCA Exchange Request",
-              code: `Initiating Org:   {{sender.label}} (OID: {{sender.oid}})\nTEFCA Tier:       {{sender.tefcaRole}}\nExchange Purpose: T-TRTMNT (TEFCA Required Treatment — Mandatory Response)\nXP Code System:   2.16.840.1.113883.3.7204.1.5.2.1\nPatient Match Keys: Doe, Eleanor | DOB: 1948-06-14 | Zip: 44106`,
-              caption: "TEFCA excels when you don't know every facility a patient visited—especially during ED arrivals, hospital admissions, or SNF intakes."
+              code: `// Illustrative TEFCA query context\nInitiating Org:   {{sender.label}} (Community ID: {{sender.oid}})\nTEFCA Tier:       {{sender.tefcaRole}}\nExchange Purpose: T-TRTMNT (TEFCA Required Treatment)\nXP Code System:   2.16.840.1.113883.3.7204.1.5.2.1\nDemographics:     Doe, Eleanor | DOB: 1948-06-14 | Zip: 44106`,
+              caption: "TEFCA excels when prior care sites are unknown—such as ED arrivals, hospital admissions, or SNF intakes."
             }
           },
           {
             shortLabel: "Edge -> QHIN",
             title: "Initiating Org Submits Query to Its QHIN",
-            protocol: "XCPD/XCA or QHIN FHIR API",
+            protocol: "XCPD/XCA or QHIN API",
             description:
-              "The Initiating Edge Gateway sends the authenticated query to its contracted Initiating QHIN, which checks the RCE Directory to identify target peer QHINs across the national network.",
+              "The Initiating Edge Gateway sends the authenticated query to its contracted Initiating QHIN, which uses RCE Directory Service and local routing information to route the request to one or more appropriate responding QHINs or Nodes.",
             facts: [
               { label: "Hop", value: "Edge Gateway -> Initiating QHIN" },
-              { label: "Routing Source", value: "RCE Directory Endpoint Table" },
+              { label: "Routing Source", value: "RCE Directory + local QHIN routing" },
               { label: "Security Token", value: "SAML 2.0 Assertion Attached" },
-              { label: "Fan-Out", value: "Targeted or national QHIN fan-out" }
+              { label: "Routing Scope", value: "Targeted or multi-QHIN (not always global)" }
             ],
             activeNodes: ["sender_org", "init_qhin", "rce_dir"],
             activeEdges: [
               { from: "sender_org", to: "init_qhin", flowType: "data", label: "Query + SAML", packetType: "bundle" },
-              { from: "init_qhin", to: "rce_dir", flowType: "dir", label: "Resolve QHINs", packetType: "search" }
+              { from: "init_qhin", to: "rce_dir", flowType: "dir", label: "Resolve Target QHINs", packetType: "search" }
             ],
             wire: {
-              label: "QHIN Gateway Fan-Out Plan",
-              format: "RCE Routing Lookup",
-              code: `Initiating QHIN: Epic Nexus / National QHIN\nTarget Peer QHINs Resolved from RCE Directory:\n  -> Peer 1: eHealth Exchange (HCID: 2.16.840.1.113883.3.4200)\n  -> Peer 2: Kno2 / LTPAC QHIN (HCID: {{receiver.oid}})\n  -> Peer 3: CommonWell Health Alliance`,
-              caption: "One connection to a single QHIN unlocks reachability to every other Designated QHIN nationwide."
+              label: "Illustrative QHIN Routing Plan",
+              format: "RCE Directory Routing Lookup",
+              code: `// Illustrative routing examples (participation varies by organization)\nInitiating QHIN: Participating Designated QHIN\nTarget Peer QHINs Resolved via RCE Directory & Local Routing:\n  -> Peer QHIN A (Community ID: 2.16.840.1.113883.3.4200)\n  -> Peer QHIN B (Community ID: {{receiver.oid}})`,
+              caption: "Connecting through one Designated QHIN lets participating organizations reach peer QHINs across TEFCA without bilateral contracts."
             }
           },
           {
@@ -1130,37 +880,37 @@ window.INTEROP_NETWORKS = (function () {
             title: "QHIN-to-QHIN Patient Discovery (XCPD)",
             protocol: "IHE XCPD over mTLS",
             description:
-              "The Initiating QHIN broadcasts a Cross-Community Patient Discovery (XCPD) request over mutual TLS to Responding QHINs, asking: 'Do you hold records for Eleanor Doe (DOB 1948-06-14)?'",
+              "The Initiating QHIN sends a Cross-Community Patient Discovery (XCPD) request over mutual TLS to target Responding QHINs, asking whether connected organizations hold records matching the patient's demographics.",
             facts: [
               { label: "Hop", value: "Initiating QHIN -> Responding QHIN" },
               { label: "Standard", value: "IHE XCPD (or FHIR $match)" },
               { label: "Transport", value: "SOAP / HTTPS over TEFCA mTLS" },
-              { label: "Payload", value: "Patient Demographics + SAML" }
+              { label: "Payload", value: "Demographics + SAML XP=T-TRTMNT" }
             ],
             activeNodes: ["init_qhin", "resp_qhin"],
             radarNodes: ["resp_qhin"],
-            nodeStamps: { init_qhin: "XCPD SCAN", resp_qhin: "mTLS OK" },
+            nodeStamps: { init_qhin: "XCPD QUERY", resp_qhin: "mTLS OK" },
             activeEdges: [
               { from: "init_qhin", to: "resp_qhin", flowType: "data", label: "XCPD Patient Discovery", packetType: "search" }
             ],
             wire: {
-              label: "IHE XCPD Request (SOAP / HL7 v3)",
-              format: "PRPA_IN201305UV02 + SAML",
-              code: `<PRPA_IN201305UV02 xmlns="urn:hl7-org:v3">\n  <Security><saml:Assertion PurposeOfUse="TREATMENT"/></Security>\n  <parameterList>\n    <livingSubjectName><given>Eleanor</given><family>Doe</family></livingSubjectName>\n    <livingSubjectBirthTime value="19480614"/>\n    <livingSubjectAdministrativeGender code="F"/>\n  </parameterList>\n</PRPA_IN201305UV02>`,
-              caption: "XCPD is step 1 of TEFCA's classic 3-step exchange: (1) Patient Discovery -> (2) Document Query -> (3) Document Retrieve."
+              label: "Illustrative Simplified IHE XCPD + SAML Snippet",
+              format: "Simplified PRPA_IN201305UV02 (Illustrative)",
+              code: `<!-- Simplified / illustrative SOAP + SAML snippet -->\n<saml:Attribute Name="urn:oasis:names:tc:xspa:1.0:subject:purposeofuse">\n  <saml:AttributeValue>\n    <PurposeOfUse code="T-TRTMNT"\n      codeSystem="2.16.840.1.113883.3.7204.1.5.2.1"/>\n  </saml:AttributeValue>\n</saml:Attribute>\n<PRPA_IN201305UV02 xmlns="urn:hl7-org:v3">\n  <parameterList>\n    <livingSubjectName><given>Eleanor</given><family>Doe</family></livingSubjectName>\n    <livingSubjectBirthTime value="19480614"/>\n    <livingSubjectAdministrativeGender code="F"/>\n  </parameterList>\n</PRPA_IN201305UV02>`,
+              caption: "Classic XCPD/XCA exchange runs in 3 stages: (1) Patient Discovery -> (2) Document Query -> (3) Document Retrieve."
             }
           },
           {
             shortLabel: "MPI Match",
             title: "Responding MPI / RLS Matches Local Patient ID",
-            protocol: "EMPI Match -> Local MRN",
+            protocol: "Local MPI Match -> Local MRN",
             description:
-              "The Responding QHIN delegates demographic matching to its Record Locator Service (RLS) or the Responding Organization's Master Patient Index (MPI). Upon a high-confidence match, it returns the correlated local Patient ID and HomeCommunityID.",
+              "The Responding QHIN or participating organization queries its Record Locator Service (RLS) or Master Patient Index (MPI) using demographic attributes (name, DOB, administrative sex, address). If match confidence meets local policy, it returns the correlated local Patient ID and Community ID.",
             facts: [
               { label: "Actor", value: "Responding MPI / RLS" },
-              { label: "Match Rule", value: "High-precision demographic match" },
+              { label: "Match Rule", value: "Local patient-matching policy & thresholds" },
               { label: "Returned Key", value: "HomeCommunityID + Local Patient ID" },
-              { label: "Zero Match", value: "Returns empty set (no PHI leaked)" }
+              { label: "Unmatched", value: "Response limited per matching rules" }
             ],
             activeNodes: ["resp_qhin", "mpi_rls", "receiver_org"],
             radarNodes: ["mpi_rls"],
@@ -1170,23 +920,23 @@ window.INTEROP_NETWORKS = (function () {
               { from: "mpi_rls", to: "resp_qhin", flowType: "ack", label: "MRN + HCID Found", packetType: "check" }
             ],
             wire: {
-              label: "XCPD Correlation Response",
-              format: "PRPA_IN201306UV02",
-              code: `Match Confidence: 99.4% (Deterministic + Probabilistic EMPI)\nCorrelated Patient ID: MRN-8841209\nHomeCommunityID:       {{receiver.oid}}\nSource Organization:   {{receiver.label}}`,
-              caption: "If no patient matches with sufficient certainty, the Responding QHIN returns no match—protecting against wrong-patient disclosures."
+              label: "Illustrative XCPD Correlation Response",
+              format: "PRPA_IN201306UV02 (Illustrative)",
+              code: `// Illustrative MPI correlation result\nMatch Result: Sufficient confidence under responding entity's patient-matching policy\nCorrelated Patient ID: MRN-8841209\nHomeCommunityID:       {{receiver.oid}}\nSource Organization:   {{receiver.label}}`,
+              caption: "Patient matching remains an active real-world challenge—false positives, false negatives, incomplete attributes, and name/address changes all affect recall."
             }
           },
           {
             shortLabel: "Doc Query",
             title: "Cross-Community Document Query & Retrieve (XCA)",
-            protocol: "IHE XCA / Facilitated FHIR",
+            protocol: "IHE XCA / Facilitated FHIR (QTF v2.1)",
             description:
-              "Using the correlated Patient ID, the Initiating QHIN issues an XCA Document Query (or Facilitated FHIR GET) to retrieve the clinical document list and fetch the actual C-CDA Discharge Summaries, Encounter Notes, or FHIR Resources from the Responding Org.",
+              "Using the correlated Patient ID, the Initiating QHIN issues an XCA Document Query & Retrieve (or Facilitated FHIR GET under **QTF v2.1**) to fetch permitted C-CDA Discharge Summaries, Encounter Notes, or FHIR Resources from the participating Responding Org.",
             facts: [
-              { label: "Standards", value: "IHE XCA (Query+Retrieve) / FHIR R4" },
-              { label: "Payloads", value: "C-CDA R2.1, PDFs, FHIR Resources" },
-              { label: "Brokered vs Direct", value: "XCA via QHINs; FHIR can go direct" },
-              { label: "Response Duty", value: "Required for Treatment & IAS" }
+              { label: "Standards", value: "IHE XCA (Query+Retrieve) / Facilitated FHIR" },
+              { label: "Payloads", value: "C-CDA R2.1, PDFs, FHIR R4 Resources" },
+              { label: "Brokered vs Direct", value: "XCA via QHINs; Facilitated FHIR can go direct" },
+              { label: "Response Duty", value: "Contractual for qualifying T-TRTMNT & T-IAS" }
             ],
             activeNodes: ["init_qhin", "resp_qhin", "receiver_org"],
             activeEdges: [
@@ -1194,74 +944,74 @@ window.INTEROP_NETWORKS = (function () {
               { from: "resp_qhin", to: "receiver_org", flowType: "data", label: "Fetch Clinical Docs", packetType: "bundle" }
             ],
             wire: {
-              label: "XCA RetrieveDocumentSet / Facilitated FHIR",
-              format: "IHE ITI-39 / FHIR R4",
-              code: `// Classic QHIN-Brokered XCA:\nRetrieveDocumentSetRequest:\n  HomeCommunityId: {{receiver.oid}}\n  RepositoryUniqueId: 2.16.840.1.113883.3.3088.1\n  DocumentUniqueId: 1.2.840.114350.1.13.5519\n\n// Or Facilitated FHIR (TEFCA QTF v2):\nGET {{receiver.fhirEndpoint}}/DocumentReference?patient=MRN-8841209`,
-              caption: "TEFCA supports both legacy IHE XCA (ubiquitous across hospitals today) and Facilitated FHIR for modern discrete resource exchange."
+              label: "Illustrative XCA Retrieve / Facilitated FHIR (QTF v2.1)",
+              format: "IHE ITI-39 / FHIR R4 (Illustrative)",
+              code: `// Classic QHIN-Brokered XCA:\nRetrieveDocumentSetRequest:\n  HomeCommunityId: {{receiver.oid}}\n  RepositoryUniqueId: 2.16.840.1.113883.3.3088.1\n  DocumentUniqueId: 1.2.840.114350.1.13.5519\n\n// Or Facilitated FHIR (TEFCA QTF v2.1):\nGET {{receiver.fhirEndpoint}}/DocumentReference?patient=MRN-8841209`,
+              caption: "QTF v2.1 bridges widespread IHE XCA document exchange today with emerging Facilitated FHIR APIs (note: optional QHIN Message Delivery push is rarely used in production)."
             }
           },
           {
             shortLabel: "Deliver Chart",
-            title: "Clinical Records Returned & Normalized in Chart",
+            title: "Clinical Records Returned & Reconciled in Workflow",
             protocol: "C-CDA / FHIR Bundle Return",
             description:
-              "The Responding Organization returns the clinical payload back through the QHIN chain to the Initiating Organization's EHR, where it is deduplicated and presented directly inside the clinician's external records view.",
+              "The Responding Organization returns permitted clinical payloads through the QHIN chain to the Initiating EHR, where the receiving system still parses, deduplicates, and presents items for clinician reconciliation into the chart.",
             facts: [
               { label: "Return Path", value: "Responding Org -> QHINs -> Initiator" },
-              { label: "Clinical UX", value: "Embedded External Chart / Med Rec" },
-              { label: "Audit Trail", value: "Both QHINs log ATNA / AuditEvent" },
-              { label: "Typical SLA", value: "< 5-15 seconds end-to-end" }
+              { label: "Clinical UX", value: "External Records view + reconciliation" },
+              { label: "Audit Trail", value: "ATNA / AuditEvent records maintained" },
+              { label: "Typical Response Time", value: "Interactive (varies by QHINs & payload)" }
             ],
             activeNodes: ["receiver_org", "resp_qhin", "init_qhin", "sender_org"],
             activeEdges: [
               { from: "receiver_org", to: "resp_qhin", flowType: "ack", label: "C-CDA / FHIR Docs", packetType: "envelope" },
               { from: "resp_qhin", to: "init_qhin", flowType: "ack", label: "Return Clinical Bundle", packetType: "bundle" },
-              { from: "init_qhin", to: "sender_org", flowType: "ack", label: "Ingest to EHR Chart", packetType: "check" }
+              { from: "init_qhin", to: "sender_org", flowType: "ack", label: "Display in EHR", packetType: "check" }
             ],
             wire: {
-              label: "Returned Clinical Document Bundle",
+              label: "Illustrative Returned Clinical Bundle",
               format: "MTOM XCA Response / FHIR Bundle",
-              code: `Status: urn:oasis:names:tc:ebxml-regrep:ResponseStatusType:Success\nDocuments Returned: 3\n  [1] Discharge Summary (C-CDA R2.1) — {{receiver.label}}\n  [2] Active Medication List & Allergies\n  [3] Diagnostic / Lab Results Panel\nEHR Action: Deduplicated & displayed in Outside Records tab`,
-              caption: "Clinicians get external history right inside their native EHR without logging into separate HIE portals."
+              code: `// Illustrative response summary\nStatus: urn:oasis:names:tc:ebxml-regrep:ResponseStatusType:Success\nDocuments Returned: 3\n  [1] Discharge Summary (C-CDA R2.1) — {{receiver.label}}\n  [2] Medication & Allergy Summary\n  [3] Diagnostic / Lab Results Panel\nEHR Step: Parse, deduplicate & surface for clinician reconciliation`,
+              caption: "Retrieving documents is distinct from semantic interoperability—safe integration into a clinical record requires parsing, deduplication, and clinician review."
             }
           }
         ],
         trust: [
           {
             shortLabel: "Common Agmt",
-            title: "Legal Trust: Common Agreement & Flow-Down Terms",
-            protocol: "TEFCA Common Agreement v2",
+            title: "Contractual Trust: Common Agreement v2.1 & Flow-Down Terms",
+            protocol: "TEFCA Common Agreement v2.1",
             description:
-              "Trust in TEFCA starts legally: each QHIN signs the Common Agreement with the RCE (The Sequoia Project). Mandatory Terms of Participation flow down contractually to every Participant and Subparticipant (e.g., Ambulatory & LTPAC sites).",
+              "TEFCA participation is voluntary, not a statutory mandate. Each Designated QHIN signs **Common Agreement v2.1** with the RCE (The Sequoia Project) and holds **HITRUST CSF r2** certification; mandatory Terms of Participation flow down contractually to Participants and Subparticipants. Separately, federal **Information Blocking (45 CFR Part 171)** is an independent rule (with HTI-1 adding the TEFCA Manner Exception).",
             facts: [
-              { label: "Legal Spine", value: "Common Agreement + SOPs" },
+              { label: "Contractual Spine", value: "Common Agreement v2.1 + SOPs (voluntary)" },
+              { label: "QHIN Security", value: "HITRUST CSF r2 required (Security SOP)" },
               { label: "Flow-Down", value: "QHIN -> Participant -> Subparticipant" },
-              { label: "HIPAA / Privacy", value: "Mandatory security & breach rules" },
-              { label: "Non-Discrimination", value: "No information blocking allowed" }
+              { label: "Info Blocking Note", value: "45 CFR Part 171 is separate; HTI-1 TEFCA Exception" }
             ],
             activeNodes: ["rce_gov", "init_qhin", "resp_qhin", "sender_org", "receiver_org"],
             activeEdges: [
-              { from: "rce_gov", to: "init_qhin", flowType: "trust", label: "Common Agreement", packetType: "cert" },
-              { from: "rce_gov", to: "resp_qhin", flowType: "trust", label: "Common Agreement", packetType: "cert" }
+              { from: "rce_gov", to: "init_qhin", flowType: "trust", label: "Common Agreement v2.1", packetType: "cert" },
+              { from: "rce_gov", to: "resp_qhin", flowType: "trust", label: "Common Agreement v2.1", packetType: "cert" }
             ],
             wire: {
-              label: "TEFCA Legal Trust Hierarchy",
+              label: "Illustrative TEFCA Contractual Trust Hierarchy",
               format: "Governance & Flow-Down",
-              code: `ASTP / ONC (Federal Oversight)\n  └─ RCE (The Sequoia Project) — Common Agreement v2\n       ├─ Designated QHINs (HITRUST / SOC2 + QTF Compliance)\n       │    └─ Participants ({{sender.label}})\n       │         └─ Subparticipants (Ambulatory / LTPAC Sites)`,
-              caption: "Participants and Subparticipants sign streamlined Terms of Participation with their QHIN—never needing bilateral agreements with other networks."
+              code: `ASTP / ONC (Federal Oversight — distinct from 45 CFR Part 171 Info Blocking)\n  └─ RCE (The Sequoia Project) — Common Agreement v2.1 (Voluntary Framework)\n       ├─ Designated QHINs (HITRUST CSF r2 + QTF v2.1 Compliance)\n       │    └─ Participants ({{sender.label}})\n       │         └─ Subparticipants (e.g., Ambulatory / LTPAC Sites)`,
+              caption: "Participants and Subparticipants sign flow-down Terms of Participation with their QHIN rather than negotiating bilateral contracts with every network."
             }
           },
           {
             shortLabel: "mTLS PKI",
             title: "RCE PKI & Mutual TLS (mTLS) Between QHINs",
-            protocol: "TEFCA PKI + TLS 1.3 mTLS",
+            protocol: "TEFCA PKI + Modern mTLS",
             description:
-              "At the transport layer, QHINs authenticate each other using X.509 certificates issued under the RCE's TEFCA Certificate Authority. Both client and server prove cryptographic identity before a single clinical query flows.",
+              "At the transport layer, QHINs authenticate each other over HTTPS using a modern TLS configuration with **Mutual TLS (mTLS)** and X.509 certificates anchored in the TEFCA PKI—proving both client and server identity before clinical queries flow.",
             facts: [
-              { label: "Root Authority", value: "RCE TEFCA PKI CA" },
-              { label: "Handshake", value: "Mutual TLS (Client + Server Certs)" },
-              { label: "Revocation", value: "CRL / OCSP verified in real time" },
-              { label: "Scope", value: "Secures every QHIN-to-QHIN hop" }
+              { label: "Root Authority", value: "TEFCA PKI (RCE governed)" },
+              { label: "Handshake", value: "Mutual TLS (Client + Server X.509)" },
+              { label: "Revocation", value: "CRL / OCSP certificate status checks" },
+              { label: "Scope", value: "Secures QHIN-to-QHIN transport hops" }
             ],
             activeNodes: ["rce_gov", "init_qhin", "resp_qhin"],
             activeEdges: [
@@ -1269,23 +1019,23 @@ window.INTEROP_NETWORKS = (function () {
               { from: "init_qhin", to: "resp_qhin", flowType: "trust", label: "Mutual TLS Handshake", packetType: "lock" }
             ],
             wire: {
-              label: "QHIN-to-QHIN mTLS Verification",
-              format: "TLS 1.3 Mutual Auth",
-              code: `Peer Client Cert: CN=qhin-gateway.initiating-qhin.org\nIssuer:           CN=TEFCA RCE Production CA\nPeer Server Cert: CN=qhin-gateway.responding-qhin.org\nCipher Suite:     TLS_AES_256_GCM_SHA384\nResult:           MUTUAL IDENTITY VERIFIED`,
-              caption: "Unlike standard web HTTPS (server-only auth), mTLS cryptographically proves BOTH QHIN identities on every connection."
+              label: "Illustrative QHIN-to-QHIN mTLS Handshake",
+              format: "Mutual TLS (Illustrative Trace)",
+              code: `// Illustrative mTLS trace (approved cipher per current QTF security profile)\nPeer Client Cert: CN=qhin-gateway.initiating-qhin.example\nIssuer:           CN=TEFCA RCE Production CA\nPeer Server Cert: CN=qhin-gateway.responding-qhin.example\nResult:           MUTUAL IDENTITY VERIFIED`,
+              caption: "Unlike typical server-only web HTTPS, mutual TLS authenticates both peer QHIN gateways on every connection."
             }
           },
           {
             shortLabel: "SAML & XP",
-            title: "SAML 2.0 Assertion & Exact Exchange Purpose (`T-TRTMNT` vs. `T-TREAT`)",
+            title: "SAML 2.0 Assertion & Exchange Purpose (`T-TRTMNT` vs. `T-TREAT`)",
             protocol: "SAML 2.0 + TEFCA XP OID",
             description:
-              "Every TEFCA query carries a signed SAML 2.0 assertion declaring the Initiating Organization's HomeCommunityID and Exchange Purpose under OID `2.16.840.1.113883.3.7204.1.5.2.1`. Crucially, Level 2 **`T-TRTMNT`** (TEFCA Required Treatment) mandates an automated response, whereas Level 1 `T-TREAT` (General Treatment) is optional.",
+              "Every TEFCA query carries a signed SAML 2.0 assertion declaring the initiating organization's Community ID and Exchange Purpose under OID `2.16.840.1.113883.3.7204.1.5.2.1`. Level 2 **`T-TRTMNT`** (TEFCA Required Treatment) contractually requires participating entities to respond to qualifying requests (subject to exceptions), whereas Level 1 `T-TREAT` is optional.",
             facts: [
-              { label: "Mandatory Codes", value: "T-TRTMNT (Required Treatment) & T-IAS" },
-              { label: "Optional Level 1", value: "T-TREAT (General), Payment, Operations, PH" },
+              { label: "Required XPs", value: "T-TRTMNT & T-IAS (qualifying requests)" },
+              { label: "Optional XPs", value: "T-TREAT, Payment, Operations, Public Health" },
               { label: "XP Code OID", value: "2.16.840.1.113883.3.7204.1.5.2.1" },
-              { label: "Enforcement", value: "Prevents unauthorized data mining" }
+              { label: "Enforcement", value: "Helps prevent unauthorized secondary queries" }
             ],
             activeNodes: ["sender_org", "init_qhin", "resp_qhin"],
             activeEdges: [
@@ -1293,157 +1043,157 @@ window.INTEROP_NETWORKS = (function () {
               { from: "init_qhin", to: "resp_qhin", flowType: "trust", label: "Signed SAML Assertion", packetType: "token" }
             ],
             wire: {
-              label: "SAML 2.0 Exchange Purpose Assertion",
-              format: "WS-Security SAML 2.0 (Common Agreement v2.1)",
-              code: `<PurposeOfUse code="T-TRTMNT"\n  codeSystem="2.16.840.1.113883.3.7204.1.5.2.1"\n  displayName="TEFCA Required Treatment"/>\n<saml:Attribute Name="urn:ihe:iti:xca:2010:homeCommunityId">\n  <Value>urn:oid:{{sender.oid}}</Value>\n</saml:Attribute>`,
-              caption: "Level 2 `T-TRTMNT` requires upfront provider vetting and guarantees a mandatory automated response across QHINs."
+              label: "Illustrative Simplified SAML 2.0 XP Assertion",
+              format: "Simplified SAML 2.0 (Common Agreement v2.1)",
+              code: `<!-- Illustrative simplified SAML Attributes -->\n<saml:Attribute Name="urn:oasis:names:tc:xspa:1.0:subject:purposeofuse">\n  <saml:AttributeValue>\n    <PurposeOfUse code="T-TRTMNT"\n      codeSystem="2.16.840.1.113883.3.7204.1.5.2.1"\n      displayName="TEFCA Required Treatment"/>\n  </saml:AttributeValue>\n</saml:Attribute>\n<saml:Attribute Name="urn:ihe:iti:xca:2010:homeCommunityId">\n  <saml:AttributeValue>urn:oid:{{sender.oid}}</saml:AttributeValue>\n</saml:Attribute>`,
+              caption: "Participating entities must respond to qualifying Level 2 T-TRTMNT requests, subject to applicable TEFCA requirements, permissions, and legal exceptions."
             }
           },
           {
             shortLabel: "Policy Check",
-            title: "Responding QHIN Validates Eligibility & Consent",
-            protocol: "RCE Directory + Policy Gate",
+            title: "Responding Node Validates Eligibility, Consent & Exceptions",
+            protocol: "RCE Directory + Local Policy Gate",
             description:
-              "The Responding QHIN cross-checks the Initiating Organization's OID against the RCE Directory to verify it is authorized for the claimed Exchange Purpose (e.g., confirmed healthcare provider for Treatment) and checks local patient opt-out / 42 CFR Part 2 consent flags.",
+              "The Responding QHIN/Node verifies the initiating organization's RCE Directory entry for the claimed Exchange Purpose and applies applicable federal and state privacy laws. Consent, segmentation, redisclosure, and sensitive-data handling (e.g., 42 CFR Part 2, state laws, psychotherapy notes) vary by jurisdiction, data type, and technical capability.",
             facts: [
-              { label: "Directory Gate", value: "Is Org authorized for this XP?" },
-              { label: "Consent Guard", value: "Honors state opt-out & sensitive data" },
-              { label: "Identity Proofing", value: "IAL2 / AAL2 required for IAS" },
-              { label: "Fail-Closed", value: "Unauthorized XP returns SAML error" }
+              { label: "Directory Gate", value: "Confirms node is authorized for this XP" },
+              { label: "Legal Exceptions", value: "42 CFR Part 2, state laws, psychotherapy notes" },
+              { label: "Consent Nuance", value: "Varies by law, policy & technical capability" },
+              { label: "Fail-Closed", value: "Unauthorized XP returns error response" }
             ],
             activeNodes: ["resp_qhin", "rce_dir", "receiver_org"],
             activeEdges: [
               { from: "resp_qhin", to: "rce_dir", flowType: "dir", label: "Verify Org XP Auth", packetType: "search" },
-              { from: "resp_qhin", to: "receiver_org", flowType: "trust", label: "Consent & Release Gate", packetType: "lock" }
+              { from: "resp_qhin", to: "receiver_org", flowType: "trust", label: "Consent & Exception Gate", packetType: "lock" }
             ],
             wire: {
-              label: "Responding Policy Enforcement",
-              format: "QHIN Policy Decision",
-              code: `Initiator OID: {{sender.oid}} ({{sender.label}})\nRCE Directory Status: ACTIVE Participant / Subparticipant\nAuthorized for T-TRTMNT: YES (OID 2.16.840.1.113883.3.7204.1.5.2.1)\nPatient Opt-Out Flag:    NONE\nDecision: ALLOW clinical document release`,
-              caption: "Even if mTLS succeeds, the Responding QHIN enforces authorization per-organization and per-Exchange Purpose."
+              label: "Illustrative Responding Policy Evaluation",
+              format: "QHIN / Node Policy Decision",
+              code: `// Illustrative policy evaluation\nInitiator ID: {{sender.oid}} ({{sender.label}})\nRCE Directory Status: ACTIVE Participant / Subparticipant\nAuthorized for T-TRTMNT: YES\nLegal / Consent Screen: Apply federal, state & sensitive-data rules\nDecision: Release permitted clinical records`,
+              caption: "TEFCA participation does not override federal or state privacy laws—consent and sensitive-data segmentation remain complex operational requirements."
             }
           },
           {
             shortLabel: "Audit Trail",
-            title: "Mandatory Audit Logging & RCE Oversight",
+            title: "Audit Records & RCE Compliance Oversight",
             protocol: "IHE ATNA / FHIR AuditEvent",
             description:
-              "Both QHINs and connected organizations maintain immutable audit logs recording who queried which patient, under what Exchange Purpose, and what was disclosed—supporting HIPAA Accounting of Disclosures and RCE compliance audits.",
+              "Participating QHINs and organizations maintain audit records capturing who queried which patient, under what Exchange Purpose, and what was returned—supporting security monitoring, investigation, and RCE compliance oversight.",
             facts: [
               { label: "Audit Standard", value: "IHE ATNA / FHIR AuditEvent" },
-              { label: "Captured Fields", value: "Initiator OID, User, XP, Patient, Docs" },
+              { label: "Captured Fields", value: "Initiator ID, User, XP, Patient, Outcome" },
               { label: "Oversight", value: "RCE monitoring & dispute resolution" },
-              { label: "Accountability", value: "Misuse triggers QHIN/Org suspension" }
+              { label: "Accountability", value: "Policy violations risk suspension" }
             ],
             activeNodes: ["init_qhin", "resp_qhin", "rce_gov"],
             activeEdges: [
-              { from: "init_qhin", to: "rce_gov", flowType: "ack", label: "Compliance Metrics", packetType: "check" },
-              { from: "resp_qhin", to: "rce_gov", flowType: "ack", label: "Audit & SLA Telemetry", packetType: "check" }
+              { from: "init_qhin", to: "rce_gov", flowType: "ack", label: "Compliance Telemetry", packetType: "check" },
+              { from: "resp_qhin", to: "rce_gov", flowType: "ack", label: "Audit & Oversight", packetType: "check" }
             ],
             wire: {
-              label: "Immutable Exchange Audit Record",
+              label: "Illustrative Exchange Audit Record",
               format: "FHIR AuditEvent / ATNA",
-              code: `Event: TEFCA-XCA-Retrieve\nTimestamp: 2026-11-27T22:48:14Z\nSourceOrg: {{sender.label}} ({{sender.oid}})\nTargetOrg: {{receiver.label}} ({{receiver.oid}})\nPurposeOfUse: T-TRTMNT | Outcome: SUCCESS (3 docs)`,
-              caption: "Continuous logging and RCE oversight enforce trust long after initial onboarding."
+              code: `// Illustrative audit record\nEvent: TEFCA-XCA-Retrieve\nTimestamp: 2026-11-27T22:48:14Z\nSourceOrg: {{sender.label}} ({{sender.oid}})\nTargetOrg: {{receiver.label}} ({{receiver.oid}})\nPurposeOfUse: T-TRTMNT | Outcome: SUCCESS`,
+              caption: "Consistent audit records support ongoing monitoring, investigation, and accountability across TEFCA."
             }
           }
         ],
         directory: [
           {
             shortLabel: "QHIN Reg.",
-            title: "RCE Registers Designated QHINs in Master Directory",
-            protocol: "RCE Onboarding & Provisioning",
+            title: "RCE Directory Service Lists Designated QHIN Nodes",
+            protocol: "RCE Directory Service",
             description:
-              "The RCE maintains the single authoritative national registry—the RCE Directory—containing every Designated QHIN's technical gateway URLs, X.509 certificates, and supported exchange profiles (XCA & Facilitated FHIR).",
+              "The RCE Directory Service contains required organizational and technical entries for TEFCA Nodes—including Designated QHIN gateway endpoints, identifiers, and supported profiles (XCPD/XCA and Facilitated FHIR)—to support TEFCA exchange.",
             facts: [
-              { label: "Authoritative Body", value: "The Sequoia Project (RCE)" },
-              { label: "Root Entries", value: "All Designated QHIN gateways" },
-              { label: "Tech Metadata", value: "SOAP/FHIR endpoints + Certs + OIDs" },
-              { label: "Uniqueness", value: "Eliminates manual endpoint spreadsheets" }
+              { label: "Operated By", value: "The Sequoia Project (RCE)" },
+              { label: "Core Entries", value: "Required TEFCA Node & endpoint metadata" },
+              { label: "Tech Metadata", value: "SOAP/FHIR endpoints, identifiers & XP flags" },
+              { label: "Scope Note", value: "Not a complete registry of every clinician/site" }
             ],
             activeNodes: ["rce_gov", "rce_dir"],
             activeEdges: [
-              { from: "rce_gov", to: "rce_dir", flowType: "dir", label: "Authorize QHINs", packetType: "cert" }
+              { from: "rce_gov", to: "rce_dir", flowType: "dir", label: "Register QHIN Nodes", packetType: "cert" }
             ],
             wire: {
-              label: "RCE Directory QHIN Entry",
+              label: "Illustrative RCE Directory QHIN Entry",
               format: "FHIR Organization + Endpoint",
-              code: `{\n  "resourceType": "Organization",\n  "name": "National Designated QHIN",\n  "identifier": [{"system": "urn:ietf:rfc:3986", "value": "urn:oid:2.16.840.1.113883.3.9900"}],\n  "endpoint": ["https://qhin-gw.example.org/xcpd", "https://qhin-gw.example.org/xca"]\n}`,
-              caption: "The RCE Directory uses FHIR-based directory models to represent hierarchical network relationships cleanly."
+              code: `// Illustrative RCE Directory entry\n{\n  "resourceType": "Organization",\n  "name": "Example Designated QHIN",\n  "identifier": [{"system": "urn:ietf:rfc:3986", "value": "urn:oid:2.16.840.1.113883.3.9900"}],\n  "endpoint": ["https://qhin-gw.example.org/xcpd", "https://qhin-gw.example.org/xca"]\n}`,
+              caption: "The RCE Directory Service uses FHIR-based models to represent TEFCA Node entries and routing endpoints."
             }
           },
           {
             shortLabel: "Hierarchy",
-            title: "QHINs Publish Participants & Subparticipants",
-            protocol: "QHIN -> RCE Directory Sync",
+            title: "QHINs Maintain Participant & Subparticipant Node Entries",
+            protocol: "QHIN -> RCE Directory Updates",
             description:
-              "Each QHIN is authoritative for onboarding and maintaining its own downstream Participants (Health Systems, HIEs, EHR networks) and Subparticipants (Ambulatory clinics, LTPAC facilities) and pushing their OIDs and authorized Exchange Purposes up to the RCE Directory.",
+              "Each QHIN onboards and maintains required directory entries for its connected Participants and Subparticipants (including participating ambulatory and LTPAC nodes), alongside local routing and operational data maintained inside each QHIN.",
             facts: [
-              { label: "QHIN Duty", value: "Keep Participant/Subparticipant tree current" },
-              { label: "LTPAC / Amb.", value: "Listed as Subparticipants under EHR/HIE" },
-              { label: "Identifiers", value: "HomeCommunityID (OID) + NPI" },
-              { label: "XP Flags", value: "Declares eligible Exchange Purposes" }
+              { label: "QHIN Duty", value: "Maintain Participant/Subparticipant entries" },
+              { label: "LTPAC / Amb.", value: "Often listed as Subparticipants via EHR/HIE" },
+              { label: "Identifiers", value: "Organization/Community ID + NPI" },
+              { label: "XP Flags", value: "Declares authorized Exchange Purposes" }
             ],
             activeNodes: ["sender_org", "init_qhin", "receiver_org", "resp_qhin", "rce_dir"],
             activeEdges: [
               { from: "sender_org", to: "init_qhin", flowType: "dir", label: "Register Node", packetType: "search" },
-              { from: "init_qhin", to: "rce_dir", flowType: "dir", label: "Publish Tree", packetType: "bundle" },
+              { from: "init_qhin", to: "rce_dir", flowType: "dir", label: "Publish Entries", packetType: "bundle" },
               { from: "receiver_org", to: "resp_qhin", flowType: "dir", label: "Register Node", packetType: "search" },
-              { from: "resp_qhin", to: "rce_dir", flowType: "dir", label: "Publish Tree", packetType: "bundle" }
+              { from: "resp_qhin", to: "rce_dir", flowType: "dir", label: "Publish Entries", packetType: "bundle" }
             ],
             wire: {
-              label: "Participant / Subparticipant Registration",
+              label: "Illustrative Participant / Subparticipant Entry",
               format: "RCE Directory Hierarchy",
-              code: `QHIN: Kno2 / Netsmart (Post-Acute Designated QHIN)\n └─ Participant: State HIE / LTPAC EHR Network\n      └─ Subparticipant: {{receiver.label}}\n           OID: {{receiver.oid}}\n           Authorized XPs: [T-TRTMNT, T-IAS]\n           FHIR Base: {{receiver.fhirEndpoint}}`,
-              caption: "Small ambulatory and LTPAC organizations don't interact with the RCE directly—their QHIN or Participant registers them automatically."
+              code: `// Illustrative hierarchy\nQHIN: Participating Post-Acute / Regional QHIN\n └─ Participant: Regional HIE / EHR Network\n      └─ Subparticipant: {{receiver.label}}\n           Community ID: {{receiver.oid}}\n           Authorized XPs: [T-TRTMNT, T-IAS]`,
+              caption: "Smaller ambulatory and LTPAC organizations typically onboard through a Participant or QHIN rather than integrating with the RCE directly."
             }
           },
           {
-            shortLabel: "National Sync",
-            title: "Every QHIN Mirrors the RCE Directory Locally",
-            protocol: "Automated Directory Replication",
+            shortLabel: "Distribution",
+            title: "Directory Entries Distributed to QHINs for Local Routing",
+            protocol: "RCE Directory Distribution",
             description:
-              "All Designated QHINs continuously replicate the RCE Directory to local high-speed caches so routing decisions and SAML authorization checks execute in milliseconds without depending on a live call to the RCE during every clinical query.",
+              "RCE Directory Service entries are distributed or made available to Designated QHINs in accordance with current RCE Directory Service requirements, allowing QHINs to combine shared directory data with local routing tables without relying on a live RCE call during every clinical query.",
             facts: [
-              { label: "Architecture", value: "Central authority, distributed cache" },
-              { label: "Resilience", value: "No single runtime failure point" },
-              { label: "Sync Method", value: "Authenticated delta polling" },
-              { label: "Usage", value: "Routing + XP authorization checks" }
+              { label: "Architecture", value: "Shared RCE directory + local QHIN routing" },
+              { label: "Resilience", value: "No live RCE bottleneck per clinical query" },
+              { label: "Distribution", value: "Per current RCE Directory Service SOP" },
+              { label: "Usage", value: "Peer routing + XP authorization checks" }
             ],
             activeNodes: ["rce_dir", "init_qhin", "resp_qhin"],
             activeEdges: [
-              { from: "rce_dir", to: "init_qhin", flowType: "dir", label: "Sync Directory Cache", packetType: "bundle" },
-              { from: "rce_dir", to: "resp_qhin", flowType: "dir", label: "Sync Directory Cache", packetType: "bundle" }
+              { from: "rce_dir", to: "init_qhin", flowType: "dir", label: "Distribute Entries", packetType: "bundle" },
+              { from: "rce_dir", to: "resp_qhin", flowType: "dir", label: "Distribute Entries", packetType: "bundle" }
             ],
             wire: {
-              label: "Local QHIN Directory Sync",
-              format: "RCE Delta Sync Response",
-              code: `GET /rce-directory/Bundle?_lastUpdated=gt2026-11-27T21:00:00Z\nStatus: 200 OK (mTLS Verified)\nUpdated Entries: 42 Organizations, 18 Endpoints, 0 Revocations\nLocal Routing Table Hash: sha256:88ac19f...`,
-              caption: "Caching keeps clinical queries sub-second while ensuring newly onboarded hospitals or SNFs become discoverable nationwide within hours."
+              label: "Illustrative QHIN Directory Update",
+              format: "RCE Directory Sync (Illustrative)",
+              code: `// Illustrative directory sync\nGET /rce-directory/Bundle?_lastUpdated=gt2026-11-27T21:00:00Z\nStatus: 200 OK (mTLS Verified)\nResult: Updated Node entries applied to local QHIN routing cache`,
+              caption: "Local caching keeps clinical queries resilient while propagating updated Node entries per RCE Directory Service requirements."
             }
           },
           {
             shortLabel: "Endpoint Map",
-            title: "Resolving Organization OIDs to Technical Endpoints",
-            protocol: "HomeCommunityID -> Gateway URL",
+            title: "Resolving Node Identifiers to Technical Endpoints",
+            protocol: "Community ID -> Gateway / FHIR URL",
             description:
-              "For classic XCPD/XCA exchange, the Initiating QHIN routes to peer QHIN endpoints; for Facilitated FHIR, the RCE Directory also resolves the Responding Participant's direct FHIR R4 base URL and OAuth token endpoint.",
+              "For XCPD/XCA exchange, the Initiating QHIN routes to target peer QHIN endpoints; for QTF v2.1 Facilitated FHIR, directory entries can also resolve participating FHIR R4 service base URLs.",
             facts: [
-              { label: "XCA Routing", value: "Routes to Peer QHIN Gateway" },
-              { label: "Facilitated FHIR", value: "Resolves direct Participant FHIR URL" },
+              { label: "XCA Routing", value: "Routes to target Peer QHIN Gateway" },
+              { label: "Facilitated FHIR", value: "Resolves participating FHIR Base URL" },
               { label: "Key Identifier", value: "HomeCommunityID (OID)" },
-              { label: "Zero Hardcoding", value: "Dynamic endpoint resolution" }
+              { label: "Benefit", value: "Reduces manual endpoint configuration" }
             ],
             activeNodes: ["init_qhin", "rce_dir", "resp_qhin"],
             activeEdges: [
-              { from: "init_qhin", to: "rce_dir", flowType: "dir", label: "Lookup HCID / URL", packetType: "search" },
+              { from: "init_qhin", to: "rce_dir", flowType: "dir", label: "Lookup Node / URL", packetType: "search" },
               { from: "init_qhin", to: "resp_qhin", flowType: "dir", label: "Resolved Gateway", packetType: "bundle" }
             ],
             wire: {
-              label: "Resolved Technical Endpoints",
+              label: "Illustrative Resolved Technical Endpoints",
               format: "RCE Endpoint Resolution",
-              code: `Target Organization: {{receiver.label}}\nHomeCommunityID:     {{receiver.oid}}\n  -> XCPD Endpoint:  https://qhin-b.tefca.org/iti55\n  -> XCA Endpoint:   https://qhin-b.tefca.org/iti38\n  -> FHIR R4 Base:   {{receiver.fhirEndpoint}}`,
-              caption: "One unified directory supports both legacy SOAP/XCA gateways and modern Facilitated FHIR APIs."
+              code: `// Illustrative endpoint resolution\nTarget Node: {{receiver.label}}\nHomeCommunityID: {{receiver.oid}}\n  -> XCPD Endpoint: https://qhin-b.tefca.example/iti55\n  -> XCA Endpoint:  https://qhin-b.tefca.example/iti38\n  -> FHIR R4 Base:  {{receiver.fhirEndpoint}} (where Facilitated FHIR enabled)`,
+              caption: "One shared Node directory supports both established XCPD/XCA gateways and emerging Facilitated FHIR endpoints."
             }
           },
           {
@@ -1451,12 +1201,12 @@ window.INTEROP_NETWORKS = (function () {
             title: "Distributed Record Location via Local MPI / RLS",
             protocol: "Federated Patient Index",
             description:
-              "Crucially, the RCE Directory knows *organizations*, not *patients*. Discovering which organizations actually have records for a specific patient happens dynamically via distributed MPI / Record Locator Services inside each QHIN.",
+              "The RCE Directory stores *Node* entries, not *patient* records. Discovering which participating organizations hold records for a specific patient happens dynamically via local MPI / Record Locator Services inside responding networks.",
             facts: [
-              { label: "Org Directory", value: "RCE Directory (Centralized)" },
+              { label: "Node Directory", value: "RCE Directory Service (Shared)" },
               { label: "Patient Index", value: "Local MPI / RLS (Decentralized)" },
-              { label: "Privacy Benefit", value: "No central federal PHI database" },
-              { label: "Tradeoff", value: "Depends on demographic match quality" }
+              { label: "Privacy Model", value: "No central federal patient database" },
+              { label: "Tradeoff", value: "Subject to demographic matching limits" }
             ],
             activeNodes: ["resp_qhin", "mpi_rls", "receiver_org"],
             activeEdges: [
@@ -1466,332 +1216,76 @@ window.INTEROP_NETWORKS = (function () {
             wire: {
               label: "Two-Layer Discovery Split",
               format: "Architecture Separation",
-              code: `Layer 1 (Organization Discovery) -> RCE Directory\n  "Which QHINs & Participants exist and what are their endpoints?"\n\nLayer 2 (Patient Record Discovery) -> Distributed MPI / RLS\n  "Which local MRNs at {{receiver.label}} match Eleanor Doe?"`,
-              caption: "Separating organization discovery from patient location is fundamental to TEFCA's privacy and federated scaling model."
-            }
-          }
-        ]
-      },
-      patientLenses: {
-        data: [
-          {
-            shortLabel: "IAS Trigger",
-            title: "Patient Requests Records via IAS App (No Portals)",
-            protocol: "TEFCA IAS • T-IAS",
-            description:
-              "Inside a TEFCA **Individual Access Services (IAS)** app, the IAL2-verified patient taps *Fetch My Records*—triggering a nationwide query with zero hospital portal logins.",
-            facts: [
-              { label: "Exchange Purpose", value: "T-IAS (Mandatory Response)" },
-              { label: "Identity", value: "NIST IAL2 + AAL2 via CSP" },
-              { label: "Payloads", value: "C-CDA R2.1 & Facilitated FHIR" }
-            ],
-            activeNodes: ["sender_org", "init_qhin"],
-            nodeStamps: { sender_org: "IAL2 READY", init_qhin: "T-IAS" },
-            activeEdges: [
-              { from: "sender_org", to: "init_qhin", flowType: "data", label: "IAS Query + IAL2 Proof", packetType: "token" }
-            ],
-            wire: {
-              label: "IAS Request Submission",
-              format: "TEFCA T-IAS Request",
-              code: `IAS App: Consumer Health Wallet\nExchange Purpose: T-IAS (Individual Access Services)\nVerified Subject: Eleanor Doe | DOB: 1948-06-14 (NIST IAL2)`,
-              caption: "One verified identity unlocks queries across every TEFCA-connected hospital, clinic, and LTPAC facility."
-            }
-          },
-          {
-            shortLabel: "QHIN Fan-Out",
-            title: "QHIN-to-QHIN Patient Discovery (XCPD)",
-            protocol: "IHE XCPD over mTLS",
-            description:
-              "The Initiating QHIN fans out the `T-IAS` Patient Discovery query over mutual TLS to Responding QHINs, including **{{careOrg.label}}**'s network.",
-            facts: [
-              { label: "Transport", value: "TEFCA PKI Mutual TLS (mTLS)" },
-              { label: "Discovery", value: "IHE XCPD / FHIR $match" },
-              { label: "Duty", value: "Responding Org MUST respond" }
-            ],
-            activeNodes: ["init_qhin", "resp_qhin"],
-            radarNodes: ["resp_qhin"],
-            nodeStamps: { resp_qhin: "mTLS OK" },
-            activeEdges: [
-              { from: "init_qhin", to: "resp_qhin", flowType: "data", label: "XCPD + T-IAS (mTLS)", packetType: "search" }
-            ],
-            wire: {
-              label: "QHIN-to-QHIN IAS Query",
-              format: "XCPD + SAML T-IAS",
-              code: `<saml:Attribute Name="urn:tefca:exchange-purpose"><Value>T-IAS</Value></saml:Attribute>\n<livingSubjectName>Eleanor Doe</livingSubjectName>\n<livingSubjectBirthTime value="19480614"/>`,
-              caption: "Under the Common Agreement, health systems and clinics are required to honor valid T-IAS requests."
-            }
-          },
-          {
-            shortLabel: "MPI & Fetch",
-            title: "MPI Matches IAL2 Demographics & Fetches Chart",
-            protocol: "MPI Match → XCA / FHIR",
-            description:
-              "The Responding MPI matches the patient's government-ID-verified demographics to {{careOrg.label}}'s local MRN and retrieves C-CDA summaries or FHIR bundles—even if the patient never activated a portal.",
-            facts: [
-              { label: "Match Quality", value: "High (Gov-ID verified demographics)" },
-              { label: "Data Source", value: "{{careOrg.label}}" },
-              { label: "Privacy", value: "Filters restricted/psychotherapy notes" }
-            ],
-            activeNodes: ["resp_qhin", "mpi_rls", "receiver_org"],
-            radarNodes: ["mpi_rls"],
-            nodeStamps: { mpi_rls: "MATCHED", receiver_org: "FETCHING" },
-            activeEdges: [
-              { from: "resp_qhin", to: "mpi_rls", flowType: "dir", label: "Match IAL2 Fields", packetType: "search" },
-              { from: "resp_qhin", to: "receiver_org", flowType: "data", label: "Retrieve Records", packetType: "bundle" }
-            ],
-            wire: {
-              label: "MPI Match & Retrieval",
-              format: "XCA Retrieve / Facilitated FHIR",
-              code: `Source: {{careOrg.label}} (OID: {{careOrg.oid}})\nMPI Match: MRN-8841209 (99.8% confidence on IAL2 fields)\nAction: Release Discharge Summaries, Meds & Labs`,
-              caption: "Demographics coming from an IAL2 government ID dramatically reduce patient-matching failures."
-            }
-          },
-          {
-            shortLabel: "App Delivery",
-            title: "Longitudinal Records Delivered to Patient's Wallet",
-            protocol: "Encrypted Return to IAS App",
-            description:
-              "Clinical documents and FHIR bundles return through the QHIN backbone into the patient's IAS app, consolidating acute, ambulatory, and post-acute records in one timeline.",
-            facts: [
-              { label: "Return Path", value: "{{careOrg.shortLabel}} → QHINs → Patient App" },
-              { label: "User Control", value: "View, export, or delete anytime" },
-              { label: "Audit", value: "ATNA / AuditEvent logged end-to-end" }
-            ],
-            activeNodes: ["receiver_org", "resp_qhin", "init_qhin", "sender_org"],
-            nodeStamps: { sender_org: "SYNCED" },
-            activeEdges: [
-              { from: "receiver_org", to: "resp_qhin", flowType: "ack", label: "Clinical Docs", packetType: "envelope" },
-              { from: "resp_qhin", to: "init_qhin", flowType: "ack", label: "Return IAS Bundle", packetType: "bundle" },
-              { from: "init_qhin", to: "sender_org", flowType: "ack", label: "Consolidate Chart", packetType: "check" }
-            ],
-            wire: {
-              label: "IAS Consolidated Response",
-              format: "IAS App Summary",
-              code: `Consolidated from {{careOrg.label}}:\n  [✓] Discharge / Transfer Summaries (C-CDA)\n  [✓] Active Medications & Lab Results\nConsent: Governed by TEFCA IAS SOP deletion & privacy rules`,
-              caption: "Patients see a unified longitudinal chart without juggling separate clinic and hospital portals."
-            }
-          }
-        ],
-        trust: [
-          {
-            shortLabel: "IAL2 Proof",
-            title: "NIST SP 800-63A IAL2 + AAL2 Proofing via CSP",
-            protocol: "NIST IAL2 / AAL2 (CSP)",
-            description:
-              "Before querying any hospital, the patient verifies identity ONCE via an accredited **Credential Service Provider (CLEAR, ID.me, Login.gov)** using a government photo ID + biometric liveness check (**IAL2**) and MFA (**AAL2**).",
-            facts: [
-              { label: "Identity Proof", value: "NIST 800-63A IAL2 (Gov ID + Liveness)" },
-              { label: "Auth Level", value: "NIST 800-63B AAL2 (MFA / Passkey)" },
-              { label: "CSPs", value: "CLEAR, ID.me, Login.gov" }
-            ],
-            activeNodes: ["sender_org", "rce_gov"],
-            radarNodes: ["rce_gov"],
-            nodeStamps: { rce_gov: "IAL2 PASS", sender_org: "VERIFIED ID" },
-            activeEdges: [
-              { from: "sender_org", to: "rce_gov", flowType: "trust", label: "Gov ID + Biometric (IAL2)", packetType: "cert", curve: -125, labelDy: -34 },
-              { from: "rce_gov", to: "sender_org", flowType: "ack", label: "Signed IAL2 / AAL2 Token", packetType: "token", curve: 45, labelDy: 24 }
-            ],
-            wire: {
-              label: "CSP Verified Identity Assertion",
-              format: "NIST IAL2 / AAL2 OIDC",
-              code: `CSP: https://idp.accredited-csp.org\nIAL: http://idmanagement.gov/ns/assurance/ial/2\nAAL: http://idmanagement.gov/ns/assurance/aal/2\nEvidence: US_DRIVERS_LICENSE + BIOMETRIC_LIVENESS (PASS)`,
-              caption: "Strict IAL2 proofing prevents identity theft across a nationwide query network."
-            }
-          },
-          {
-            shortLabel: "IAS Consent",
-            title: "TEFCA IAS SOP Privacy & Plain-Language Consent",
-            protocol: "TEFCA IAS SOP Governance",
-            description:
-              "Even if a consumer app is outside HIPAA, TEFCA's **IAS SOP** contractually binds the IAS Provider to plain-language privacy disclosures, explicit patient consent, no unauthorized data sale, and full deletion rights.",
-            facts: [
-              { label: "Legal Binding", value: "TEFCA IAS SOP Flow-Down Terms" },
-              { label: "Non-HIPAA Guard", value: "Extends privacy rules to consumer apps" },
-              { label: "Token", value: "SAML / OAuth carries `T-IAS` + IAL2" }
-            ],
-            activeNodes: ["sender_org", "init_qhin", "rce_gov"],
-            nodeStamps: { init_qhin: "T-IAS SIGNED" },
-            activeEdges: [
-              { from: "sender_org", to: "init_qhin", flowType: "trust", label: "Consent + IAL2 Proof", packetType: "token" },
-              { from: "rce_gov", to: "init_qhin", flowType: "trust", label: "IAS SOP Policy", packetType: "cert" }
-            ],
-            wire: {
-              label: "Signed T-IAS Assertion",
-              format: "SAML 2.0 TEFCA IAS",
-              code: `<saml:Attribute Name="urn:tefca:exchange-purpose"><Value>T-IAS</Value></saml:Attribute>\n<saml:Attribute Name="urn:tefca:ial-level"><Value>NIST-800-63A-IAL2</Value></saml:Attribute>\n<saml:Attribute Name="urn:tefca:ias-consent"><Value>SIGNED</Value></saml:Attribute>`,
-              caption: "The Initiating QHIN cryptographically attests that the IAS Provider enforced IAL2 proofing and IAS SOP consent."
-            }
-          },
-          {
-            shortLabel: "Mandatory Gate",
-            title: "Responding QHIN Enforces mTLS & Mandatory IAS Duty",
-            protocol: "TEFCA mTLS + RCE Gate",
-            description:
-              "Over TEFCA PKI mutual TLS, the Responding QHIN checks the RCE Directory to confirm the IAS Provider is active and approved—then enforces **mandatory disclosure** under the Common Agreement.",
-            facts: [
-              { label: "Transport", value: "QHIN-to-QHIN Mutual TLS (TEFCA PKI)" },
-              { label: "Verification", value: "RCE Directory IAS Provider Flag" },
-              { label: "Audit", value: "Logged as Patient Right of Access" }
-            ],
-            activeNodes: ["init_qhin", "resp_qhin", "rce_dir", "receiver_org"],
-            nodeStamps: { resp_qhin: "MANDATORY OK", receiver_org: "AUDIT LOG" },
-            activeEdges: [
-              { from: "init_qhin", to: "resp_qhin", flowType: "trust", label: "mTLS + T-IAS Assertion", packetType: "lock" },
-              { from: "resp_qhin", to: "rce_dir", flowType: "dir", label: "Verify IAS Auth", packetType: "search" },
-              { from: "resp_qhin", to: "receiver_org", flowType: "ack", label: "Authorized Release", packetType: "check" }
-            ],
-            wire: {
-              label: "Responding QHIN IAS Enforcement",
-              format: "TEFCA Policy Decision",
-              code: `Exchange Purpose: T-IAS | IAL2 Attestation: VALID\nRCE Directory: Initiator is APPROVED IAS Provider\nCommon Agreement Rule: RESPONSE MANDATORY -> PERMIT`,
-              caption: "Mandatory response removes the friction of hospitals refusing consumer app connections."
-            }
-          }
-        ],
-        directory: [
-          {
-            shortLabel: "IAS Listing",
-            title: "RCE Directory Registers Approved IAS Providers",
-            protocol: "RCE Authoritative Registry",
-            description:
-              "Consumer apps cannot self-declare TEFCA IAS status—they must onboard through a QHIN and be flagged as an **authorized IAS Provider** inside the central **RCE Directory**.",
-            facts: [
-              { label: "Authoritative", value: "RCE Directory (The Sequoia Project)" },
-              { label: "IAS Flag", value: "Explicitly authorizes `T-IAS` queries" },
-              { label: "Revocation", value: "Non-compliant app cut off instantly" }
-            ],
-            activeNodes: ["rce_gov", "rce_dir", "init_qhin"],
-            radarNodes: ["rce_dir"],
-            nodeStamps: { rce_dir: "IAS APPROVED" },
-            activeEdges: [
-              { from: "rce_gov", to: "rce_dir", flowType: "dir", label: "Approve IAS Provider", packetType: "cert" },
-              { from: "rce_dir", to: "init_qhin", flowType: "dir", label: "Sync Directory", packetType: "bundle" }
-            ],
-            wire: {
-              label: "RCE Directory IAS Flag",
-              format: "FHIR Organization (RCE Dir)",
-              code: `{\n  "name": "Consumer Health Wallet (IAS Provider)",\n  "active": true,\n  "authorizedExchangePurposes": ["T-IAS"],\n  "cspIdentityAssurance": "NIST-800-63A-IAL2"\n}`,
-              caption: "The RCE Directory is the single source of truth for which consumer apps are permitted to query nationwide."
-            }
-          },
-          {
-            shortLabel: "Locate Orgs",
-            title: "QHIN Resolves All Connected Care Organizations",
-            protocol: "RCE Endpoint Table",
-            description:
-              "Unlike FHIR (where the patient must manually pick each hospital one by one), the Initiating QHIN uses the **RCE Directory** to resolve peer QHINs representing thousands of hospitals, clinics, and LTPAC sites.",
-            facts: [
-              { label: "Org Discovery", value: "Automatic across all QHINs" },
-              { label: "LTPAC / Clinic", value: "Discoverable as Subparticipants" },
-              { label: "Target", value: "{{careOrg.label}} ({{careOrg.oid}})" }
-            ],
-            activeNodes: ["init_qhin", "rce_dir", "resp_qhin"],
-            nodeStamps: { init_qhin: "ROUTES READY" },
-            activeEdges: [
-              { from: "init_qhin", to: "rce_dir", flowType: "dir", label: "Resolve Peer QHINs", packetType: "search" },
-              { from: "init_qhin", to: "resp_qhin", flowType: "dir", label: "Target Gateway", packetType: "bundle" }
-            ],
-            wire: {
-              label: "National QHIN Endpoint Resolution",
-              format: "RCE Routing Table",
-              code: `Target Org: {{careOrg.label}} (HCID: {{careOrg.oid}})\nResolved QHIN Gateway: https://qhin-resp.tefca.org/xcpd\nFacilitated FHIR Base: {{careOrg.fhirEndpoint}}`,
-              caption: "Patients don't need to know which HIE or EHR vendor their doctor uses."
-            }
-          },
-          {
-            shortLabel: "MPI Locate",
-            title: "Local MPI / RLS Locates Patient Without a Portal",
-            protocol: "Federated MPI / RLS",
-            description:
-              "The RCE Directory stores organizations, never patient data. Each Responding QHIN's local **MPI / RLS** dynamically matches the patient's CSP-verified IAL2 demographics to local MRNs at {{careOrg.label}}.",
-            facts: [
-              { label: "Patient Index", value: "Decentralized MPI / RLS" },
-              { label: "Input Keys", value: "IAL2 Gov-ID Name, DOB, Address" },
-              { label: "Zero Portal", value: "Works even with no portal account" }
-            ],
-            activeNodes: ["resp_qhin", "mpi_rls", "receiver_org"],
-            radarNodes: ["mpi_rls"],
-            nodeStamps: { mpi_rls: "MRN FOUND" },
-            activeEdges: [
-              { from: "resp_qhin", to: "mpi_rls", flowType: "dir", label: "Demographic Match", packetType: "search" },
-              { from: "mpi_rls", to: "receiver_org", flowType: "dir", label: "Correlate MRN", packetType: "search" }
-            ],
-            wire: {
-              label: "Decentralized Patient Location",
-              format: "MPI Correlation",
-              code: `RCE Directory -> Finds {{careOrg.label}} endpoint\nLocal MPI/RLS -> Matches Eleanor Doe (IAL2) to MRN-8841209`,
-              caption: "Federated matching preserves privacy while locating records across unaffiliated facilities."
+              code: `Layer 1 (Node Discovery) -> RCE Directory Service\n  "Which TEFCA Nodes exist, what are their endpoints, and which XPs are authorized?"\n\nLayer 2 (Patient Record Discovery) -> Distributed Local MPI / RLS\n  "Which local patient records at {{receiver.label}} match Eleanor Doe?"`,
+              caption: "Separating Node discovery from local patient matching avoids a centralized national PHI database while introducing demographic matching trade-offs."
             }
           }
         ]
       }
     },
 
-    /* ======================================================================
-       NETWORK 3: FHIR APIs (REST / SMART / UDAP)
-       ====================================================================== */
     fhir: {
       id: "fhir",
       name: "FHIR APIs",
-      chip: "HL7 FHIR R4 • Direct REST APIs",
-      headline: "Direct Discrete Resource Exchange via SMART / OAuth 2.0 & UDAP",
+      chip: "HL7 FHIR R4 • RESTful APIs",
+      headline: "Discrete Resource Exchange via FHIR R4, US Core, SMART & UDAP",
       summaries: {
-        data: "Synchronous & event-driven RESTful JSON APIs (HL7 FHIR R4 / USCDI). Exchanges granular clinical resources (Patient, MedicationRequest, Condition, Observation, DocumentReference) directly between client and server—plus Bulk FHIR ($export) and Subscriptions.",
-        trust: "TLS 1.3 transport plus OAuth 2.0 / SMART Backend Services (`client_credentials` + asymmetric `private_key_jwt`). Historically required per-vendor app registration; now scaling via UDAP Dynamic Client Registration & X.509 trust communities (including TEFCA Facilitated FHIR).",
-        directory: "No single universal registry yet: endpoints are published across CMS NPPES, EHR vendor endpoint lists (ONC g(10) requirement), aggregators like ONC Lantern, and emerging HL7 FAST National Directory (NDH), while runtime capabilities self-describe at `.well-known/smart-configuration`.",
-        patient: "Supported & MANDATED under ONC §170.315(g)(10) & CMS Patient Access rules. Patients connect consumer apps (Apple Health, CommonHealth) using their Patient Portal login (OAuth 2.0 Authorization Code + PKCE) — or via emerging UDAP Tiered OAuth with an IAL2 IdP."
+        data: "RESTful JSON API framework (HL7 FHIR R4 base standard, profiled by US Core for USCDI data classes, plus Bulk FHIR $export and Subscriptions). Operates independently or within governed networks like TEFCA Facilitated FHIR.",
+        trust: "HTTPS (modern TLS) with OAuth 2.0 / SMART App Launch v2 and SMART Backend Services (note: ONC §170.315(g)(10) certifies Backend Services for Bulk FHIR $export; cross-org single-patient queries require bilateral registration or a UDAP trust network).",
+        directory: "Developers of §170.315(g)(10) certified APIs publish service base URLs (surfaced via CHPL and monitored by ONC Lantern), alongside CMS NPPES, emerging HL7 FAST NDH, and live server self-discovery at /.well-known and /metadata.",
+        patient: "Supported under ONC §170.315(g)(10) for certified acute/ambulatory EHRs (and separately for payers under CMS rules). Patients authorize consumer apps via the provider's portal login (OAuth 2.0 + PKCE) or emerging UDAP Tiered OAuth."
       },
       patientAccess: {
         supported: true,
         shortBadge: "Patient Access: Portal OAuth g(10)",
-        badge: "Patient Access: Mandated g(10) (Portal OAuth 2.0 + PKCE)",
+        badge: "Patient Access: ONC g(10) (Portal OAuth 2.0 + PKCE)",
         lensSub: "SMART OAuth + Portal Login",
         senderLabel: "Patient via Consumer FHIR App",
         miniChip: "Portal OAuth + PKCE",
         model: "SMART on FHIR Standalone Patient Launch",
-        identity: "Patient Portal Auth (OIDC/MFA) or UDAP Tiered OAuth (IAL2)",
-        credential: "Provider Patient Portal Login (e.g., MyChart) + Consent Screen",
-        mandate: "ONC Cures Act §170.315(g)(10) & CMS Patient Access API",
+        identity: "Provider Portal Auth or Emerging UDAP Tiered OAuth",
+        credential: "Provider Patient-Facing Login + OAuth Authorization",
+        mandate: "ONC §170.315(g)(10) (certified EHRs; excludes LTPAC)",
         nodeOverrides: {
           sender_org: {
             icon: "person",
             pill: "Patient • Consumer App",
             title: "Patient (Consumer App)",
-            subtitle: "Apple Health / CommonHealth",
-            desc: "Patient choosing their provider inside a consumer health app (e.g., Apple Health Records, CommonHealth, b.well, MyLinks) and authorizing direct FHIR R4 API access using their Patient Portal credentials.",
+            subtitle: "SMART Standalone Health App",
+            desc: "Patient choosing a care organization inside a consumer health app (illustrative examples: Apple Health Records, CommonHealth, b.well, MyLinks) and authorizing FHIR R4 API access through the provider's patient-facing login.",
             meta: {
-              "Examples": "Apple Health Records, CommonHealth (Android), b.well, MyLinks, OneRecord",
-              "User Credential": "Existing Patient Portal Username/Password + MFA (e.g., MyChart, athenaPatient)",
-              "No IAL2 Required": "Provider already verified identity when activating the patient's portal account (UDAP Tiered OAuth adds optional IAL2 IdP reuse)"
+              "Illustrative Examples": "Apple Health Records, CommonHealth (Android), b.well, MyLinks (illustrative)",
+              "User Credential": "Provider's patient-facing authentication experience (portal login + MFA where enabled)",
+              "Matching Advantage": "Portal login links directly to the local record—no cross-org MPI matching required"
             }
           },
           fhir_client: {
             pill: "SMART Patient App",
             title: "Patient FHIR App Client",
-            subtitle: "OAuth 2.0 PKCE Public Client",
-            desc: "Consumer application acting as a SMART on FHIR standalone public/confidential client. Uses OAuth 2.0 Authorization Code flow with PKCE (`S256` code challenge) and never sees the patient's raw portal password.",
+            subtitle: "OAuth 2.0 PKCE Client",
+            desc: "Consumer application acting as a SMART App Launch v2 standalone client. Uses OAuth 2.0 Authorization Code flow with PKCE (S256); the app does not receive the user's password during a standard redirect flow.",
             meta: {
               "Auth Flow": "SMART App Launch v2 (OAuth 2.0 Authorization Code + PKCE RFC 7636)",
-              "Requested Scopes": "launch/patient openid fhirUser offline_access patient/*.rs",
-              "Zero Password Exposure": "Login happens exclusively on the provider's hosted Portal IdP page"
+              "Requested Scopes": "launch/patient openid fhirUser offline_access patient/*.rs (subject to server policy)",
+              "Redirect Auth": "Authentication occurs on the provider's hosted authorization page"
             }
           },
           auth_server: {
             pill: "Patient Portal IdP",
             title: "Patient Portal OAuth IdP",
-            subtitle: "Portal Login, MFA & Consent UI",
-            desc: "The Source Organization's Patient Portal Identity Provider & OAuth 2.0 Authorization Server. Authenticates the patient (or legal proxy), displays granular USCDI data consent checkboxes, and issues a patient-compartment-locked Bearer token.",
+            subtitle: "Portal Auth & Scope Consent",
+            desc: "The Source Organization's authorization server. Authenticates the patient (or authorized proxy), presents an authorization experience, and issues a patient-scoped Bearer token (with >=3-month refresh token for confidential and capable native apps under ONC g(10)).",
             meta: {
-              "Operated By": "Source Organization / Cloud EHR Portal (MyChart, Oracle, athena, PCC)",
-              "Credential Used": "Patient Portal Login + MFA (or UDAP Tiered OAuth federated IAL2 IdP)",
-              "Security Guarantee": "Token is strictly locked to the single authenticated `patient` ID"
+              "Operated By": "Source Organization or its Certified API Developer",
+              "Credential Used": "Provider's patient-facing portal login (or emerging UDAP Tiered OAuth external IdP)",
+              "Scope Enforcement": "Restricts API access to the authorized single-patient compartment"
             }
           }
         }
       },
       lanes: [
         { y: 14, h: 138, label: "Trust (PKI / UDAP), Endpoint Discovery & OAuth 2.0 Authorization Plane" },
-        { y: 168, h: 152, label: "Direct HTTPS / TLS 1.3 REST Plane (No Mandatory Message Broker Hop)" },
+        { y: 168, h: 152, label: "RESTful HTTPS / Modern TLS Plane (No HISP-Style Mail Relay)" },
         { y: 336, h: 162, label: "Consuming & Source Clinical Organization Plane" }
       ],
       nodes: [
@@ -1806,12 +1300,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "PKI / UDAP Trust",
           title: "PKI / UDAP Trust Anchor",
           subtitle: "X.509 Certs & Dynamic Reg",
-          desc: "Provides TLS server certificates and—in scaled networks like FAST UDAP or TEFCA Facilitated FHIR—asymmetric X.509 client certificates that allow FHIR clients to dynamically register with FHIR servers without manual portal signups.",
+          desc: "Provides TLS server certificates and—in scaled trust networks such as HL7 FAST UDAP or TEFCA Facilitated FHIR—asymmetric X.509 certificates enabling UDAP Dynamic Client Registration without manual per-EHR portal registration.",
           meta: {
-            "Operated By": "Public Web CAs (TLS) + UDAP Trust Communities (e.g., TEFCA / FAST / EMR Direct)",
-            "Authoritative For": "Cryptographic identity of FHIR API clients and servers",
-            "Protocols": "X.509, UDAP Dynamic Client Registration (RFC 7591 + Signed Software Statement), JWKS",
-            "Scaling Breakthrough": "Solves the 'N x M' manual EHR app-registration bottleneck."
+            "Operated By": "Public Web CAs (TLS) + UDAP Trust Communities (e.g., TEFCA / FAST)",
+            "Authoritative For": "Cryptographic identity of participating FHIR clients and servers",
+            "Protocols": "X.509, HL7 FAST UDAP Dynamic Client Registration (signed software_statement JWT), JWKS",
+            "Why It Matters": "Addresses the N x M bilateral app-registration bottleneck for cross-org FHIR."
           }
         },
         {
@@ -1824,13 +1318,13 @@ window.INTEROP_NETWORKS = (function () {
           icon: "directory",
           pill: "Endpoint Directory",
           title: "FHIR Endpoint Directory",
-          subtitle: "NPPES / Lantern / FAST NDH",
-          desc: "Ecosystem of public FHIR service-base URL lists mandated under ONC HTI-1 / g(10), aggregated by ONC Lantern, CMS NPPES, and emerging HL7 FAST National Directory of Healthcare (NDH) implementations.",
+          subtitle: "CHPL / Lantern / FAST NDH",
+          desc: "Developers of §170.315(g)(10) certified API technology publish applicable FHIR service base URLs (surfaced via CHPL and monitored by ONC Lantern), alongside CMS NPPES and emerging HL7 FAST National Directory (NDH) services.",
           meta: {
-            "Operated By": "EHR Vendors (authoritative lists), CMS NPPES, ONC Lantern, FAST NDH",
-            "Authoritative For": "Mapping each health system / clinic / LTPAC org to its FHIR R4 Base URL",
-            "Protocols": "FHIR R4 Endpoint Bundles, `.well-known/smart-configuration`, `/metadata`",
-            "Self-Describing": "Once Base URL is known, server exposes its own Auth URLs & supported resources."
+            "Sources": "Certified API developers (via CHPL), ONC Lantern, CMS NPPES, emerging FAST NDH",
+            "Authoritative For": "Published FHIR R4 service base URLs for certified API modules",
+            "Protocols": "Service base URL lists, /.well-known/smart-configuration, /metadata",
+            "Self-Describing": "Once a service base URL is known, the server advertises live auth URLs & capabilities."
           }
         },
         {
@@ -1844,12 +1338,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "OAuth 2.0 / SMART",
           title: "OAuth 2.0 Auth Server",
           subtitle: "Token Issuer & Scope Guard",
-          desc: "Authorization Server protecting the Source Organization's FHIR API. Validates the client's signed JWT (`private_key_jwt`) or user SMART launch context and mints short-lived, least-privilege Bearer access tokens.",
+          desc: "Authorization Server protecting the Source Organization's FHIR API. Validates signed client assertions (private_key_jwt) or user SMART launch flows and mints short-lived, least-privilege Bearer tokens.",
           meta: {
-            "Operated By": "Source Organization or its Cloud EHR Vendor (Epic, Oracle, athenahealth, PCC)",
-            "Authoritative For": "Issuing short-lived OAuth 2.0 Access Tokens & enforcing SMART scopes",
+            "Operated By": "Source Organization or its EHR / API Developer",
+            "Authoritative For": "Issuing OAuth 2.0 access tokens & enforcing SMART scopes",
             "Protocols": "OAuth 2.0 (RFC 6749), SMART App Launch v2, SMART Backend Services (RFC 7523)",
-            "Token Lifetime": "Typically 5–60 minutes; strictly scoped (e.g., `system/MedicationRequest.rs`)."
+            "Important Scope Note": "ONC g(10) certifies Backend Services for Bulk FHIR ($export); cross-org single-patient API access requires bilateral registration or UDAP."
           }
         },
         {
@@ -1858,17 +1352,17 @@ window.INTEROP_NETWORKS = (function () {
           y: 256,
           w: 204,
           h: 78,
-          layer: "Direct REST Plane",
+          layer: "RESTful API Plane",
           icon: "code",
           pill: "FHIR Client App",
           title: "FHIR Client / Engine",
           subtitle: "SMART App or Backend Service",
-          desc: "Initiating software client (either embedded inside the EHR, a care-coordination app, or a backend integration engine) that handles OAuth 2.0 JWT signing, direct HTTPS REST calls, and discrete FHIR JSON parsing.",
+          desc: "Initiating software client (embedded SMART app, care-coordination tool, or backend integration service) that handles OAuth 2.0 authentication, patient matching, HTTPS REST calls, and discrete FHIR JSON parsing.",
           meta: {
-            "Examples": "SMART on FHIR Care Apps, EHR Interop Engines, Population Health Platforms, PACIO Apps",
-            "Protocols": "HTTPS / TLS 1.3, RESTful FHIR R4 (GET/POST/PUT), Bulk FHIR ($export), Subscriptions",
-            "Auth Method": "Asymmetric `private_key_jwt` (Backend) or OAuth PKCE (User-facing SMART)",
-            "Key Advantage": "Direct point-to-point speed and granular resource-level queries."
+            "Illustrative Examples": "SMART on FHIR Care Apps, EHR Interop Engines, Population Health Platforms, PACIO Apps",
+            "Protocols": "HTTPS (modern TLS), RESTful FHIR R4 (GET/POST/PUT), Bulk FHIR ($export), Subscriptions",
+            "Auth Method": "Asymmetric private_key_jwt (Backend) or OAuth PKCE (User-facing SMART)",
+            "Read vs Write": "Production cross-org FHIR today is overwhelmingly read/pull; cross-org write-back is rare."
           }
         },
         {
@@ -1877,17 +1371,17 @@ window.INTEROP_NETWORKS = (function () {
           y: 256,
           w: 204,
           h: 78,
-          layer: "Direct REST Plane",
+          layer: "RESTful API Plane",
           icon: "server",
           pill: "FHIR R4 Gateway",
           title: "FHIR R4 API Server",
           subtitle: "API Gateway & Resource Facade",
-          desc: "Source Organization's certified FHIR R4 gateway. Verifies the OAuth 2.0 Bearer token and scopes on every HTTPS call, queries the underlying EHR database, and serializes USCDI / PACIO-compliant JSON responses.",
+          desc: "Source Organization's FHIR R4 endpoint (which may sit behind cloud API gateways, proxies, or Facilitated FHIR infrastructure). Validates Bearer tokens and scopes on every request and serializes US Core / optional PACIO JSON responses.",
           meta: {
-            "Examples": "Epic FHIR R4 / Interconnect, Oracle Ignite APIs, PointClickCare FHIR, HAPI / Azure FHIR",
-            "Protocols": "HL7 FHIR R4, US Core IG (USCDI v3), PACIO Profiles, Bulk Data IG",
-            "Security Duty": "Enforces token validity, rate limits, patient compartment & scope filters",
-            "No Broker Hop": "Communicates directly over TLS 1.3 with the authorized FHIR Client."
+            "Illustrative Examples": "EHR-hosted FHIR R4 gateways (Epic, Oracle, athenahealth, select cloud LTPAC EHRs) & HAPI/cloud FHIR servers",
+            "Standards Stack": "HL7 FHIR R4 (base), US Core (profiles for USCDI), SMART App Launch, Bulk Data IG, optional PACIO",
+            "Security Duty": "Enforces token validity, rate limits, patient compartment & scope policies",
+            "Transport Note": "Logically client-to-endpoint over HTTPS without requiring a HISP-style mail relay."
           }
         },
         {
@@ -1902,11 +1396,11 @@ window.INTEROP_NETWORKS = (function () {
           pill: "API Consumer / Trigger",
           title: "Initiating Organization",
           subtitle: "Consuming EHR / Care App",
-          desc: "Care organization initiating a direct FHIR API exchange—either querying discrete patient data from a partner's FHIR server or reacting to a real-time FHIR Subscription notification.",
+          desc: "Care organization initiating a FHIR API request—matching the patient on the target server and pulling discrete clinical resources (where bilateral registration or UDAP/Facilitated FHIR trust exists).",
           meta: {
             "Role": "FHIR API Consumer / Initiating Care Team",
-            "Edge Interface": "Native EHR FHIR Client, SMART App Launch, or Cloud Integration Engine",
-            "Value": "Gets discrete JSON fields (meds, labs, vitals) instead of monolithic PDFs."
+            "Edge Interface": "Native EHR FHIR Client, SMART App Launch, or Integration Engine",
+            "Value": "Retrieves discrete coded JSON fields (meds, labs, allergies) rather than monolithic documents."
           }
         },
         {
@@ -1920,18 +1414,18 @@ window.INTEROP_NETWORKS = (function () {
           dynamicRole: "receiver",
           pill: "FHIR Data Source",
           title: "Source Organization EHR",
-          subtitle: "Clinical Data Store & USCDI",
-          desc: "Clinical organization exposing structured patient data through its ONC-certified or vendor-hosted FHIR R4 API server (US Core, PACIO functional status, medication orders, encounters).",
+          subtitle: "Clinical Data Store & US Core",
+          desc: "Clinical organization exposing structured data through its EHR developer's FHIR R4 service base URL (US Core for USCDI data classes, plus emerging PACIO profiles in select LTPAC deployments).",
           meta: {
-            "Role": "Authoritative Source of Clinical Resources",
+            "Role": "Source of Clinical FHIR Resources",
             "Edge Interface": "EHR Database -> FHIR Facade / Repository -> API Gateway",
-            "Payloads": "Patient, Encounter, MedicationRequest, Condition, Observation, DocumentReference"
+            "US Core Resources": "Patient, Encounter, MedicationRequest, Condition, Observation, DocumentReference"
           }
         }
       ],
       edges: [
         { id: "e_sorg_fcli", from: "sender_org", to: "fhir_client", curve: -22 },
-        { id: "e_fcli_fsrv", from: "fhir_client", to: "fhir_server", curve: 0, baseLabel: "Direct HTTPS / TLS 1.3 (No Broker)" },
+        { id: "e_fcli_fsrv", from: "fhir_client", to: "fhir_server", curve: 0, baseLabel: "RESTful HTTPS / Modern TLS" },
         { id: "e_fsrv_rorg", from: "fhir_server", to: "receiver_org", curve: 22 },
         { id: "e_udap_fcli", from: "ca_udap", to: "fhir_client", curve: -18 },
         { id: "e_udap_auth", from: "ca_udap", to: "auth_server", curve: 124 },
@@ -1947,11 +1441,11 @@ window.INTEROP_NETWORKS = (function () {
             title: "Clinical Workflow or Subscription Event Fires",
             protocol: "SMART Launch / FHIR Subscription",
             description:
-              "A clinical trigger (chart open, discharge event, or FHIR R4/R5 Subscription webhook ping) prompts the Consuming Organization's FHIR Client to retrieve specific, discrete clinical resources rather than an entire monolithic document.",
+              "A clinical trigger (chart open, care transition, or FHIR Subscription notification) prompts the Consuming Organization's FHIR Client to pull targeted, discrete **FHIR R4** resources profiled by **US Core** (for **USCDI** data classes) rather than a monolithic document.",
             facts: [
               { label: "Trigger", value: "{{scenario.trigger}}" },
-              { label: "Exchange Pattern", value: "Direct RESTful Pull / Webhook Push" },
-              { label: "Granularity", value: "Discrete USCDI / PACIO JSON" },
+              { label: "Exchange Pattern", value: "RESTful Pull / Bulk $export / Subscriptions" },
+              { label: "Standards Stack", value: "FHIR R4 + US Core (USCDI) / opt. PACIO" },
               { label: "Payloads", value: "{{scenario.payloads}}" }
             ],
             activeNodes: ["sender_org", "fhir_client"],
@@ -1959,47 +1453,47 @@ window.INTEROP_NETWORKS = (function () {
               { from: "sender_org", to: "fhir_client", flowType: "data", label: "Trigger API Workflow", packetType: "json" }
             ],
             wire: {
-              label: "Targeted Resource Scope",
-              format: "FHIR R4 Resource Plan",
-              code: `Initiator: {{sender.label}} ({{sender.edgeSystem}})\nTarget:    {{receiver.fhirEndpoint}}\nRequested Resources:\n  - Patient (demographics & identifiers)\n  - MedicationRequest?status=active\n  - Condition & AllergyIntolerance\n  - DocumentReference (Discharge / PACIO Summaries)`,
-              caption: "Unlike DirectTrust's document-centric push, FHIR lets the app ask ONLY for the exact discrete fields it needs."
+              label: "Illustrative Targeted Resource Plan",
+              format: "FHIR R4 Resource Scope",
+              code: `// Illustrative FHIR R4 clinical retrieval plan\nInitiator: {{sender.label}} ({{sender.edgeSystem}})\nTarget:    {{receiver.fhirEndpoint}}\nRequested US Core Resources:\n  - Patient (cross-org match / local ID resolution)\n  - MedicationRequest?status=active  (US Core R4 uses MedicationRequest)\n  - Condition & AllergyIntolerance\n  - DocumentReference (Discharge / Clinical Summaries)`,
+              caption: "Note: US Core R4 uses MedicationRequest (not MedicationStatement) for active and historical medications."
             }
           },
           {
             shortLabel: "Discover URL",
-            title: "Resolve FHIR Base URL & OAuth Endpoints",
-            protocol: "Directory + .well-known",
+            title: "Resolve Service Base URL & OAuth Discovery Metadata",
+            protocol: "Service Base URL + .well-known",
             description:
-              "The FHIR Client looks up the target organization's FHIR R4 Base URL in the Endpoint Directory, then calls `/.well-known/smart-configuration` on the FHIR server to dynamically discover its OAuth 2.0 Token endpoint and supported scopes.",
+              "The FHIR Client resolves the target organization's FHIR R4 service base URL from published endpoint lists or a directory, then calls `/.well-known/smart-configuration` (or `/.well-known/udap`) to discover live authorization and token URLs.",
             facts: [
-              { label: "Base URL", value: "{{receiver.fhirEndpoint}}" },
+              { label: "Service Base URL", value: "{{receiver.fhirEndpoint}}" },
               { label: "Discovery Call", value: "GET /.well-known/smart-configuration" },
               { label: "Capabilities", value: "GET /metadata (CapabilityStatement)" },
-              { label: "No Hardcoding", value: "Auto-discovers token & auth URLs" }
+              { label: "Benefit", value: "Self-describing live OAuth metadata" }
             ],
             activeNodes: ["fhir_client", "fhir_dir", "fhir_server"],
             activeEdges: [
-              { from: "fhir_client", to: "fhir_dir", flowType: "dir", label: "Find FHIR Base URL", packetType: "search" },
+              { from: "fhir_client", to: "fhir_dir", flowType: "dir", label: "Resolve Base URL", packetType: "search" },
               { from: "fhir_client", to: "fhir_server", flowType: "dir", label: ".well-known/smart-config", packetType: "json" }
             ],
             wire: {
-              label: "SMART Configuration Discovery",
+              label: "Illustrative SMART Configuration Discovery",
               format: "HTTP 200 application/json",
-              code: `GET {{receiver.fhirEndpoint}}/.well-known/smart-configuration\n\n{\n  "token_endpoint": "{{receiver.fhirEndpoint}}/oauth2/token",\n  "grant_types_supported": ["client_credentials", "authorization_code"],\n  "token_endpoint_auth_methods_supported": ["private_key_jwt"],\n  "scopes_supported": ["system/Patient.rs", "system/MedicationRequest.rs"]\n}`,
-              caption: "Self-describing endpoints allow modern FHIR clients to adapt automatically to different EHR vendors."
+              code: `// Illustrative /.well-known/smart-configuration response\nGET {{receiver.fhirEndpoint}}/.well-known/smart-configuration\n\n{\n  "token_endpoint": "{{receiver.fhirEndpoint}}/oauth2/token",\n  "grant_types_supported": ["client_credentials", "authorization_code"],\n  "token_endpoint_auth_methods_supported": ["private_key_jwt"],\n  "scopes_supported": ["system/Patient.rs", "system/MedicationRequest.rs"]\n}`,
+              caption: "Self-describing endpoints let FHIR clients discover live OAuth endpoints across different API developers."
             }
           },
           {
             shortLabel: "OAuth Token",
-            title: "Obtain Short-Lived Scoped Access Token",
+            title: "Obtain Scoped Access Token (Bilateral or UDAP Trust Required)",
             protocol: "OAuth 2.0 + private_key_jwt",
             description:
-              "For system-to-system exchange (SMART Backend Services), the FHIR Client signs a short-lived JWT with its private key and posts it to the Source Organization's OAuth 2.0 Auth Server to receive a scoped Bearer access token.",
+              "For system-to-system exchange (SMART Backend Services), the client signs a short-lived JWT with its private key to obtain a Bearer token. **Key reality:** ONC `§170.315(g)(10)` certifies `client_credentials` for **Bulk FHIR (`$export`)**, not turnkey ad-hoc cross-org single-patient queries—outside bilateral EHR app registration or a UDAP trust network (like TEFCA Facilitated FHIR), two unaffiliated orgs cannot simply call each other's FHIR APIs.",
             facts: [
-              { label: "Grant Type", value: "client_credentials (Backend)" },
-              { label: "Client Auth", value: "Signed JWT (RS384 / ES384)" },
-              { label: "Token Type", value: "Short-lived OAuth 2.0 Bearer" },
-              { label: "Least Privilege", value: "Scoped to specific FHIR resources" }
+              { label: "Grant Type", value: "client_credentials (SMART Backend)" },
+              { label: "g(10) Reality", value: "Certified for Bulk $export; B2B needs bilateral/UDAP" },
+              { label: "Client Auth", value: "Asymmetric signed JWT (private_key_jwt)" },
+              { label: "Least Privilege", value: "Scoped to permitted FHIR resources" }
             ],
             activeNodes: ["fhir_client", "auth_server"],
             nodeStamps: { auth_server: "TOKEN MINT", fhir_client: "JWT SIGNED" },
@@ -2008,72 +1502,72 @@ window.INTEROP_NETWORKS = (function () {
               { from: "auth_server", to: "fhir_client", flowType: "ack", label: "Bearer Access Token", packetType: "token" }
             ],
             wire: {
-              label: "SMART Backend Services Token Exchange",
-              format: "RFC 7523 OAuth 2.0",
-              code: `POST /oauth2/token HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&scope=system/Patient.rs system/MedicationRequest.rs\n&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer\n&client_assertion=eyJhbGciOiJSUzM4NCIsImtpZCI6ImtleS0xIn0...`,
-              caption: "No static passwords or shared client secrets are sent—only a cryptographic proof signed by the client's private key."
+              label: "Illustrative SMART Backend Services Token Exchange",
+              format: "RFC 7523 OAuth 2.0 (Illustrative)",
+              code: `// Requires prior bilateral app registration OR UDAP dynamic trust:\nPOST /oauth2/token HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&scope=system/Patient.rs system/MedicationRequest.rs\n&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer\n&client_assertion=<short-lived asymmetric JWT signed by client private key>`,
+              caption: "Because ONC g(10) only mandates Backend Services for Bulk FHIR ($export), scalable cross-org single-patient FHIR depends on UDAP or TEFCA Facilitated FHIR."
             }
           },
           {
-            shortLabel: "Direct REST",
-            title: "Direct HTTPS FHIR R4 API Query (No Broker Hop)",
-            protocol: "HTTPS TLS 1.3 + FHIR R4",
+            shortLabel: "Match & Query",
+            title: "Cross-Org Patient Match (`$match`) Then RESTful Resource Query",
+            protocol: "HTTPS (Modern TLS) + FHIR R4",
             description:
-              "The FHIR Client sends authenticated RESTful HTTPS requests directly to the Source Organization's FHIR R4 API Server—no intermediate HISP or QHIN message broker sits in the data path.",
+              "Before fetching clinical records, the initiating org must first discover the target server's **local `Patient.id`** via `GET /Patient?...` or `POST /Patient/$match`—a major operational gap in direct cross-org FHIR (and a core reason TEFCA XCPD / Facilitated FHIR exists). Once matched, the client calls the FHIR service base URL over HTTPS (unlike HISP relays, though API gateways or proxies may sit in front).",
             facts: [
-              { label: "Connection", value: "Direct Client -> FHIR Server (TLS 1.3)" },
-              { label: "Auth Header", value: "Authorization: Bearer <token>" },
-              { label: "Query Style", value: "REST GET / Search / $export" },
-              { label: "Latency", value: "Sub-second (~150–600ms)" }
+              { label: "Step 1 (Match)", value: "GET /Patient or POST /Patient/$match" },
+              { label: "Step 2 (Query)", value: "GET /MedicationRequest?patient=<localId>" },
+              { label: "Transport", value: "RESTful HTTPS (modern TLS)" },
+              { label: "Performance", value: "Interactive (varies by server & payload)" }
             ],
             activeNodes: ["fhir_client", "fhir_server", "auth_server"],
-            nodeStamps: { fhir_server: "DIRECT TLS" },
+            nodeStamps: { fhir_server: "MATCH + GET" },
             activeEdges: [
-              { from: "fhir_client", to: "fhir_server", flowType: "data", label: "Direct HTTPS GET /FHIR/R4", packetType: "json" },
+              { from: "fhir_client", to: "fhir_server", flowType: "data", label: "Patient/$match -> GET", packetType: "json" },
               { from: "fhir_server", to: "auth_server", flowType: "trust", label: "Verify Token & Scopes", packetType: "lock" }
             ],
             wire: {
-              label: "Direct FHIR R4 Resource Query",
-              format: "HTTP/2 REST Request",
-              code: `GET {{receiver.fhirEndpoint}}/MedicationRequest?patient=pat-8841&status=active\nAuthorization: Bearer eyJraWQiOiJhdXRoLTEiLCJhbGciOiJSUzI1NiJ9...\nAccept: application/fhir+json; fhirVersion=4.0`,
-              caption: "Direct API connections deliver sub-second latency and support rich query parameters, pagination, and Bulk FHIR exports."
+              label: "Illustrative Two-Step Cross-Org Match & Query",
+              format: "HTTPS FHIR R4 (Illustrative)",
+              code: `// Step 1 — Resolve target server's local Patient.id (cross-org identity gap):\nPOST {{receiver.fhirEndpoint}}/Patient/$match\nAuthorization: Bearer <access_token>\n// -> Returns local Patient.id = "pat-8841" (if match meets server policy)\n\n// Step 2 — Query discrete US Core clinical resources for that local ID:\nGET {{receiver.fhirEndpoint}}/MedicationRequest?patient=pat-8841&status=active\nAuthorization: Bearer <access_token>\nAccept: application/fhir+json; fhirVersion=4.0`,
+              caption: "Without a shared national patient ID, cross-org FHIR requires demographic search or $match before querying clinical resources."
             }
           },
           {
             shortLabel: "EHR Map",
-            title: "Source EHR Maps Clinical Data to USCDI / FHIR",
+            title: "Source EHR Maps Clinical Data to US Core / FHIR R4",
             protocol: "EHR Facade -> US Core R4",
             description:
-              "After verifying the Bearer token and resource scopes, the FHIR Server queries the Source Organization's EHR database and transforms proprietary internal tables into standardized US Core / PACIO FHIR R4 JSON resources.",
+              "After verifying the Bearer token, scopes, and local privacy policies, the FHIR server queries the Source Organization's EHR and serializes internal tables into **FHIR R4** resources conforming to **US Core** (and emerging **PACIO** profiles where supported in LTPAC).",
             facts: [
               { label: "Data Source", value: "{{receiver.label}} ({{receiver.edgeSystem}})" },
-              { label: "Profiles", value: "US Core (USCDI) & PACIO IGs" },
+              { label: "Profiles", value: "US Core (for USCDI) & optional PACIO" },
               { label: "Terminologies", value: "RxNorm, SNOMED CT, LOINC, ICD-10" },
-              { label: "Filtering", value: "Enforces patient compartment & scopes" }
+              { label: "Policy Filter", value: "Enforces scopes & sensitive-data rules" }
             ],
             activeNodes: ["fhir_server", "receiver_org"],
             activeEdges: [
               { from: "fhir_server", to: "receiver_org", flowType: "data", label: "Query EHR Store", packetType: "search" },
-              { from: "receiver_org", to: "fhir_server", flowType: "ack", label: "USCDI JSON Resources", packetType: "json" }
+              { from: "receiver_org", to: "fhir_server", flowType: "ack", label: "US Core JSON Resources", packetType: "json" }
             ],
             wire: {
-              label: "Standardized FHIR R4 Resource",
+              label: "Illustrative Standardized FHIR R4 Resource",
               format: "application/fhir+json",
-              code: `{\n  "resourceType": "MedicationRequest",\n  "id": "medrx-5092",\n  "status": "active",\n  "medicationCodeableConcept": {\n    "coding": [{"system": "http://www.nlm.nih.gov/research/umls/rxnorm",\n                "code": "197361", "display": "Amlodipine 5 MG Oral Tablet"}]\n  },\n  "dosageInstruction": [{"text": "Take 1 tablet by mouth daily"}]\n}`,
-              caption: "Standardized codes (RxNorm, LOINC, SNOMED) let the receiving system ingest medications directly into structured EHR fields."
+              code: `// Illustrative US Core MedicationRequest\n{\n  "resourceType": "MedicationRequest",\n  "id": "medrx-5092",\n  "status": "active",\n  "medicationCodeableConcept": {\n    "coding": [{"system": "http://www.nlm.nih.gov/research/umls/rxnorm",\n                "code": "197361", "display": "Amlodipine 5 MG Oral Tablet"}]\n  },\n  "dosageInstruction": [{"text": "Take 1 tablet by mouth daily"}]\n}`,
+              caption: "Coded terminologies (RxNorm, LOINC, SNOMED) enable structured display and reconciliation—though mapping local EHR data cleanly still requires care."
             }
           },
           {
             shortLabel: "Ingest JSON",
-            title: "Discrete Bundle Returned & Actioned in Workflow",
+            title: "Discrete Bundle Returned for Clinical Review",
             protocol: "HTTP 200 FHIR Bundle",
             description:
-              "The FHIR R4 API Server returns the structured JSON Bundle directly over the open TLS connection. The Consuming Organization renders it inside a SMART app or writes reconciled discrete data into its EHR.",
+              "The FHIR R4 server returns the structured JSON Bundle over HTTPS. The Consuming Organization displays it in a SMART app or reconciliation workflow—reducing manual PDF re-entry, though true cross-org structured write-back into another EHR remains rare in production.",
             facts: [
-              { label: "Return Path", value: "FHIR Server -> Client -> EHR" },
+              { label: "Return Path", value: "FHIR Server -> Client -> Clinical UI" },
               { label: "Format", value: "FHIR Bundle (JSON) or NDJSON (Bulk)" },
-              { label: "Clinical Value", value: "Zero manual PDF re-keying" },
-              { label: "Write-Back", value: "Optional POST/PUT where supported" }
+              { label: "Clinical Value", value: "Can reduce manual PDF re-entry" },
+              { label: "Write-Back Reality", value: "Cross-org write-back is rare; mostly read/pull" }
             ],
             activeNodes: ["fhir_server", "fhir_client", "sender_org"],
             activeEdges: [
@@ -2081,25 +1575,25 @@ window.INTEROP_NETWORKS = (function () {
               { from: "fhir_client", to: "sender_org", flowType: "ack", label: "Populate Clinical UI", packetType: "check" }
             ],
             wire: {
-              label: "FHIR Bundle Response",
+              label: "Illustrative FHIR Bundle Response",
               format: "HTTP 200 application/fhir+json",
-              code: `HTTP/1.1 200 OK\nContent-Type: application/fhir+json\n\n{\n  "resourceType": "Bundle",\n  "type": "searchset",\n  "total": 6,\n  "entry": [ /* 6 active RxNorm MedicationRequest resources */ ]\n}`,
-              caption: "Structured FHIR APIs power modern care-coordination apps, medication reconciliation, and population-level Bulk FHIR analytics."
+              code: `// Illustrative searchset Bundle\nHTTP/1.1 200 OK\nContent-Type: application/fhir+json\n\n{\n  "resourceType": "Bundle",\n  "type": "searchset",\n  "total": 6,\n  "entry": [ /* 6 active RxNorm MedicationRequest resources */ ]\n}`,
+              caption: "Structured FHIR APIs power modern care apps, med reconciliation, and Bulk FHIR analytics, while clinical safety still demands deduplication and review."
             }
           }
         ],
         trust: [
           {
             shortLabel: "Registration",
-            title: "App Trust: Portal Registration vs. UDAP Dynamic Trust",
-            protocol: "OAuth Reg / FAST UDAP",
+            title: "App Trust: Bilateral Registration vs. HL7 FAST UDAP",
+            protocol: "OAuth Reg / HL7 FAST UDAP",
             description:
-              "Historically, FHIR required bilateral app registration on every EHR vendor's portal (O(N×M) friction). Modern scalable FHIR uses **UDAP (Unified Data Access Profiles)**—where an X.509 certificate from a shared Trust Community lets a client dynamically register with any participating FHIR server in seconds.",
+              "Historically, cross-org FHIR required bilateral app registration on each EHR vendor's portal (O(N×M) friction). **HL7 FAST UDAP Dynamic Client Registration** uses an X.509 certificate from a shared Trust Community to sign a `software_statement` JWT (carrying `grant_types`, `scope`, and client metadata inside the JWT) for automated registration.",
             facts: [
-              { label: "Legacy Model", value: "Manual vendor portal registration" },
+              { label: "Bilateral Model", value: "Manual per-vendor portal registration" },
               { label: "Scaled Model", value: "UDAP Dynamic Client Registration" },
               { label: "Trust Anchor", value: "X.509 Trust Community (e.g., TEFCA)" },
-              { label: "Identity Proof", value: "Signed Software Statement (JWT)" }
+              { label: "Signed Claims", value: "grant_types & scope live inside software_statement" }
             ],
             activeNodes: ["ca_udap", "fhir_client", "auth_server"],
             activeEdges: [
@@ -2107,34 +1601,34 @@ window.INTEROP_NETWORKS = (function () {
               { from: "fhir_client", to: "auth_server", flowType: "trust", label: "UDAP Dynamic Register", packetType: "token" }
             ],
             wire: {
-              label: "UDAP Signed Software Statement",
-              format: "POST /oauth2/register (UDAP)",
-              code: `POST /oauth2/register\n{\n  "software_statement": "<JWS signed with UDAP X.509 Cert>",\n  "udap": "1",\n  "grant_types": ["client_credentials"],\n  "scope": "system/Patient.rs system/DocumentReference.rs"\n}\n// Auth Server verifies cert chains to trusted community anchor!`,
-              caption: "UDAP bridges the gap between FHIR's direct REST speed and network-scale PKI trust (used in TEFCA Facilitated FHIR)."
+              label: "Illustrative HL7 FAST UDAP Registration Request",
+              format: "POST /oauth2/register (HL7 FAST UDAP)",
+              code: `// Outer JSON body carries ONLY software_statement, udap, & optional certifications:\nPOST /oauth2/register\nContent-Type: application/json\n\n{\n  "software_statement": "<JWS signed with UDAP X.509 cert (x5c header)>",\n  "udap": "1",\n  "certifications": []\n}\n\n// Decoded claims INSIDE the signed software_statement JWT:\n// { "iss": "...", "sub": "...", "aud": ".../oauth2/register",\n//   "grant_types": ["client_credentials"],\n//   "scope": "system/Patient.rs system/DocumentReference.rs" }`,
+              caption: "In HL7 FAST UDAP, registration metadata such as grant_types and scope must be signed inside the software_statement JWT—not left unsigned in the outer body."
             }
           },
           {
-            shortLabel: "TLS 1.3",
-            title: "Direct TLS 1.3 Encryption & Server Verification",
-            protocol: "HTTPS / TLS 1.3 (Optional mTLS)",
+            shortLabel: "HTTPS / TLS",
+            title: "HTTPS Encryption (Modern TLS) & Optional mTLS",
+            protocol: "HTTPS (Modern TLS) / Optional mTLS",
             description:
-              "Every API call runs over TLS 1.3, encrypting PHI in transit and verifying the FHIR Server's X.509 certificate. In high-assurance B2B profiles, mutual TLS (mTLS) binds the OAuth token to the client's transport certificate.",
+              "Every FHIR API call runs over **HTTPS using a currently supported secure TLS configuration**, protecting PHI in transit and authenticating the server's X.509 certificate. Some high-assurance B2B profiles add mutual TLS (mTLS) to bind tokens to a client certificate.",
             facts: [
-              { label: "Transport", value: "TLS 1.2 / 1.3 Mandatory" },
+              { label: "Transport", value: "HTTPS (currently supported secure TLS)" },
               { label: "Server Proof", value: "Public CA or Trust Community X.509" },
               { label: "Token Binding", value: "Optional mTLS (RFC 8705)" },
-              { label: "No Clear PHI", value: "Plain HTTP rejected immediately" }
+              { label: "Plaintext Block", value: "Unencrypted HTTP rejected" }
             ],
             activeNodes: ["fhir_client", "fhir_server", "ca_udap"],
             activeEdges: [
-              { from: "fhir_client", to: "fhir_server", flowType: "trust", label: "TLS 1.3 Handshake", packetType: "lock" },
+              { from: "fhir_client", to: "fhir_server", flowType: "trust", label: "HTTPS / TLS Handshake", packetType: "lock" },
               { from: "ca_udap", to: "auth_server", flowType: "trust", label: "Trust Anchor Chain", packetType: "cert" }
             ],
             wire: {
-              label: "Transport Layer Security",
-              format: "TLS 1.3 Connection",
-              code: `Endpoint: {{receiver.fhirEndpoint}}\nProtocol: TLSv1.3 (TLS_AES_256_GCM_SHA384)\nServer Cert: CN=fhir.{{receiver.id}}.org (Verified)\nHSTS: max-age=31536000; includeSubDomains`,
-              caption: "Because FHIR connects directly between client and server, TLS protects the single hop end-to-end."
+              label: "Illustrative Transport Layer Security Trace",
+              format: "HTTPS / TLS (Illustrative)",
+              code: `// Illustrative HTTPS connection (exact TLS version/cipher per security profile)\nEndpoint:    {{receiver.fhirEndpoint}}\nTransport:   HTTPS (e.g., TLS 1.3 with approved AEAD cipher)\nServer Cert: Verified against trusted CA\nHSTS:        Enabled`,
+              caption: "HTTPS protects client-to-endpoint transport while OAuth 2.0 handles application authorization and resource scoping."
             }
           },
           {
@@ -2142,58 +1636,58 @@ window.INTEROP_NETWORKS = (function () {
             title: "Asymmetric JWT Authentication (`private_key_jwt`)",
             protocol: "SMART Backend Services / JWKS",
             description:
-              "Instead of transmitting reusable passwords, the FHIR Client signs a 5-minute JWT assertion with its private key. The Auth Server validates the signature against the client's published JWKS public key URL or UDAP X.509 certificate.",
+              "Rather than sending reusable shared secrets, SMART Backend Services clients sign a short-lived JWT assertion with an asymmetric private key (using an approved algorithm under the applicable profile). The Auth Server verifies it against the client's JWKS URL or UDAP X.509 certificate.",
             facts: [
-              { label: "Mechanism", value: "Asymmetric RS384 / ES384 JWT" },
-              { label: "Key Hosting", value: "Client JWKS URL or x5c header" },
-              { label: "Replay Defense", value: "Unique `jti` + 5-minute `exp`" },
-              { label: "User Mode", value: "SMART App Launch uses OIDC + PKCE" }
+              { label: "Mechanism", value: "Asymmetric private_key_jwt (RFC 7523)" },
+              { label: "Key Hosting", value: "Client JWKS URL or UDAP x5c cert" },
+              { label: "Replay Defense", value: "Unique `jti` + short expiration `exp`" },
+              { label: "User Mode", value: "SMART App Launch uses Auth Code + PKCE" }
             ],
             activeNodes: ["fhir_client", "auth_server"],
             activeEdges: [
               { from: "fhir_client", to: "auth_server", flowType: "trust", label: "Signed JWT Assertion", packetType: "token" }
             ],
             wire: {
-              label: "Client Assertion JWT Claims",
+              label: "Illustrative Client Assertion JWT Claims",
               format: "JWT Payload (RFC 7523)",
-              code: `{\n  "iss": "client-id-{{sender.id}}-app",\n  "sub": "client-id-{{sender.id}}-app",\n  "aud": "{{receiver.fhirEndpoint}}/oauth2/token",\n  "jti": "9c2f8a1e-4b33-4a92-901a",\n  "exp": 1795838000\n}`,
-              caption: "Short expiration and unique `jti` nonces prevent stolen-assertion replay attacks."
+              code: `// Illustrative client_assertion claims\n{\n  "iss": "client-id-{{sender.id}}-app",\n  "sub": "client-id-{{sender.id}}-app",\n  "aud": "{{receiver.fhirEndpoint}}/oauth2/token",\n  "jti": "9c2f8a1e-4b33-4a92-901a",\n  "exp": 1795838000\n}`,
+              caption: "Short lifetimes and unique `jti` identifiers help mitigate replay of stolen authentication assertions."
             }
           },
           {
             shortLabel: "Scoped Token",
-            title: "Least-Privilege SMART Scopes & Purpose of Use",
+            title: "Least-Privilege SMART v2 Scopes & B2B Context",
             protocol: "SMART v2 Granular Scopes",
             description:
-              "The OAuth 2.0 Auth Server issues a short-lived Bearer token encoding strictly granted SMART v2 scopes (e.g., `system/MedicationRequest.rs` — read & search only, no delete/write) and optional B2B Purpose of Use extensions.",
+              "The OAuth 2.0 Auth Server issues a short-lived Bearer token (which may be a JWT or an opaque token) scoped to permitted resources (e.g., `system/MedicationRequest.rs` — read & search) plus optional UDAP B2B Purpose of Use extensions.",
             facts: [
               { label: "Scope Syntax", value: "system/ or user/ or patient/<Res>.cruds" },
-              { label: "Granularity", value: "Resource-level & category-level" },
-              { label: "B2B Context", value: "UDAP B2B Extension carries PurposeOfUse" },
-              { label: "Expiry", value: "Short TTL (5–60 mins)" }
+              { label: "Granularity", value: "Resource- & category-level, policy-gated" },
+              { label: "B2B Context", value: "Optional UDAP B2B PurposeOfUse extension" },
+              { label: "Token Format", value: "Short-lived opaque or JWT Bearer token" }
             ],
             activeNodes: ["auth_server", "fhir_client"],
             activeEdges: [
               { from: "auth_server", to: "fhir_client", flowType: "ack", label: "Mint Scoped Token", packetType: "token" }
             ],
             wire: {
-              label: "Issued OAuth 2.0 Access Token",
-              format: "SMART v2 Token Response",
-              code: `{\n  "access_token": "eyJhbGciOiJSUzI1NiIs...",\n  "token_type": "Bearer",\n  "expires_in": 300,\n  "scope": "system/Patient.rs system/MedicationRequest.rs system/Condition.rs"\n}`,
-              caption: "Granular scopes minimize blast radius—a med-rec app cannot read psychotherapy notes or modify orders."
+              label: "Illustrative OAuth 2.0 Access Token Response",
+              format: "SMART v2 Token Response (Illustrative)",
+              code: `// Illustrative token response (access_token format is server-defined)\n{\n  "access_token": "tok_example_backend_scoped...",\n  "token_type": "Bearer",\n  "expires_in": 300,\n  "scope": "system/Patient.rs system/MedicationRequest.rs system/Condition.rs"\n}`,
+              caption: "Resource-scoped tokens limit what an application can query—subject to underlying server authorization and privacy policies."
             }
           },
           {
             shortLabel: "API Enforce",
-            title: "API Gateway Enforces Scopes, Consent & Audit",
+            title: "API Gateway Enforces Scopes, Privacy Rules & Audit",
             protocol: "Policy Enforcement + AuditEvent",
             description:
-              "On every incoming REST request, the FHIR R4 API Server validates the Bearer token signature/introspection, checks that the requested resource matches the granted scopes and patient consent, and writes a FHIR `AuditEvent`.",
+              "On every request, the FHIR R4 server validates the Bearer token, enforces granted scopes and applicable consent or sensitive-data rules (e.g., 42 CFR Part 2, state laws), and logs an audit record.",
             facts: [
               { label: "Gatekeeper", value: "FHIR API Gateway" },
-              { label: "Checks", value: "Signature, Expiry, Scope, Patient Context" },
-              { label: "Protection", value: "Rate limits & sensitive-data filters" },
-              { label: "Audit", value: "Logs client, user, resource IDs, time" }
+              { label: "Checks", value: "Token validity, Expiry, Scope, Context" },
+              { label: "Privacy Rules", value: "Rate limits & sensitive-data segmentation" },
+              { label: "Audit Records", value: "Supports monitoring & accountability" }
             ],
             activeNodes: ["fhir_client", "fhir_server", "auth_server", "receiver_org"],
             activeEdges: [
@@ -2202,25 +1696,25 @@ window.INTEROP_NETWORKS = (function () {
               { from: "fhir_server", to: "receiver_org", flowType: "ack", label: "Authorized Read", packetType: "check" }
             ],
             wire: {
-              label: "FHIR Gateway Enforcement Decision",
-              format: "Gateway Policy Log",
-              code: `Request: GET /MedicationRequest?patient=pat-8841\nToken Valid: YES | Scope 'system/MedicationRequest.rs': MATCH\nConsent / Segmentation Check: PASS\nAuditEvent: Logged (Client={{sender.label}}, Source={{receiver.label}})`,
-              caption: "Security is enforced at the exact resource level on every API call."
+              label: "Illustrative FHIR Gateway Enforcement Log",
+              format: "Gateway Policy Decision",
+              code: `// Illustrative API policy decision\nRequest: GET /MedicationRequest?patient=pat-8841\nToken Valid: YES | Scope 'system/MedicationRequest.rs': MATCH\nConsent / Segmentation Check: Applied per org policy & law\nAuditEvent: Recorded`,
+              caption: "API-level authorization enforces least-privilege access on each resource query."
             }
           }
         ],
         directory: [
           {
-            shortLabel: "Vendor Lists",
-            title: "EHR Vendors Publish Certified FHIR Endpoint Lists",
-            protocol: "ONC HTI-1 / §170.315(g)(10)",
+            shortLabel: "g(10) Lists",
+            title: "Certified API Developers Publish Service Base URLs",
+            protocol: "ONC §170.315(g)(10) Maintenance",
             description:
-              "Under ONC certification rules, every certified EHR vendor (Epic, Oracle Health, athenahealth, PointClickCare, etc.) is legally required to publish public, machine-readable JSON bundles listing the FHIR R4 Service Base URLs for all of their provider customers.",
+              "Under ONC's API Maintenance of Certification requirements, developers of Health IT Modules certified to `§170.315(g)(10)` must publicly publish applicable FHIR R4 service base URLs (surfaced via **CHPL**). Note: LTPAC facilities were excluded from HITECH and have no federal `g(10)` mandate, so LTPAC FHIR endpoints remain emerging.",
             facts: [
-              { label: "Authoritative Source", value: "EHR Vendor Endpoint Bundles" },
-              { label: "Mandate", value: "ONC Cures Act / HTI-1 Rules" },
-              { label: "Format", value: "FHIR Bundle of Endpoint + Organization" },
-              { label: "Coverage", value: "Health Systems, Ambulatory & Cloud LTPAC" }
+              { label: "Published By", value: "Certified API developers (via CHPL)" },
+              { label: "Regulatory Scope", value: "ONC §170.315(g)(10) certified modules" },
+              { label: "LTPAC Caveat", value: "No federal g(10) mandate; early adoption" },
+              { label: "Example URL", value: "{{receiver.fhirEndpoint}}" }
             ],
             activeNodes: ["receiver_org", "fhir_server", "fhir_dir"],
             activeEdges: [
@@ -2228,55 +1722,55 @@ window.INTEROP_NETWORKS = (function () {
               { from: "fhir_server", to: "fhir_dir", flowType: "dir", label: "Publish Service Base URL", packetType: "json" }
             ],
             wire: {
-              label: "EHR Vendor Public Endpoint Bundle",
-              format: "FHIR R4 Endpoint Resource",
-              code: `{\n  "resourceType": "Endpoint",\n  "status": "active",\n  "connectionType": {"code": "hl7-fhir-rest"},\n  "name": "{{receiver.label}} Production FHIR R4",\n  "address": "{{receiver.fhirEndpoint}}"\n}`,
-              caption: "Each EHR vendor is authoritative for the live URLs of the organizations hosted on its platform."
+              label: "Illustrative Published Service Base URL Entry",
+              format: "Illustrative FHIR Endpoint",
+              code: `// Illustrative service base URL listing\n{\n  "resourceType": "Endpoint",\n  "status": "active",\n  "connectionType": {"code": "hl7-fhir-rest"},\n  "name": "{{receiver.label}} FHIR R4 Service Base URL",\n  "address": "{{receiver.fhirEndpoint}}"\n}`,
+              caption: "Certified API developers publish service base URLs for their hosted modules; CHPL and ONC Lantern help surface and track availability."
             }
           },
           {
             shortLabel: "Aggregators",
-            title: "National Aggregation: NPPES, Lantern & FAST NDH",
-            protocol: "Lantern / CMS NPPES / FAST NDH",
+            title: "Ecosystem Aggregation: CHPL, Lantern, NPPES & FAST NDH",
+            protocol: "CHPL / Lantern / NPPES / FAST NDH",
             description:
-              "Because FHIR endpoints are scattered across hundreds of EHR vendor lists, ecosystem tools aggregate them: ONC Lantern monitors public endpoints, CMS NPPES collects provider endpoint URLs, and HL7 FAST National Directory (NDH) + TEFCA RCE Directory aim to unify verified national discovery.",
+              "Because FHIR service base URLs are published across many certified API developers, ecosystem tools aggregate them: **CHPL** and **ONC Lantern** monitor certified endpoints, CMS NPPES collects provider URLs, and **HL7 FAST NDH** plus the **TEFCA RCE Directory** aim to unify verified discovery.",
             facts: [
-              { label: "Monitoring", value: "ONC Lantern (tracks 100k+ endpoints)" },
-              { label: "Federal Registry", value: "CMS NPPES Endpoint File" },
-              { label: "Future Standard", value: "HL7 FAST NDH & TEFCA RCE Dir" },
-              { label: "Current Reality", value: "Still fragmented vs. TEFCA's RCE Dir" }
+              { label: "Public Trackers", value: "CHPL & ONC Lantern" },
+              { label: "Federal File", value: "CMS NPPES Endpoint File" },
+              { label: "Emerging Standards", value: "HL7 FAST NDH & TEFCA RCE Directory" },
+              { label: "Current Reality", value: "Still more fragmented than TEFCA's RCE Dir" }
             ],
             activeNodes: ["fhir_dir"],
             activeEdges: [],
             wire: {
-              label: "FHIR Directory Landscape",
-              format: "Ecosystem Aggregators",
-              code: `1. EHR Vendor Lists (Epic, Oracle, athena, etc.) -> Authoritative URLs\n2. CMS NPPES Endpoint File                      -> Provider NPI <-> URL\n3. ONC Lantern                                  -> Public health & capability index\n4. HL7 FAST NDH / TEFCA RCE Directory           -> Verified national directory`,
-              caption: "FHIR directory maturity is rapidly converging around FAST NDH and TEFCA's RCE Directory for Facilitated FHIR."
+              label: "FHIR Endpoint Discovery Landscape",
+              format: "Ecosystem Overview",
+              code: `1. Certified API Developers (via CHPL) -> Published service base URLs\n2. ONC Lantern                         -> Public monitoring & capability index\n3. CMS NPPES Endpoint File             -> Provider NPI <-> Endpoint listings\n4. HL7 FAST NDH / TEFCA RCE Directory  -> Emerging unified directory layer`,
+              caption: "FHIR endpoint discovery is gradually converging around HL7 FAST NDH and TEFCA's RCE Directory for Facilitated FHIR."
             }
           },
           {
             shortLabel: "Find Base URL",
-            title: "Client Resolves Target Organization's Base URL",
+            title: "Client Resolves Target Organization's Service Base URL",
             protocol: "Directory Search by NPI / Name",
             description:
-              "The Consuming Organization's FHIR Client queries the endpoint directory (by Organization NPI, name, or location) to retrieve the exact FHIR R4 Service Base URL for the Source Organization.",
+              "The Consuming Organization's FHIR Client looks up the target organization (by NPI, name, or tenant) to obtain its FHIR R4 service base URL.",
             facts: [
               { label: "Search Keys", value: "Organization NPI, Name, Location" },
               { label: "Output", value: "{{receiver.fhirEndpoint}}" },
-              { label: "Multi-Tenant Note", value: "Cloud EHRs use org-specific tenant paths" },
-              { label: "Next Step", value: "Interrogate the endpoint directly" }
+              { label: "Multi-Tenant Note", value: "Cloud EHRs often use tenant-specific paths" },
+              { label: "Next Step", value: "Query .well-known & /metadata directly" }
             ],
             activeNodes: ["fhir_client", "fhir_dir"],
             activeEdges: [
               { from: "fhir_client", to: "fhir_dir", flowType: "dir", label: "Query Org NPI -> URL", packetType: "search" },
-              { from: "fhir_dir", to: "fhir_client", flowType: "ack", label: "Return FHIR Base URL", packetType: "json" }
+              { from: "fhir_dir", to: "fhir_client", flowType: "ack", label: "Return Service Base URL", packetType: "json" }
             ],
             wire: {
-              label: "Directory Resolution Result",
+              label: "Illustrative Directory Resolution Result",
               format: "FAST NDH / Endpoint Lookup",
-              code: `GET /ndh/Organization?identifier=http://hl7.org/fhir/sid/us-npi|1982736451&_include=Organization:endpoint\n\nResolved Base URL: {{receiver.fhirEndpoint}}`,
-              caption: "Multi-tenant cloud EHRs (common in Ambulatory & LTPAC) often route via a tenant ID inside the Base URL."
+              code: `// Illustrative directory lookup\nGET /ndh/Organization?identifier=http://hl7.org/fhir/sid/us-npi|1982736451&_include=Organization:endpoint\n\nResolved Service Base URL: {{receiver.fhirEndpoint}}`,
+              caption: "Multi-tenant cloud EHRs (common in ambulatory and LTPAC settings) often distinguish organizations via a tenant segment in the service base URL."
             }
           },
           {
@@ -2284,12 +1778,12 @@ window.INTEROP_NETWORKS = (function () {
             title: "Self-Discovery via `.well-known` Metadata",
             protocol: "SMART & UDAP .well-known",
             description:
-              "A superpower of FHIR is runtime self-description: once the client has the Base URL, it calls `/.well-known/smart-configuration` and `/.well-known/udap` directly on the server to discover auth URLs, registration endpoints, and trust communities.",
+              "Once the client has the service base URL, it calls `/.well-known/smart-configuration` (and `/.well-known/udap` where supported) directly on the FHIR server to retrieve live OAuth, registration, and trust metadata.",
             facts: [
               { label: "SMART Metadata", value: "/.well-known/smart-configuration" },
-              { label: "UDAP Metadata", value: "/.well-known/udap" },
+              { label: "UDAP Metadata", value: "/.well-known/udap (where supported)" },
               { label: "Reveals", value: "Token, Auth, Registration & JWKS URLs" },
-              { label: "Authoritative", value: "Live from the FHIR server itself" }
+              { label: "Authoritative For", value: "Live runtime config of this FHIR server" }
             ],
             activeNodes: ["fhir_client", "fhir_server", "auth_server"],
             activeEdges: [
@@ -2297,23 +1791,23 @@ window.INTEROP_NETWORKS = (function () {
               { from: "fhir_server", to: "fhir_client", flowType: "ack", label: "Auth & Reg Metadata", packetType: "json" }
             ],
             wire: {
-              label: "UDAP Well-Known Discovery",
+              label: "Illustrative UDAP Well-Known Discovery",
               format: "GET /.well-known/udap",
-              code: `{\n  "udap_versions_supported": ["1"],\n  "registration_endpoint": "{{receiver.fhirEndpoint}}/oauth2/register",\n  "token_endpoint": "{{receiver.fhirEndpoint}}/oauth2/token",\n  "signed_metadata": "<JWS proving server belongs to trust community>"\n}`,
-              caption: "Signed `.well-known/udap` metadata lets the client verify the server's trust community membership before registering."
+              code: `// Illustrative /.well-known/udap response\n{\n  "udap_versions_supported": ["1"],\n  "registration_endpoint": "{{receiver.fhirEndpoint}}/oauth2/register",\n  "token_endpoint": "{{receiver.fhirEndpoint}}/oauth2/token",\n  "signed_metadata": "<JWS proving server belongs to trust community>"\n}`,
+              caption: "Signed `.well-known/udap` metadata lets clients verify the server's trust community membership before dynamically registering."
             }
           },
           {
             shortLabel: "Capabilities",
-            title: "Inspect `/metadata` (`CapabilityStatement`)",
+            title: "Inspect `/metadata` (`CapabilityStatement`) & Match Patient",
             protocol: "GET /metadata (FHIR R4)",
             description:
-              "Finally, the FHIR Client inspects `/metadata` to read the server's live `CapabilityStatement`—confirming FHIR version (R4), supported US Core / PACIO profiles, search parameters, and Bulk `$export` support.",
+              "Finally, the FHIR Client inspects `/metadata` (`CapabilityStatement`) to check FHIR version (`4.0.1`), supported **US Core** or **PACIO** profiles, search parameters, and Bulk `$export` support—before matching a patient via `/Patient` search or `$match`.",
             facts: [
               { label: "Endpoint", value: "GET {{receiver.fhirEndpoint}}/metadata" },
               { label: "Resource", value: "FHIR CapabilityStatement" },
-              { label: "Confirms", value: "Supported Resources & Search Params" },
-              { label: "Patient Lookup", value: "Via GET /Patient?identifier or $match" }
+              { label: "Confirms", value: "Supported Resources, Profiles & $export" },
+              { label: "Patient Lookup", value: "GET /Patient?... or POST /Patient/$match" }
             ],
             activeNodes: ["fhir_client", "fhir_server", "receiver_org"],
             activeEdges: [
@@ -2321,237 +1815,10 @@ window.INTEROP_NETWORKS = (function () {
               { from: "fhir_server", to: "fhir_client", flowType: "ack", label: "CapabilityStatement", packetType: "json" }
             ],
             wire: {
-              label: "FHIR CapabilityStatement Excerpt",
+              label: "Illustrative FHIR CapabilityStatement Excerpt",
               format: "application/fhir+json",
-              code: `{\n  "resourceType": "CapabilityStatement",\n  "fhirVersion": "4.0.1",\n  "instantiates": ["http://hl7.org/fhir/us/core/CapabilityStatement/us-core-server"],\n  "rest": [{\n    "resource": ["Patient", "MedicationRequest", "Condition", "Observation", "DocumentReference"]\n  }]\n}`,
-              caption: "Because every FHIR server advertises its exact capabilities, clients know immediately whether PACIO or Bulk FHIR profiles are supported."
-            }
-          }
-        ]
-      },
-      patientLenses: {
-        data: [
-          {
-            shortLabel: "Link Portal",
-            title: "Patient Connects Consumer App via Patient Portal",
-            protocol: "SMART Patient Launch (g10)",
-            description:
-              "In Apple Health or CommonHealth, the patient picks **{{careOrg.label}}**, signs into **{{careOrg.patientPortalName}}** via OAuth 2.0 + PKCE, and grants granular `patient/*.rs` access.",
-            facts: [
-              { label: "App", value: "Apple Health / CommonHealth / PHR" },
-              { label: "Credential", value: "{{careOrg.patientPortalName}} + MFA" },
-              { label: "Mandate", value: "ONC §170.315(g)(10) Patient Access" }
-            ],
-            activeNodes: ["sender_org", "fhir_client", "auth_server"],
-            nodeStamps: { auth_server: "CONSENT OK" },
-            activeEdges: [
-              { from: "sender_org", to: "auth_server", flowType: "trust", label: "Portal Login + Consent", packetType: "token", curve: 54 },
-              { from: "auth_server", to: "fhir_client", flowType: "ack", label: "Patient Bearer Token", packetType: "token" }
-            ],
-            wire: {
-              label: "Patient-Scoped OAuth Token",
-              format: "SMART App Launch v2",
-              code: `{\n  "access_token": "eyJhbGciOiJSUzI1NiIs...",\n  "patient": "pat-8841",\n  "scope": "patient/Patient.rs patient/MedicationRequest.rs patient/Observation.rs"\n}`,
-              caption: "The token is cryptographically locked to the authenticated patient's compartment."
-            }
-          },
-          {
-            shortLabel: "Direct Pull",
-            title: "App Pulls Discrete USCDI JSON Directly (No Broker)",
-            protocol: "Direct HTTPS TLS 1.3 REST",
-            description:
-              "Using the patient-scoped Bearer token, the consumer app queries **{{careOrg.label}}**'s FHIR R4 server directly over TLS 1.3 for structured Meds, Labs, Allergies, and Clinical Notes.",
-            facts: [
-              { label: "Connection", value: "Direct App → FHIR Server (TLS 1.3)" },
-              { label: "Guard", value: "Locked to `patient=pat-8841`" },
-              { label: "Latency", value: "Sub-second discrete JSON" }
-            ],
-            activeNodes: ["fhir_client", "fhir_server", "receiver_org"],
-            nodeStamps: { fhir_server: "DIRECT TLS" },
-            activeEdges: [
-              { from: "fhir_client", to: "fhir_server", flowType: "data", label: "GET /Observation?patient=pat-8841", packetType: "json" },
-              { from: "fhir_server", to: "receiver_org", flowType: "data", label: "Read Patient Chart", packetType: "search" }
-            ],
-            wire: {
-              label: "Direct Patient Compartment Query",
-              format: "HTTP/2 FHIR R4 GET",
-              code: `GET {{careOrg.fhirEndpoint}}/MedicationRequest?patient=pat-8841\nAuthorization: Bearer eyJhbGciOiJSUzI1NiIs... (patient=pat-8841)\nAccept: application/fhir+json`,
-              caption: "Any request for a different patient ID is rejected with HTTP 403 Forbidden."
-            }
-          },
-          {
-            shortLabel: "Device Sync",
-            title: "Structured USCDI Resources Synced to Patient's Phone",
-            protocol: "200 OK FHIR Bundle",
-            description:
-              "The FHIR server returns standardized RxNorm/LOINC JSON bundles directly to the app. Background refresh tokens keep records up to date—and the patient can revoke access in their portal anytime.",
-            facts: [
-              { label: "Payload", value: "US Core / PACIO FHIR JSON" },
-              { label: "Auto-Sync", value: "offline_access refresh token" },
-              { label: "Revocation", value: "1-click revoke in Patient Portal" }
-            ],
-            activeNodes: ["receiver_org", "fhir_server", "fhir_client", "sender_org"],
-            nodeStamps: { sender_org: "SYNCED" },
-            activeEdges: [
-              { from: "receiver_org", to: "fhir_server", flowType: "ack", label: "USCDI JSON", packetType: "json" },
-              { from: "fhir_server", to: "fhir_client", flowType: "ack", label: "200 OK Bundle", packetType: "json" },
-              { from: "fhir_client", to: "sender_org", flowType: "ack", label: "Render Health Record", packetType: "check" }
-            ],
-            wire: {
-              label: "Synced Consumer Record Summary",
-              format: "application/fhir+json",
-              code: `Synced from {{careOrg.label}}:\n  [✓] 6 Active Medications (RxNorm)\n  [✓] 18 Lab Results (LOINC)\n  [✓] Discharge DocumentReference`,
-              caption: "FHIR delivers the richest discrete mobile UX today, though patients link each provider portal individually."
-            }
-          }
-        ],
-        trust: [
-          {
-            shortLabel: "Portal OAuth",
-            title: "OAuth 2.0 + PKCE Redirect to Patient Portal IdP",
-            protocol: "OAuth 2.0 Auth Code + PKCE",
-            description:
-              "The app redirects to **{{careOrg.patientPortalName}}** with a SHA-256 PKCE `code_challenge`. The patient logs in with **Portal credentials + MFA**—the consumer app never sees their password.",
-            facts: [
-              { label: "Credential", value: "{{careOrg.patientPortalName}} + MFA" },
-              { label: "Why No IAL2", value: "Provider already vetted portal account" },
-              { label: "PKCE", value: "Prevents auth-code interception" }
-            ],
-            activeNodes: ["sender_org", "fhir_client", "auth_server"],
-            nodeStamps: { auth_server: "PORTAL IDP", fhir_client: "PKCE S256" },
-            activeEdges: [
-              { from: "fhir_client", to: "auth_server", flowType: "trust", label: "Redirect + PKCE", packetType: "lock" },
-              { from: "sender_org", to: "auth_server", flowType: "trust", label: "Portal Login + MFA", packetType: "token", curve: 54 }
-            ],
-            wire: {
-              label: "SMART Standalone Authorization Request",
-              format: "OAuth 2.0 + PKCE (RFC 7636)",
-              code: `GET /oauth2/authorize?response_type=code\n  &scope=launch/patient openid patient/MedicationRequest.rs\n  &code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\n  &code_challenge_method=S256`,
-              caption: "Login happens strictly on the care organization's own trusted portal domain."
-            }
-          },
-          {
-            shortLabel: "Tiered OAuth",
-            title: "Granular Consent & Optional UDAP Tiered OAuth (IAL2)",
-            protocol: "SMART v2 Scopes / UDAP",
-            description:
-              "The portal displays plain-language USCDI consent checkboxes (`patient/*.rs`). Where **UDAP Tiered OAuth** is supported, patients can alternatively log in with a reusable **IAL2 external IdP** (e.g., CLEAR/ID.me).",
-            facts: [
-              { label: "Scopes", value: "patient/<Resource>.rs (Least Privilege)" },
-              { label: "UDAP Option", value: "Reusable IAL2 IdP via Tiered OAuth" },
-              { label: "Control", value: "Revocable 24/7 in Connected Apps" }
-            ],
-            activeNodes: ["ca_udap", "auth_server", "fhir_client"],
-            nodeStamps: { auth_server: "SCOPED TOKEN", ca_udap: "UDAP IAL2" },
-            activeEdges: [
-              { from: "ca_udap", to: "auth_server", flowType: "trust", label: "Optional UDAP IAL2 IdP", packetType: "cert" },
-              { from: "auth_server", to: "fhir_client", flowType: "ack", label: "Mint Patient Token", packetType: "token" }
-            ],
-            wire: {
-              label: "Patient Compartment Token Claims",
-              format: "SMART v2 JWT",
-              code: `{\n  "patient": "pat-8841",\n  "scope": "patient/Patient.rs patient/Observation.rs",\n  "amr": ["pwd", "mfa"],\n  "exp": 1795841600\n}`,
-              caption: "Granular scopes ensure an app only receives the exact categories the patient checked."
-            }
-          },
-          {
-            shortLabel: "Compartment",
-            title: "FHIR Gateway Enforces Single-Patient Compartment",
-            protocol: "TLS 1.3 + Compartment Guard",
-            description:
-              "On every HTTPS call, the FHIR R4 API Gateway verifies the Bearer token and restricts queries strictly to `patient=pat-8841`, blocking any cross-patient access and logging an `AuditEvent`.",
-            facts: [
-              { label: "Transport", value: "Direct TLS 1.3 Encryption" },
-              { label: "Enforcement", value: "Single-patient compartment isolation" },
-              { label: "Audit", value: "FHIR AuditEvent per API call" }
-            ],
-            activeNodes: ["fhir_client", "fhir_server", "auth_server", "receiver_org"],
-            nodeStamps: { fhir_server: "COMPARTMENT OK" },
-            activeEdges: [
-              { from: "fhir_client", to: "fhir_server", flowType: "data", label: "Bearer Token + GET", packetType: "lock" },
-              { from: "fhir_server", to: "auth_server", flowType: "trust", label: "Verify Scope & ID", packetType: "cert" },
-              { from: "fhir_server", to: "receiver_org", flowType: "ack", label: "Authorized Read", packetType: "check" }
-            ],
-            wire: {
-              label: "Gateway Compartment Enforcement",
-              format: "Policy Log",
-              code: `Token Patient Claim: pat-8841\nRequested Resource:  /Observation?patient=pat-8841\nCompartment Match:   PASS -> 200 OK`,
-              caption: "Patient tokens can never leak another patient's chart even if query parameters are tampered with."
-            }
-          }
-        ],
-        directory: [
-          {
-            shortLabel: "g(10) Lists",
-            title: "EHR Vendors Publish Public ONC g(10) Endpoint Bundles",
-            protocol: "ONC §170.315(g)(10) Lists",
-            description:
-              "Under ONC Cures Act rules, certified EHR vendors publish public JSON bundles of every hospital, clinic, and cloud LTPAC facility's **FHIR R4 Base URL**—aggregated by ONC Lantern & consumer apps.",
-            facts: [
-              { label: "Authoritative", value: "EHR Vendor Public Endpoint Lists" },
-              { label: "Aggregators", value: "ONC Lantern, CMS NPPES, FAST NDH" },
-              { label: "Endpoint", value: "{{careOrg.fhirEndpoint}}" }
-            ],
-            activeNodes: ["receiver_org", "fhir_server", "fhir_dir"],
-            nodeStamps: { fhir_dir: "g(10) INDEXED" },
-            activeEdges: [
-              { from: "receiver_org", to: "fhir_server", flowType: "dir", label: "Expose FHIR R4", packetType: "server" },
-              { from: "fhir_server", to: "fhir_dir", flowType: "dir", label: "Publish Base URL", packetType: "json" }
-            ],
-            wire: {
-              label: "Public g(10) Endpoint Entry",
-              format: "FHIR Endpoint Resource",
-              code: `{\n  "resourceType": "Endpoint",\n  "name": "{{careOrg.label}} Patient Access FHIR R4",\n  "address": "{{careOrg.fhirEndpoint}}"\n}`,
-              caption: "Public endpoint lists let Apple Health and CommonHealth list thousands of care sites inside their search bar."
-            }
-          },
-          {
-            shortLabel: "Search Org",
-            title: "Patient Searches Care Org Inside Consumer App",
-            protocol: "App Provider Directory Search",
-            description:
-              "Inside the consumer app, the patient searches for **{{careOrg.label}}** by name or location, resolving the exact FHIR R4 Service Base URL automatically.",
-            facts: [
-              { label: "UX", value: "Search by Hospital / Clinic / Zip" },
-              { label: "Output", value: "{{careOrg.fhirEndpoint}}" },
-              { label: "Tradeoff", value: "Patient must link each org 1-by-1" }
-            ],
-            activeNodes: ["sender_org", "fhir_client", "fhir_dir"],
-            radarNodes: ["fhir_dir"],
-            nodeStamps: { fhir_dir: "URL FOUND" },
-            activeEdges: [
-              { from: "sender_org", to: "fhir_client", flowType: "dir", label: "Search Provider Name", packetType: "search" },
-              { from: "fhir_client", to: "fhir_dir", flowType: "dir", label: "Resolve Base URL", packetType: "search" }
-            ],
-            wire: {
-              label: "Consumer App Directory Match",
-              format: "Endpoint Lookup",
-              code: `Search: "{{careOrg.label}}"\nMatch:  {{careOrg.fhirEndpoint}}\nPortal: {{careOrg.patientPortalName}}`,
-              caption: "Unlike TEFCA IAS (which discovers unknown hospitals via MPI), FHIR requires the patient to select each provider."
-            }
-          },
-          {
-            shortLabel: "Well-Known",
-            title: "Live Self-Discovery via `.well-known/smart-configuration`",
-            protocol: "SMART .well-known + /metadata",
-            description:
-              "Once the Base URL is resolved, the consumer app calls `/.well-known/smart-configuration` and `/metadata` directly on **{{careOrg.label}}**'s FHIR server to auto-discover portal OAuth URLs and supported USCDI resources.",
-            facts: [
-              { label: "Auth Config", value: "/.well-known/smart-configuration" },
-              { label: "Resources", value: "/metadata (CapabilityStatement)" },
-              { label: "Authoritative", value: "Live from FHIR Server itself" }
-            ],
-            activeNodes: ["fhir_client", "fhir_server", "auth_server"],
-            nodeStamps: { fhir_server: "SELF-DESCRIBED" },
-            activeEdges: [
-              { from: "fhir_client", to: "fhir_server", flowType: "dir", label: "GET /.well-known/smart-config", packetType: "search" },
-              { from: "fhir_server", to: "fhir_client", flowType: "ack", label: "Portal OAuth URLs", packetType: "json" }
-            ],
-            wire: {
-              label: "Live SMART Discovery Response",
-              format: "application/json",
-              code: `{\n  "authorization_endpoint": "{{careOrg.fhirEndpoint}}/oauth2/authorize",\n  "token_endpoint": "{{careOrg.fhirEndpoint}}/oauth2/token",\n  "code_challenge_methods_supported": ["S256"]\n}`,
-              caption: "Self-describing endpoints allow consumer apps to integrate across Epic, Oracle, athenahealth, and PointClickCare seamlessly."
+              code: `// Illustrative /metadata response\n{\n  "resourceType": "CapabilityStatement",\n  "fhirVersion": "4.0.1",\n  "instantiates": ["http://hl7.org/fhir/us/core/CapabilityStatement/us-core-server"],\n  "rest": [{\n    "resource": ["Patient", "MedicationRequest", "Condition", "Observation", "DocumentReference"]\n  }]\n}`,
+              caption: "A server's CapabilityStatement advertises which FHIR R4 resources, US Core / PACIO profiles, and search parameters are live."
             }
           }
         ]
@@ -2559,52 +1826,49 @@ window.INTEROP_NETWORKS = (function () {
     }
   };
 
-  /* ==========================================================================
-     Comparison Matrix (3 Core Networks) & 4 Core Actor Realities
-     ========================================================================== */
   const COMPARISON = {
     rows: [
       {
         dimension: "Primary Exchange Pattern",
-        direct: "<strong>Push (Store-and-Forward)</strong> — Sender pushes clinical documents to a known recipient address.",
-        tefca: "<strong>Federated Pull + Push (QTF v2.1)</strong> — QHIN Query (XCPD/XCA), QHIN Message Delivery, and Facilitated FHIR.",
-        fhir: "<strong>Direct RESTful API</strong> — Synchronous JSON GET/POST, Bulk Data (<code>$export</code>), and real-time Subscriptions."
+        direct: "<strong>Addressed Push (Store-and-Forward)</strong> — Sender pushes clinical documents (such as C-CDA or PDF) to a known recipient Direct address.",
+        tefca: "<strong>Governed Network-to-Network (QTF v2.1)</strong> — Primarily QHIN Query (XCPD/XCA) and Facilitated FHIR; optional QHIN Message Delivery (XDR push) is rarely used in production.",
+        fhir: "<strong>RESTful API &amp; Data Model</strong> — Synchronous JSON GET/search, Bulk Data (<code>$export</code>), and Subscriptions. Production cross-org use is mostly read/pull (write-back is rare)."
       },
       {
         dimension: "Topology & Hops",
-        direct: "Edge EHR &rarr; Sender HISP &rarr; Receiver HISP &rarr; Edge. Peer-to-peer via DNS MX; zero central hub.",
-        tefca: "Org &rarr; Initiating QHIN &rarr; Responding QHIN &rarr; Org across <strong>11 Designated QHINs</strong> (or direct for Facilitated FHIR).",
-        fhir: "FHIR Client &rarr; FHIR R4 Server directly over HTTPS / TLS 1.3. No mandatory message broker hop."
+        direct: "Edge EHR &rarr; Sender HISP (Port 587/XDR) &rarr; Receiver HISP (SMTP Port 25 MX) &rarr; Edge. Peer-to-peer; no central message hub.",
+        tefca: "Org &rarr; Initiating QHIN &rarr; Responding QHIN &rarr; Org across <strong>Designated QHINs</strong> (11 as of 2026) — or direct client-to-endpoint for Facilitated FHIR.",
+        fhir: "Client calls the FHIR R4 service base URL over HTTPS (modern TLS). Does not require a HISP-style mail relay, though API gateways/proxies or Facilitated FHIR may sit in front."
       },
       {
         dimension: "Typical Payloads",
-        direct: "C-CDA R2.1 (CCD, Discharge, Referral), PDFs, XDM ZIPs; payload-agnostic encrypted envelope.",
-        tefca: "C-CDA R2.1 Document Sets &amp; PDFs (IHE XCA) + discrete US Core FHIR R4 Resources (Facilitated FHIR).",
-        fhir: "Granular USCDI v3 JSON Resources (Patient, MedicationRequest, Condition, Observation, PACIO profiles)."
+        direct: "C-CDA R2.1 (CCD, Discharge, Referral), PDFs, XDM ZIPs inside RFC 5751 wrapped S/MIME. (C-CDA is a document format, not a network.)",
+        tefca: "C-CDA R2.1 Document Sets &amp; PDFs (IHE XCA) plus discrete US Core FHIR R4 Resources (Facilitated FHIR). Document receipt still requires local parsing &amp; reconciliation.",
+        fhir: "Discrete FHIR R4 JSON resources profiled by US Core (USCDI data classes), optional PACIO profiles for post-acute care, and payer-only CARIN Blue Button EOBs under CMS rules."
       },
       {
-        dimension: "Trust & Enforcement",
-        direct: "<strong>DirectTrust ATAB PKI</strong>: X.509 certs + S/MIME Sign-then-Encrypt + OCSP/CRL + two-stage MDNs (<code>processed</code> &amp; <code>dispatched</code>).",
-        tefca: "<strong>Common Agreement v2.1 + RCE PKI</strong>: Flow-down legal terms + mTLS + SAML Exchange Purposes (mandatory <code>T-TRTMNT</code> &amp; <code>T-IAS</code>).",
-        fhir: "<strong>TLS 1.3 + OAuth 2.0 / SMART v2</strong>: <code>private_key_jwt</code> (Backend) or PKCE (User) + scoped tokens + <strong>UDAP Dynamic Trust</strong>."
+        dimension: "Trust & Governance",
+        direct: "<strong>DirectTrust ATAB PKI</strong>: Accredited CAs/HISPs + X.509 certs (<code>dNSName</code> org / <code>rfc822Name</code> addr) + wrapped S/MIME + transport-level MDNs (<code>processed</code>/<code>dispatched</code>; not proof of clinician review).",
+        tefca: "<strong>Voluntary Common Agreement v2.1 + TEFCA PKI</strong>: HITRUST CSF r2 QHINs + flow-down terms + mTLS + SAML XPs. Contractual duty for qualifying <code>T-TRTMNT</code> &amp; <code>T-IAS</code> (subject to legal exceptions). Separate from 45 CFR Part 171 Info Blocking.",
+        fhir: "<strong>HTTPS (modern TLS) + OAuth 2.0 / SMART v2</strong>: PKCE (user/patient) or <code>private_key_jwt</code> (Backend Bulk <code>$export</code>). Cross-org single-patient APIs require bilateral registration or <strong>HL7 FAST UDAP</strong> trust."
       },
       {
-        dimension: "Directory & Authority",
-        direct: "<strong>Two-layer</strong>: HISPs publish addresses to DirectTrust Aggregated Directory; Receiver DNS CERT / LDAP is authoritative for X.509 keys.",
-        tefca: "<strong>RCE Directory</strong> is the single national authority for 11 QHINs, Participants, Subparticipants &amp; OIDs; local MPIs handle patient matching.",
-        fhir: "<strong>Vendor Lists &amp; Self-Discovery</strong>: ONC HTI-1/g(10) vendor endpoint bundles, NPPES, Lantern, FAST NDH + live <code>.well-known</code> &amp; <code>/metadata</code>."
+        dimension: "Directory & Discovery",
+        direct: "<strong>Three layers</strong>: (1) Address lookup via DirectTrust Aggregated Directory (accredited HISP contributions, refreshed periodically), (2) Cert lookup via DNS CERT (no <code>_cert.</code> prefix) or LDAP, (3) DNS MX routing.",
+        tefca: "<strong>RCE Directory Service</strong> holds required TEFCA Node &amp; endpoint entries distributed to QHINs; local QHIN/org MPIs handle distributed patient matching (with real-world matching trade-offs).",
+        fhir: "<strong>Certified API Lists &amp; Self-Discovery</strong>: ONC <code>§170.315(g)(10)</code> developers publish service base URLs (surfaced via CHPL &amp; Lantern), plus NPPES, emerging FAST NDH, and live <code>.well-known</code> &amp; <code>/metadata</code>."
       },
       {
         dimension: "Direct Patient Access & Identity",
-        direct: "<strong>Supported (Portal VDT)</strong>: Patient logs into <strong>Patient Portal (MFA)</strong> to push C-CDA to an accredited personal Direct inbox under <strong>ATAB</strong> (legacy NATE NBB4C retired).",
-        tefca: "<strong>Mandatory &amp; Fee-Free (T-IAS)</strong>: Patient verifies once to <strong>NIST 800-63-3 IAL2 + AAL2</strong> via an approved CSP (CLEAR, ID.me) minting an <strong>OIDC IAL2 Claims Token</strong> verified via CSP JWKS.",
-        fhir: "<strong>Mandated (ONC g(10))</strong>: Consumer apps use <strong>OAuth 2.0 + PKCE</strong> via <strong>Patient Portal login</strong> (&ge;3-mo refresh token, <code>patient/*.rs</code>) or <strong>UDAP Tiered OAuth</strong>."
+        direct: "<strong>ONC VDT (Near-Zero Real-World Adoption)</strong>: Patient portal push to an accredited personal Direct inbox under ATAB (legacy NATE NBB4C retired).",
+        tefca: "<strong>Contractual &amp; Fee-Free (T-IAS)</strong>: Patient-initiated pull via IAS Provider apps using CSPAO-accredited CSP proofing (NIST IAL2 + AAL2 per IAS SOP; exact token/JWKS flow varies by implementation).",
+        fhir: "<strong>ONC §170.315(g)(10) Certified EHRs</strong>: Patient-initiated pull via provider portal OAuth 2.0 + PKCE (≥3-mo refresh token for confidential &amp; capable native apps, supported <code>patient/*.rs</code> scopes) or emerging UDAP Tiered OAuth."
       },
       {
         dimension: "Role in the Ecosystem",
-        direct: "Targeted transitions, referrals, SNF admission packets, and replacing fax with auditable delivery receipts.",
-        tefca: "National trust &amp; governance floor—discovering unknown prior care sites today and scaling Facilitated FHIR nationwide.",
-        fhir: "Modern discrete API experience for clinical apps, med reconciliation, PACIO post-acute workflows, and patient health wallets."
+        direct: "Targeted transitions, referrals, SNF admission packets, and replacing fax when the recipient organization is known.",
+        tefca: "Voluntary national trust &amp; governance floor—locating prior records when care sites are unknown and scaling Facilitated FHIR (alongside Carequality's ongoing live volume).",
+        fhir: "Discrete API and data-model layer for SMART clinical apps, med reconciliation, Bulk analytics, and consumer health apps (emerging in LTPAC)."
       }
     ],
     careSettings: [
@@ -2612,36 +1876,36 @@ window.INTEROP_NETWORKS = (function () {
         title: "Health System (Acute / Hospital)",
         sub: "High IT maturity • Enterprise EHR & Interface Engine",
         bullets: [
-          "<strong>TEFCA / QHIN:</strong> Direct Participant (Epic Nexus, Oracle, eHealth Exchange) honoring <code>T-TRTMNT</code> &amp; <code>T-IAS</code>.",
-          "<strong>FHIR APIs:</strong> Operates ONC g(10) certified FHIR R4 gateways (USCDI v3), SMART apps, and Bulk FHIR.",
-          "<strong>DirectTrust:</strong> Automated outbound discharge summaries &amp; inbound referral ingestion via Accredited HISP."
+          "<strong>TEFCA / QHIN:</strong> TEFCA-connected systems often join as direct Participants (illustrative: Epic Nexus, Oracle, eHealth Exchange), answering qualifying <code>T-TRTMNT</code> &amp; <code>T-IAS</code> queries.",
+          "<strong>FHIR APIs:</strong> Typically runs ONC <code>§170.315(g)(10)</code> certified FHIR R4 gateways (US Core / USCDI), SMART apps, and Bulk FHIR (<code>$export</code>).",
+          "<strong>Direct &amp; HL7 v2:</strong> High-volume Direct discharge pushes plus CMS-mandated HL7 v2 ADT event notifications (42 CFR §482.24(d))."
         ]
       },
       {
         title: "Ambulatory Clinic (Outpatient)",
         sub: "Cloud EHR-dependent • Lean local IT staff",
         bullets: [
-          "<strong>TEFCA / QHIN:</strong> Turnkey <em>Subparticipant</em> via cloud EHR QHIN (eClinicalWorks, CommonWell) or regional HIE.",
-          "<strong>FHIR APIs:</strong> Relies on vendor-hosted g(10) FHIR endpoints and embedded SMART apps.",
-          "<strong>DirectTrust:</strong> Everyday channel for specialist referrals, consult notes, and 7-day TCM discharge summaries."
+          "<strong>TEFCA / QHIN:</strong> Participating clinics commonly onboard as <em>Subparticipants</em> via an EHR vendor QHIN or regional HIE.",
+          "<strong>FHIR APIs:</strong> Relies on certified API developer-hosted FHIR service base URLs and embedded SMART apps.",
+          "<strong>Direct Messaging:</strong> Everyday channel for specialist referrals, consult notes, and 7-day TCM discharge summaries."
         ]
       },
       {
         title: "LTPAC (SNF, Home Health & Post-Acute)",
-        sub: "Resource-constrained • High transition volume",
+        sub: "Excluded from HITECH • No federal g(10) FHIR mandate",
         bullets: [
-          "<strong>TEFCA / QHIN:</strong> Onboarding as <em>Subparticipants</em> via post-acute Designated QHINs (<strong>Kno2</strong>, <strong>Netsmart</strong>) or state HIEs.",
-          "<strong>FHIR APIs:</strong> Growing via HL7 PACIO profiles (Functional/Cognitive Status, Advance Directives) on cloud LTPAC EHRs.",
-          "<strong>DirectTrust:</strong> Primary electronic bridge eliminating fax for SNF admissions, orders, and care transitions."
+          "<strong>Direct Messaging:</strong> Primary electronic bridge replacing fax for SNF admissions, orders, and care transitions.",
+          "<strong>TEFCA / QHIN:</strong> Growing Subparticipant onboarding via post-acute Designated QHINs (illustrative: Kno2, Netsmart) or state HIEs.",
+          "<strong>FHIR APIs (Emerging):</strong> Early-adoption HL7 PACIO profiles (Functional/Cognitive Status, Advance Directives) on select cloud LTPAC EHRs."
         ]
       },
       {
         title: "Patient / Consumer",
-        sub: "Reusable NIST IAL2 (TEFCA T-IAS) vs. Portal Auth (FHIR / Direct)",
+        sub: "TEFCA IAS Proofing vs. Provider Portal Auth (FHIR / Direct)",
         bullets: [
-          "<strong>TEFCA T-IAS:</strong> Verify identity once to NIST IAL2 via CLEAR/ID.me and pull charts nationwide—no hospital portal passwords required.",
-          "<strong>FHIR g(10):</strong> Richest discrete data today via Apple Health / CommonHealth using Patient Portal OAuth 2.0 + PKCE.",
-          "<strong>DirectTrust:</strong> Portal VDT push to an accredited personal Direct inbox when sending/receiving C-CDA packets."
+          "<strong>FHIR g(10) (Pull):</strong> Most widely used today for discrete clinical data from certified acute/ambulatory EHRs via provider portal OAuth 2.0 + PKCE (payer EOBs come separately from CMS payer APIs).",
+          "<strong>TEFCA T-IAS (Pull):</strong> Patient-initiated pull across TEFCA-connected organizations using CSPAO-accredited NIST IAL2 proofing—reducing separate portal logins.",
+          "<strong>Direct VDT (Push):</strong> Portal transmit to an accredited personal Direct inbox; supported for VDT but near-zero consumer adoption in practice."
         ]
       }
     ]
