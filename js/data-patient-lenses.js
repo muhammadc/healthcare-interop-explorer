@@ -17,7 +17,7 @@
         title: "Patient Triggers View/Download/Transmit (VDT) in Portal",
         protocol: "Portal Auth + ONC §170.315(e)(1) VDT",
         description:
-          "Where supported, the patient signs into **{{careOrg.patientPortalName}}** and uses ONC **View, Download, and Transmit (VDT, `45 CFR §170.315(e)(1)`)** to send a C-CDA Visit or Discharge Summary to an accredited personal Direct address (`eleanor.doe@phr-accredited.direct.org`).",
+          "Where supported, the patient signs into {{careOrg.patientPortalName}} and uses ONC View, Download, and Transmit (VDT, `45 CFR §170.315(e)(1)`) to send a C-CDA Visit or Discharge Summary to an accredited personal Direct address (`eleanor.doe@phr-accredited.direct.org`).",
         facts: [
           { label: "Identity Mechanism", value: "Provider Patient Portal Authentication" },
           { label: "Portal System", value: "{{careOrg.patientPortalName}}" },
@@ -41,7 +41,7 @@
         title: "Provider HISP Resolves Certificate & Checks Accredited Bundle (ATAB)",
         protocol: "DNS CERT / LDAP + DirectTrust ATAB",
         description:
-          "The {{careOrg.label}}'s HISP obtains the recipient's X.509 public encryption certificate (via DNS CERT or LDAP, depending on the Direct profile) and validates its trust chain against the **DirectTrust Accredited Trust Anchor Bundle (ATAB)** (historical separate consumer bundles like NATE's NBB4C were retired as consumer pull shifted to FHIR and TEFCA).",
+          "The {{careOrg.label}}'s HISP obtains the recipient's X.509 public encryption certificate (via DNS CERT or LDAP, depending on the Direct profile) and validates its trust chain against the DirectTrust Accredited Trust Anchor Bundle (ATAB) (historical separate consumer bundles like NATE's NBB4C were retired as consumer pull shifted to FHIR and TEFCA).",
         facts: [
           { label: "Trust Anchor", value: "DirectTrust Accredited Bundle (ATAB)" },
           { label: "Cert Discovery", value: "DNS CERT or LDAP (profile-dependent)" },
@@ -74,7 +74,7 @@
         title: "Wrapped, Encrypted Summary Pushed to Consumer HISP",
         protocol: "SMTP + STARTTLS (Port 25) + S/MIME",
         description:
-          "The Provider HISP wraps the inner `message/rfc822` payload (protecting `Subject` and inner headers per Direct AS v1.2+), signs and encrypts it with S/MIME, and relays it server-to-server over **SMTP + STARTTLS (Port 25)** to the Consumer HISP.",
+          "The Provider HISP wraps the inner `message/rfc822` payload (protecting `Subject` and inner headers per Direct AS v1.2+), signs and encrypts it with S/MIME, and relays it server-to-server over SMTP + STARTTLS (Port 25) to the Consumer HISP.",
         facts: [
           { label: "Hop", value: "Provider HISP → Consumer HISP" },
           { label: "MX Transport", value: "SMTP + STARTTLS (Port 25 server relay)" },
@@ -124,7 +124,7 @@
         title: "Patient Can Forward Records to Another Care Team",
         protocol: "Consumer → Provider Direct Push",
         description:
-          "From an accredited personal Direct address, a patient (or family caregiver) can also forward a C-CDA or Advance Directive to **{{careOrg.label}}** over the ATAB trust community—though in practice most patients use portals, FHIR apps, or TEFCA IAS.",
+          "From an accredited personal Direct address, a patient (or family caregiver) can also forward a C-CDA or Advance Directive to {{careOrg.label}} over the ATAB trust community—though in practice most patients use portals, FHIR apps, or TEFCA IAS.",
         facts: [
           { label: "Direction", value: "Patient PHR → {{careOrg.label}} Intake" },
           { label: "Trust Community", value: "DirectTrust Accredited Bundle (ATAB)" },
@@ -152,7 +152,7 @@
         title: "Identity via Provider's Patient-Facing Authentication",
         protocol: "Portal Auth (MFA where enabled)",
         description:
-          "For VDT pushes out of {{careOrg.label}}, no external CSP proofing is required—the organization vetted the patient when provisioning **{{careOrg.patientPortalName}}**. Portal login (with MFA where configured) authorizes the outbound transmission.",
+          "For VDT pushes out of {{careOrg.label}}, no external CSP proofing is required—the organization vetted the patient when provisioning {{careOrg.patientPortalName}}. Portal login (with MFA where configured) authorizes the outbound transmission.",
         facts: [
           { label: "Identity Mechanism", value: "Provider Patient Portal Authentication" },
           { label: "Identity Proofing", value: "Handled at clinic/hospital registration" },
@@ -176,7 +176,7 @@
         title: "DirectTrust Accredited Trust Anchor Bundle (ATAB)",
         protocol: "PKCS#7 ATAB (Legacy NBB4C Retired)",
         description:
-          "DirectTrust maintains one primary production trust bundle—the **Accredited Trust Anchor Bundle (ATAB)**—covering accredited HISPs, CAs, and RAs (including accredited consumer-facing HISPs). Legacy consumer bundles like **NATE's NBB4C** were retired as consumer access moved toward FHIR and TEFCA.",
+          "DirectTrust maintains one primary production trust bundle—the Accredited Trust Anchor Bundle (ATAB)—covering accredited HISPs, CAs, and RAs (including accredited consumer-facing HISPs). Legacy consumer bundles like NATE's NBB4C were retired as consumer access moved toward FHIR and TEFCA.",
         facts: [
           { label: "Production Bundle", value: "Accredited Trust Anchor Bundle (ATAB)" },
           { label: "Legacy Note", value: "NATE NBB4C consumer bundle retired" },
@@ -278,7 +278,7 @@
         title: "Address Discovery: Portal Entry vs. DirectTrust Aggregated Directory",
         protocol: "Portal VDT / Aggregated Directory",
         description:
-          "Because personal addresses stay private, the patient enters their Direct address inside **{{careOrg.patientPortalName}}**. When forwarding records *to* a provider, they can look up **{{careOrg.label}}** in the **DirectTrust Aggregated Directory**, which combines address data contributed through accredited HISPs.",
+          "Because personal addresses stay private, the patient enters their Direct address inside {{careOrg.patientPortalName}}. When forwarding records *to* a provider, they can look up {{careOrg.label}} in the DirectTrust Aggregated Directory, which combines address data contributed through accredited HISPs.",
         facts: [
           { label: "To Patient", value: "Patient enters own Direct address in portal" },
           { label: "To Provider", value: "Lookup via DirectTrust Aggregated Directory" },
@@ -358,7 +358,7 @@
         title: "Patient Verifies Identity Under TEFCA IAS Requirements",
         protocol: "IAS XP SOP v3.0 (NIST IAL2 / AAL2)",
         description:
-          "Inside a TEFCA Individual Access Services (IAS) app, the IAS Provider verifies the individual's identity in accordance with **IAS XP SOP v3.0**—using a **Credential Service Provider (CSP)** accredited by an RCE-designated **CSP Approval Organization (CSPAO, e.g., Kantara or DirectTrust)** at **NIST SP 800-63-3 IAL2 + AAL2**. Exact token claims vary by CSP implementation.",
+          "Inside a TEFCA Individual Access Services (IAS) app, the IAS Provider verifies the individual's identity in accordance with IAS XP SOP v3.0—using a Credential Service Provider (CSP) accredited by an RCE-designated CSP Approval Organization (CSPAO, e.g., Kantara or DirectTrust) at NIST SP 800-63-3 IAL2 + AAL2. Exact token claims vary by CSP implementation.",
         facts: [
           { label: "Identity Standard", value: "NIST SP 800-63-3 IAL2 (IAS XP SOP v3.0)" },
           { label: "Session Auth", value: "NIST SP 800-63-3 AAL2 (MFA / Passkey)" },
@@ -383,7 +383,7 @@
         title: "IAS App Submits `T-IAS` Request to Its Initiating QHIN",
         protocol: "IHE ITI-40 SAML XP=T-IAS",
         description:
-          "The IAS Provider constructs a **`T-IAS`** request (TEFCA XP OID `2.16.840.1.113883.3.7204.1.5.2.1`) carrying verified patient demographics and identity-proofing evidence, then sends it to its Initiating QHIN, which consults **RCE Directory** routing information.",
+          "The IAS Provider constructs a `T-IAS` request (TEFCA XP OID `2.16.840.1.113883.3.7204.1.5.2.1`) carrying verified patient demographics and identity-proofing evidence, then sends it to its Initiating QHIN, which consults RCE Directory routing information.",
         facts: [
           { label: "Exchange Purpose", value: "T-IAS (Fee-Free for Qualifying Requests)" },
           { label: "XP Code OID", value: "2.16.840.1.113883.3.7204.1.5.2.1" },
@@ -408,7 +408,7 @@
         title: "Responding Node Validates IAS Listing & Identity Evidence",
         protocol: "TEFCA mTLS + Policy & CSP Proof Check",
         description:
-          "Over mutual TLS, the Responding QHIN/Node verifies the IAS Provider's authorized entry in the RCE Directory and validates the accompanying identity-proofing evidence. For qualifying requests, a TEFCA-connected **{{careOrg.label}}** is contractually required to respond, subject to SOP §4.5 legal exceptions.",
+          "Over mutual TLS, the Responding QHIN/Node verifies the IAS Provider's authorized entry in the RCE Directory and validates the accompanying identity-proofing evidence. For qualifying requests, a TEFCA-connected {{careOrg.label}} is contractually required to respond, subject to SOP §4.5 legal exceptions.",
         facts: [
           { label: "Transport", value: "QHIN-to-QHIN Mutual TLS (TEFCA PKI)" },
           { label: "Identity Check", value: "Validate CSP token / IAS proof (JWKS)" },
@@ -442,7 +442,7 @@
         title: "Local MPI Matches Demographics & Retrieves Clinical Records",
         protocol: "IHE ITI-55 -> ITI-38/39 or Facilitated FHIR",
         description:
-          "The Responding QHIN or participating organization queries its local MPI/RLS using verified demographics to locate **{{careOrg.label}}**'s patient record. Where match confidence satisfies local policy and no §4.5 legal exception applies, it releases C-CDA documents or Facilitated FHIR resources.",
+          "The Responding QHIN or participating organization queries its local MPI/RLS using verified demographics to locate {{careOrg.label}}'s patient record. Where match confidence satisfies local policy and no §4.5 legal exception applies, it releases C-CDA documents or Facilitated FHIR resources.",
         facts: [
           { label: "Source Org", value: "{{careOrg.label}} (if TEFCA-connected)" },
           { label: "Matching", value: "Local MPI policy (false negatives still occur)" },
@@ -495,7 +495,7 @@
         title: "Identity Proofing Under TEFCA IAS SOP via Accredited CSP",
         protocol: "NIST SP 800-63-3 IAL2 (CSPAO)",
         description:
-          "Under **IAS XP SOP v3.0**, IAS Providers must verify individual identity at **NIST SP 800-63-3 IAL2**—via a Credential Service Provider (CSP) accredited through an RCE-designated **CSP Approval Organization (CSPAO, e.g., Kantara or DirectTrust)**.",
+          "Under IAS XP SOP v3.0, IAS Providers must verify individual identity at NIST SP 800-63-3 IAL2—via a Credential Service Provider (CSP) accredited through an RCE-designated CSP Approval Organization (CSPAO, e.g., Kantara or DirectTrust).",
         facts: [
           { label: "Assurance Level", value: "NIST SP 800-63-3 IAL2 (IAS SOP v3.0)" },
           { label: "Accreditation", value: "CSPs vetted by RCE-designated CSPAOs" },
@@ -520,7 +520,7 @@
         title: "NIST AAL2 MFA & TEFCA IAS SOP Consumer Privacy Duties",
         protocol: "NIST 800-63-3 AAL2 + IAS Provider SOP v2.1",
         description:
-          "Ongoing logins require **NIST AAL2** authentication. Even when a consumer IAS app is not a HIPAA Covered Entity, the **IAS Provider Requirements SOP v2.1** contractually binds the IAS Provider to plain-language privacy disclosures, explicit individual consent, security safeguards, and individual deletion rights.",
+          "Ongoing logins require NIST AAL2 authentication. Even when a consumer IAS app is not a HIPAA Covered Entity, the IAS Provider Requirements SOP v2.1 contractually binds the IAS Provider to plain-language privacy disclosures, explicit individual consent, security safeguards, and individual deletion rights.",
         facts: [
           { label: "Session Auth", value: "NIST SP 800-63-3 AAL2 (MFA / Passkey)" },
           { label: "Non-HIPAA Guard", value: "IAS SOP enforces contractual privacy duties" },
@@ -545,7 +545,7 @@
         title: "TEFCA PKI Mutual TLS & Responding Node Verification",
         protocol: "RCE PKI mTLS + Identity Verification",
         description:
-          "Between QHINs, TEFCA enforces **Mutual TLS (mTLS)** using the TEFCA PKI plus `T-IAS` exchange purpose assertions. Responding Nodes verify the IAS Provider's directory authorization and validate the accompanying identity-proofing evidence.",
+          "Between QHINs, TEFCA enforces Mutual TLS (mTLS) using the TEFCA PKI plus `T-IAS` exchange purpose assertions. Responding Nodes verify the IAS Provider's directory authorization and validate the accompanying identity-proofing evidence.",
         facts: [
           { label: "Transport", value: "Mutual TLS (TEFCA PKI)" },
           { label: "XP Code", value: "T-IAS (OID 2.16.840.1.113883.3.7204.1.5.2.1)" },
@@ -570,7 +570,7 @@
         title: "Contractual T-IAS Response Duty & Audit Records",
         protocol: "Common Agreement v2.1 + FHIR AuditEvent",
         description:
-          "Once directory status and identity evidence pass validation, a TEFCA-connected **{{careOrg.label}}** is **contractually required** under Common Agreement v2.1 to respond fee-free to qualifying requests—subject to SOP §4.5 legal exceptions—while maintaining ATNA / FHIR `AuditEvent` records.",
+          "Once directory status and identity evidence pass validation, a TEFCA-connected {{careOrg.label}} is contractually required under Common Agreement v2.1 to respond fee-free to qualifying requests—subject to SOP §4.5 legal exceptions—while maintaining ATNA / FHIR `AuditEvent` records.",
         facts: [
           { label: "Policy Gate", value: "RCE Directory confirms IAS authorization" },
           { label: "Contractual Duty", value: "Fee-free response to qualifying T-IAS" },
@@ -597,7 +597,7 @@
         title: "RCE Directory Lists Authorized IAS Provider Nodes",
         protocol: "RCE Directory Service (FHIR R4)",
         description:
-          "Before a consumer app submits `T-IAS` queries, its QHIN verifies IAS SOP compliance and publishes the required FHIR `Organization` and `Endpoint` Node entry into the **RCE Directory Service** with `T-IAS` authorization encoded as a standard FHIR extension.",
+          "Before a consumer app submits `T-IAS` queries, its QHIN verifies IAS SOP compliance and publishes the required FHIR `Organization` and `Endpoint` Node entry into the RCE Directory Service with `T-IAS` authorization encoded as a standard FHIR extension.",
         facts: [
           { label: "Directory Scope", value: "Required TEFCA Node & endpoint entries" },
           { label: "Entry Type", value: "FHIR Organization (IAS Provider Node)" },
@@ -622,7 +622,7 @@
         title: "Initiating QHIN Routes Across Participating Designated QHINs",
         protocol: "RCE Directory Routing Info",
         description:
-          "Using RCE Directory Service entries distributed to QHINs, the Initiating QHIN routes the request to one or more appropriate responding **Designated QHINs** and Nodes—covering participating Acute, Ambulatory, and LTPAC organizations without requiring the patient to log into every separate portal.",
+          "Using RCE Directory Service entries distributed to QHINs, the Initiating QHIN routes the request to one or more appropriate responding Designated QHINs and Nodes—covering participating Acute, Ambulatory, and LTPAC organizations without requiring the patient to log into every separate portal.",
         facts: [
           { label: "Routing Scope", value: "Targeted or multi-QHIN via RCE Directory" },
           { label: "LTPAC & Amb.", value: "Reachable when onboarded as Subparticipants" },
@@ -647,7 +647,7 @@
         title: "Local MPI / RLS Correlates Patient Demographics",
         protocol: "IHE ITI-55 XCPD / Local MPI",
         description:
-          "TEFCA does not build a centralized patient database. Each Responding QHIN or participating organization runs its own **MPI / RLS** to match demographics against local MRNs—though incomplete records, name changes, and false positives/negatives remain real-world challenges.",
+          "TEFCA does not build a centralized patient database. Each Responding QHIN or participating organization runs its own MPI / RLS to match demographics against local MRNs—though incomplete records, name changes, and false positives/negatives remain real-world challenges.",
         facts: [
           { label: "Patient Index", value: "Distributed local MPI / RLS (no central DB)" },
           { label: "Demographics", value: "Name, DOB, address, administrative sex, etc." },
@@ -672,7 +672,7 @@
         title: "RCE Directory Also Lists Facilitated FHIR Service Base URLs",
         protocol: "TEFCA QTF v2.1 Facilitated FHIR SOP v2.0",
         description:
-          "Under **QTF v2.1 / Facilitated FHIR SOP v2.0** (mandating HL7 FAST Security / SSRAA IG 1.1.0 by Q1 2027), the RCE Directory lists participating FHIR R4 `Endpoint` service base URLs (`{{careOrg.fhirEndpoint}}`) so IAS apps can transition from C-CDA document exchange to discrete US Core FHIR queries where supported.",
+          "Under QTF v2.1 / Facilitated FHIR SOP v2.0 (mandating HL7 FAST Security / SSRAA IG 1.1.0 by Q1 2027), the RCE Directory lists participating FHIR R4 `Endpoint` service base URLs (`{{careOrg.fhirEndpoint}}`) so IAS apps can transition from C-CDA document exchange to discrete US Core FHIR queries where supported.",
         facts: [
           { label: "Document Path", value: "QHIN-brokered IHE XCPD / XCA" },
           { label: "API Path", value: "Facilitated FHIR via RCE Dir base URL" },
@@ -702,7 +702,7 @@
         title: "Patient Selects {{careOrg.label}} & App Discovers Auth Metadata",
         protocol: "Service Base URL + .well-known",
         description:
-          "Inside a consumer app (illustrative examples: Apple Health Records, CommonHealth), the patient selects **{{careOrg.label}}**. Where the organization uses ONC `45 CFR §170.315(g)(10)` certified API technology, the app resolves its published FHIR R4 service base URL and calls `/.well-known/smart-configuration`.",
+          "Inside a consumer app (illustrative examples: Apple Health Records, CommonHealth), the patient selects {{careOrg.label}}. Where the organization uses ONC `45 CFR §170.315(g)(10)` certified API technology, the app resolves its published FHIR R4 service base URL and calls `/.well-known/smart-configuration`.",
         facts: [
           { label: "Consumer App", value: "SMART Standalone Patient App (illustrative)" },
           { label: "Service Base URL", value: "{{careOrg.fhirEndpoint}}" },
@@ -736,7 +736,7 @@
         title: "OAuth 2.0 + PKCE Redirect to Patient-Facing Authentication",
         protocol: "OAuth 2.0 Auth Code + PKCE (RFC 7636)",
         description:
-          "The app opens a system browser redirected to **{{careOrg.patientPortalName}}** with a PKCE `code_challenge`. The patient signs in through the provider's patient-facing authentication experience (or delegates login via an optional `idp` hint under emerging **UDAP Tiered OAuth**)—so the app never sees the password.",
+          "The app opens a system browser redirected to {{careOrg.patientPortalName}} with a PKCE `code_challenge`. The patient signs in through the provider's patient-facing authentication experience (or delegates login via an optional `idp` hint under emerging UDAP Tiered OAuth)—so the app never sees the password.",
         facts: [
           { label: "Authentication", value: "{{careOrg.patientPortalName}} Login" },
           { label: "Why No External IAL2", value: "Portal account already linked to local MRN" },
@@ -761,7 +761,7 @@
         title: "Patient Authorizes Supported Scopes & Receives Tokens",
         protocol: "SMART App Launch v2",
         description:
-          "The authorization server presents an authorization experience and grants supported scopes (such as `patient/*.rs` read/search scopes) according to its policy and the patient's consent. Under ONC `45 CFR §170.315(g)(10)`, certified servers issue refresh tokens valid for **at least 3 months** to confidential apps and native apps capable of securing one.",
+          "The authorization server presents an authorization experience and grants supported scopes (such as `patient/*.rs` read/search scopes) according to its policy and the patient's consent. Under ONC `45 CFR §170.315(g)(10)`, certified servers issue refresh tokens valid for at least 3 months to confidential apps and native apps capable of securing one.",
         facts: [
           { label: "Scope Syntax", value: "patient/<Resource>.rs (read & search)" },
           { label: "Authorization", value: "Subject to server policy & patient consent" },
@@ -786,7 +786,7 @@
         title: "Consumer App Pulls Discrete US Core / USCDI Clinical Resources",
         protocol: "HTTPS (Modern TLS) + FHIR R4",
         description:
-          "With the patient-scoped Bearer token, the app calls **{{careOrg.label}}**'s FHIR R4 service base URL over HTTPS to retrieve discrete clinical resources profiled by **US Core** for **USCDI** data classes (note: Claims / EOBs via CARIN Blue Button come separately from **health plan payer** APIs under CMS rules, not provider EHRs).",
+          "With the patient-scoped Bearer token, the app calls {{careOrg.label}}'s FHIR R4 service base URL over HTTPS to retrieve discrete clinical resources profiled by US Core for USCDI data classes (note: Claims / EOBs via CARIN Blue Button come separately from health plan payer APIs under CMS rules, not provider EHRs).",
         facts: [
           { label: "Transport", value: "RESTful HTTPS (no HISP mail relay)" },
           { label: "Compartment Guard", value: "Server enforces single-patient access (403)" },
@@ -839,7 +839,7 @@
         title: "Identity: Provider Portal Auth vs. Emerging UDAP Tiered OAuth",
         protocol: "Portal Auth / UDAP Tiered OAuth",
         description:
-          "Most ONC `§170.315(g)(10)` patient flows rely on the provider's patient-facing authentication (**{{careOrg.patientPortalName}}**). In emerging **UDAP Tiered OAuth**, an app can pass an `idp` URI hint so the authorization server checks `{idp}/.well-known/udap` and delegates login to a trusted external IdP.",
+          "Most ONC `§170.315(g)(10)` patient flows rely on the provider's patient-facing authentication ({{careOrg.patientPortalName}}). In emerging UDAP Tiered OAuth, an app can pass an `idp` URI hint so the authorization server checks `{idp}/.well-known/udap` and delegates login to a trusted external IdP.",
         facts: [
           { label: "Common Today", value: "Provider Patient Portal Authentication" },
           { label: "Tiered OAuth", value: "Emerging `idp` hint → /.well-known/udap" },
@@ -864,7 +864,7 @@
         title: "OAuth 2.0 Authorization Code + PKCE (`S256`) Protection",
         protocol: "RFC 7636 PKCE + Modern TLS",
         description:
-          "Because public mobile apps cannot safely store static client secrets, SMART App Launch v2 mandates **PKCE (`S256`)** over HTTPS using a modern TLS configuration: the app commits to a SHA-256 hash up front and proves possession of the verifier at the token endpoint.",
+          "Because public mobile apps cannot safely store static client secrets, SMART App Launch v2 mandates PKCE (`S256`) over HTTPS using a modern TLS configuration: the app commits to a SHA-256 hash up front and proves possession of the verifier at the token endpoint.",
         facts: [
           { label: "Flow", value: "Authorization Code + PKCE (S256)" },
           { label: "Threat Mitigated", value: "Auth-code interception on mobile OS" },
@@ -949,7 +949,7 @@
         title: "Certified API Developers Publish Service Base URLs",
         protocol: "45 CFR §170.404(b)(2) / §170.315(g)(10)",
         description:
-          "Under ONC's API Maintenance of Certification (`45 CFR §170.404(b)(2)`), developers of `§170.315(g)(10)` certified API technology must publicly publish applicable FHIR R4 service base URLs (surfaced via **CHPL** and monitored by **ONC Lantern**). Note that LTPAC facilities were excluded from HITECH and have no `g(10)` mandate.",
+          "Under ONC's API Maintenance of Certification (`45 CFR §170.404(b)(2)`), developers of `§170.315(g)(10)` certified API technology must publicly publish applicable FHIR R4 service base URLs (surfaced via CHPL and monitored by ONC Lantern). Note that LTPAC facilities were excluded from HITECH and have no `g(10)` mandate.",
         facts: [
           { label: "Published By", value: "Certified API developers (via CHPL)" },
           { label: "Monitoring", value: "ONC Lantern tracks public FHIR base URLs" },
@@ -974,7 +974,7 @@
         title: "Consumer Apps Aggregate Lists (CHPL / Lantern / Brand Lists)",
         protocol: "SMART Patient Access Brands",
         description:
-          "Consumer apps combine developer-published service base URL lists, **CHPL / ONC Lantern**, **SMART Patient Access Brands**, CMS NPPES, and emerging **HL7 FAST NDH** directories to power their provider search experience.",
+          "Consumer apps combine developer-published service base URL lists, CHPL / ONC Lantern, SMART Patient Access Brands, CMS NPPES, and emerging HL7 FAST NDH directories to power their provider search experience.",
         facts: [
           { label: "Sources", value: "Certified API lists, CHPL, Lantern, Brands" },
           { label: "User UX", value: "Patient searches by hospital/clinic name" },
@@ -1024,7 +1024,7 @@
         title: "Inspect `/metadata` for FHIR R4, US Core & Profile Support",
         protocol: "GET /metadata (CapabilityStatement)",
         description:
-          "The app inspects `/metadata` (`CapabilityStatement`) to verify the server's **FHIR R4** version (`4.0.1`) and supported **US Core** (for USCDI data classes) or emerging **PACIO** profiles before issuing clinical queries.",
+          "The app inspects `/metadata` (`CapabilityStatement`) to verify the server's FHIR R4 version (`4.0.1`) and supported US Core (for USCDI data classes) or emerging PACIO profiles before issuing clinical queries.",
         facts: [
           { label: "Endpoint", value: "GET {{careOrg.fhirEndpoint}}/metadata" },
           { label: "Confirms", value: "FHIR R4 + US Core (USCDI) & opt. PACIO" },

@@ -488,9 +488,9 @@
       fhirRealityStrip.classList.toggle("is-hidden", !showFhirReality);
       if (showFhirReality && fhirOrgCaveat) {
         if (state.receiverId === "ltpac") {
-          fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR &amp; LTPAC FHIR: Rare Today</strong> (no federal g(10) mandate for LTPAC; most FHIR runs via 3rd-party apps &rarr; Acute/Amb. EHRs)";
+          fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR &amp; LTPAC FHIR:</strong> Rare today (no federal g(10) mandate for LTPAC; most FHIR runs via 3rd-party apps &rarr; Acute/Amb. EHRs)";
         } else {
-          fhirOrgCaveat.innerHTML = "Direct EHR-to-EHR: <strong>Rare Today</strong> (usually mediated by a 3rd-party app / marketplace, or future TEFCA Facilitated FHIR)";
+          fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR:</strong> Rare today (usually mediated by a 3rd-party app / marketplace, or future TEFCA Facilitated FHIR)";
         }
       }
     }
@@ -1139,25 +1139,25 @@
       selector: ".network-tabs",
       prefer: "bottom",
       title: "Switch Networks or Compare",
-      body: "Step through **TEFCA / QHIN**, **FHIR APIs**, and **DirectTrust** — or open **Compare** to see how they fit together as complementary layers."
+      body: "Step through TEFCA / QHIN, FHIR APIs, and DirectTrust — or open Compare to see how they fit together as complementary layers."
     },
     {
       selector: ".toolbar",
       prefer: "bottom",
       title: "Pick Actors & Inspection Lens",
-      body: "Change **FROM / TO** across Health System, Ambulatory, LTPAC, or **Patient**, and toggle between **Data Movement**, **Trust & Security**, and **Directories**."
+      body: "Change FROM / TO across Health System, Ambulatory, LTPAC, or Patient, and toggle between Data Movement, Trust & Security, and Directories."
     },
     {
       selector: ".playback-bar",
       prefer: "top",
       title: "Animate & Click Any Node",
-      body: "Press **Play** or use `←` / `→` arrow keys to step through each hop — and click any actor box in the diagram above to inspect its real-world role."
+      body: "Press Play or use `←` / `→` arrow keys to step through each hop — and click any actor box in the diagram above to inspect its real-world role."
     },
     {
       selector: "#stepCard",
       prefer: "left",
       title: "Plain-English Steps & Wire Details",
-      body: "Read each step's clinical context here, and expand **Under the Hood** whenever you want sample tokens, S/MIME envelopes, or FHIR payloads."
+      body: "Read each step's clinical context here, and expand Under the Hood whenever you want sample tokens, S/MIME envelopes, or FHIR payloads."
     }
   ];
 
