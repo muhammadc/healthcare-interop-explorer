@@ -1667,22 +1667,23 @@ html[data-theme="dark"] .ctrl-btn--primary:hover {
 .fax-mute-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  width: 32px;
   height: 32px;
-  padding: 0 10px;
+  padding: 0;
   border-radius: 8px;
   border: 1px solid var(--border-strong);
   background: var(--bg-subtle);
   color: var(--ink-secondary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .fax-mute-btn svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .fax-mute-btn:hover {
@@ -1692,7 +1693,7 @@ html[data-theme="dark"] .ctrl-btn--primary:hover {
 
 .fax-mute-btn.is-muted {
   color: var(--ink-muted);
-  opacity: 0.8;
+  opacity: 0.72;
 }
 
 .fax-close-btn {
