@@ -37,6 +37,7 @@
   const explorerView = document.getElementById("explorerView");
   const compareView = document.getElementById("compareView");
   const stageCard = document.getElementById("stageCard");
+  const diagramContainer = document.getElementById("diagramContainer");
   const stepCard = document.getElementById("stepCard");
   const actorCard = document.getElementById("actorCard");
 
@@ -275,6 +276,11 @@
     stopPlayback();
     state.selectedNodeId = state.selectedNodeId === nodeId ? null : nodeId;
     renderExplorer();
+    if (state.selectedNodeId && window.innerWidth <= 1140) {
+      requestAnimationFrame(() => {
+        actorCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
   }
 
   function setNetwork(netId, animate = true) {
@@ -340,11 +346,13 @@
   /* ---------- Rendering ---------- */
   function renderStepRail(steps) {
     stepRail.innerHTML = "";
+    let activeBtn = null;
     steps.forEach((st, idx) => {
       const btn = document.createElement("button");
-      btn.className = `step-pip${idx === state.stepIndex ? " is-active" : ""}${idx < state.stepIndex ? " is-done" : ""}`;
+      const isActive = idx === state.stepIndex;
+      btn.className = `step-pip${isActive ? " is-active" : ""}${idx < state.stepIndex ? " is-done" : ""}`;
       btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", String(idx === state.stepIndex));
+      btn.setAttribute("aria-selected", String(isActive));
       btn.innerHTML = `
         <span class="step-pip-bar"></span>
         <span class="step-pip-num">Step ${idx + 1}</span>
@@ -357,7 +365,13 @@
         renderExplorer();
       });
       stepRail.appendChild(btn);
+      if (isActive) activeBtn = btn;
     });
+
+    if (activeBtn && stepRail.scrollWidth > stepRail.clientWidth) {
+      const targetLeft = activeBtn.offsetLeft - (stepRail.clientWidth - activeBtn.offsetWidth) / 2;
+      stepRail.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+    }
   }
 
   function renderActorPanel(network, ctx) {
@@ -495,6 +509,25 @@
       theme: state.theme,
       formatLabel: (str) => interpolate(str, ctx)
     });
+
+    panDiagramToActiveStep(network, step, mirrorX);
+  }
+
+  function panDiagramToActiveStep(network, step, mirrorX) {
+    if (!diagramContainer || diagramContainer.scrollWidth <= diagramContainer.clientWidth + 4) return;
+    const activeIds = step && step.activeNodes ? step.activeNodes : [];
+    if (!activeIds.length) return;
+
+    const activeCoords = network.nodes
+      .filter((n) => activeIds.includes(n.id))
+      .map((n) => (mirrorX ? 980 - n.x : n.x));
+    if (!activeCoords.length) return;
+
+    const avgX = activeCoords.reduce((sum, x) => sum + x, 0) / activeCoords.length;
+    const ratio = avgX / 980;
+    const maxScroll = diagramContainer.scrollWidth - diagramContainer.clientWidth;
+    const targetLeft = Math.max(0, Math.min(maxScroll, ratio * diagramContainer.scrollWidth - diagramContainer.clientWidth / 2));
+    diagramContainer.scrollTo({ left: targetLeft, behavior: "smooth" });
   }
 
   function renderCompareView() {
