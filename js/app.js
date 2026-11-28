@@ -46,7 +46,6 @@
   const actorCard = document.getElementById("actorCard");
 
   const brandTitle = document.getElementById("brandTitle");
-  const brandSubtitle = document.getElementById("brandSubtitle");
   const modeSlider = document.getElementById("modeSlider");
   const modeBasicBtn = document.getElementById("modeBasicBtn");
   const modeAdvancedBtn = document.getElementById("modeAdvancedBtn");
@@ -54,7 +53,6 @@
   const themeToggleBtn = document.getElementById("themeToggleBtn");
   const themeMoonIcon = document.getElementById("themeMoonIcon");
   const themeSunIcon = document.getElementById("themeSunIcon");
-  const themeToggleLabel = document.getElementById("themeToggleLabel");
 
   const netTabs = document.querySelectorAll(".net-tab");
   const lensBtns = document.querySelectorAll(".lens-btn");
@@ -152,7 +150,6 @@
   const ADV_CHROME = {
     docTitle: document.title,
     brandTitle: brandTitle ? brandTitle.textContent : "",
-    brandSubtitle: brandSubtitle ? brandSubtitle.textContent : "",
     tabs: Object.fromEntries(
       Array.from(netTabs).map((btn) => [
         btn.dataset.net,
@@ -337,15 +334,12 @@
       ? "Health Record Sharing Explorer — Plain-English Guide"
       : ADV_CHROME.docTitle;
     if (brandTitle) brandTitle.textContent = ui.brandTitle;
-    if (brandSubtitle) brandSubtitle.textContent = ui.brandSubtitle;
 
     netTabs.forEach((btn) => {
       const t = ui.tabs[btn.dataset.net];
       if (!t) return;
       const strongEl = btn.querySelector("strong");
-      const smallEl = btn.querySelector("small");
       if (strongEl) strongEl.textContent = t.title;
-      if (smallEl) smallEl.textContent = t.sub;
     });
 
     [senderSelect, receiverSelect].forEach((sel) => {
@@ -400,14 +394,18 @@
   }
 
   /* ---------- Theme ---------- */
+  function syncThemeButton(isDark) {
+    themeMoonIcon.classList.toggle("is-hidden", isDark);
+    themeSunIcon.classList.toggle("is-hidden", !isDark);
+    const label = isDark ? "Switch to Light Mode" : "Switch to Dark Mode";
+    themeToggleBtn.setAttribute("aria-label", label);
+    themeToggleBtn.setAttribute("title", label);
+  }
+
   function applyTheme(theme, persist = true) {
     state.theme = theme === "dark" ? "dark" : "light";
     rootHtml.setAttribute("data-theme", state.theme);
-    const isDark = state.theme === "dark";
-    themeMoonIcon.classList.toggle("is-hidden", isDark);
-    themeSunIcon.classList.toggle("is-hidden", !isDark);
-    themeToggleLabel.textContent = isDark ? "Light" : "Dark";
-    themeToggleBtn.setAttribute("aria-label", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
+    syncThemeButton(state.theme === "dark");
 
     if (persist) {
       try { localStorage.setItem(THEME_STORAGE_KEY, state.theme); } catch (_) {}
@@ -424,10 +422,7 @@
     } catch (_) {}
     state.theme = initial;
     rootHtml.setAttribute("data-theme", state.theme);
-    const isDark = state.theme === "dark";
-    themeMoonIcon.classList.toggle("is-hidden", isDark);
-    themeSunIcon.classList.toggle("is-hidden", !isDark);
-    themeToggleLabel.textContent = isDark ? "Light" : "Dark";
+    syncThemeButton(state.theme === "dark");
   }
 
   /* ---------- Helpers ---------- */

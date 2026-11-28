@@ -27,70 +27,46 @@
             <path d="M11.2 12.8L17.2 10.1M11.2 15.2L17.2 17.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
           </svg>
         </div>
-        <div class="brand-text">
-          <h1 id="brandTitle">Healthcare Interop Explorer</h1>
-          <p id="brandSubtitle">How clinical data, trust &amp; directories work across TEFCA, FHIR &amp; DirectTrust</p>
-        </div>
+        <h1 id="brandTitle">Healthcare Interop Explorer</h1>
       </div>
 
-      <div class="topbar-right">
+      <nav class="network-tabs" role="tablist" aria-label="Interoperability Networks">
+        <button class="net-tab is-active" data-net="tefca" role="tab" aria-selected="true">
+          <span class="net-dot net-dot--tefca"></span>
+          <strong>TEFCA / QHIN</strong>
+        </button>
+        <button class="net-tab" data-net="fhir" role="tab" aria-selected="false">
+          <span class="net-dot net-dot--fhir"></span>
+          <strong>FHIR APIs</strong>
+        </button>
+        <button class="net-tab" data-net="direct" role="tab" aria-selected="false">
+          <span class="net-dot net-dot--direct"></span>
+          <strong>DirectTrust</strong>
+        </button>
+        <button class="net-tab net-tab--compare" data-net="compare" role="tab" aria-selected="false">
+          <span class="net-dot net-dot--compare"></span>
+          <strong>Compare</strong>
+        </button>
+      </nav>
+
+      <div class="utility-actions">
         <div class="mode-slider" id="modeSlider" role="group" aria-label="Explanation Level" data-mode="basic" title="Switch between Basic (plain English) and Advanced (technical) view">
           <span class="mode-slider-thumb" aria-hidden="true"></span>
           <button type="button" class="mode-slider-btn is-active" id="modeBasicBtn" data-mode="basic" aria-pressed="true">Basic</button>
           <button type="button" class="mode-slider-btn" id="modeAdvancedBtn" data-mode="advanced" aria-pressed="false">Advanced</button>
         </div>
 
-        <nav class="network-tabs" role="tablist" aria-label="Interoperability Networks">
-          <button class="net-tab is-active" data-net="tefca" role="tab" aria-selected="true">
-            <span class="net-dot net-dot--tefca"></span>
-            <span class="net-tab-label">
-              <strong>TEFCA / QHIN</strong>
-              <small>National Fabric</small>
-            </span>
-          </button>
-          <button class="net-tab" data-net="fhir" role="tab" aria-selected="false">
-            <span class="net-dot net-dot--fhir"></span>
-            <span class="net-tab-label">
-              <strong>FHIR APIs</strong>
-              <small>App-to-EHR REST</small>
-            </span>
-          </button>
-          <button class="net-tab" data-net="direct" role="tab" aria-selected="false">
-            <span class="net-dot net-dot--direct"></span>
-            <span class="net-tab-label">
-              <strong>DirectTrust</strong>
-              <small>Secure Push</small>
-            </span>
-          </button>
-          <button class="net-tab net-tab--compare" data-net="compare" role="tab" aria-selected="false">
-            <span class="net-dot net-dot--compare"></span>
-            <span class="net-tab-label">
-              <strong>Compare</strong>
-              <small>How They Fit</small>
-            </span>
-          </button>
-        </nav>
+        <span class="topbar-divider" aria-hidden="true"></span>
 
-        <div class="utility-actions">
-          <button id="faxEasterEggBtn" class="fax-btn" title="Try Legacy Fax Exchange (14.4 kbps)" aria-label="Legacy Fax">
-            <svg viewBox="0 0 20 20" fill="none">
-              <rect x="3" y="8" width="14" height="8" rx="1.6" stroke="currentColor" stroke-width="1.6"/>
-              <path d="M6 8V4.2A1.2 1.2 0 0 1 7.2 3h5.6A1.2 1.2 0 0 1 14 4.2V8M6.5 12h2M10.5 12h3M6.5 14h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            </svg>
-            <span>Fax</span>
-          </button>
-
-          <button id="themeToggleBtn" class="theme-toggle" title="Toggle Dark / Light Mode" aria-label="Toggle Dark Mode">
-            <svg id="themeMoonIcon" viewBox="0 0 20 20" fill="none">
-              <path d="M16.2 12.3A6.5 6.5 0 0 1 7.7 3.8a6.5 6.5 0 1 0 8.5 8.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <svg id="themeSunIcon" class="is-hidden" viewBox="0 0 20 20" fill="none">
-              <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.7" />
-              <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-            </svg>
-            <span id="themeToggleLabel">Dark</span>
-          </button>
-        </div>
+        <button id="themeToggleBtn" class="theme-toggle" title="Switch to Dark Mode" aria-label="Switch to Dark Mode">
+          <svg id="themeMoonIcon" viewBox="0 0 20 20" fill="none">
+            <path d="M16.2 12.3A6.5 6.5 0 0 1 7.7 3.8a6.5 6.5 0 1 0 8.5 8.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <svg id="themeSunIcon" class="is-hidden" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.7" />
+            <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -557,8 +533,11 @@
       </div>
     </div>
 
-    <!-- Subtle Floating [about] Trigger (bottom-right) -->
-    <button id="aboutTriggerBtn" class="about-fab" aria-label="About this project">[about]</button>
+    <!-- Subtle Floating Bottom-Right Triggers ([fax] + [about]) -->
+    <div class="corner-fabs">
+      <button id="faxEasterEggBtn" class="corner-fab corner-fab--fax" title="Try Legacy Fax Exchange (14.4 kbps)" aria-label="Legacy Fax">[fax]</button>
+      <button id="aboutTriggerBtn" class="corner-fab" aria-label="About this project">[about]</button>
+    </div>
 
     <!-- About Modal -->
     <div id="aboutModal" class="about-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
