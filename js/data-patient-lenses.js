@@ -460,6 +460,14 @@
           badge: "Schema-Valid (Redacted)",
           code: `<?xml version="1.0" encoding="UTF-8"?>\n<xdsb:RetrieveDocumentSetResponse xmlns:xdsb="urn:ihe:iti:xds-b:2007"\n                                    xmlns:rs="urn:oasis:names:tc:ebxml-regrep:xsd:rs:3.0">\n  <rs:RegistryResponse status="urn:oasis:names:tc:ebxml-regrep:ResponseStatusType:Success"/>\n  <xdsb:DocumentResponse>\n    <xdsb:HomeCommunityId>urn:oid:{{careOrg.oid}}</xdsb:HomeCommunityId>\n    <xdsb:RepositoryUniqueId>{{careOrg.oid}}.1</xdsb:RepositoryUniqueId>\n    <xdsb:DocumentUniqueId>1.2.840.114350.1.13.9901</xdsb:DocumentUniqueId>\n    <xdsb:mimeType>text/xml</xdsb:mimeType>\n    <xdsb:Document>PD94bWwgdmVyc2lvbj0iMS4wIj8+... [Base64 C-CDA R2.1]</xdsb:Document>\n  </xdsb:DocumentResponse>\n</xdsb:RetrieveDocumentSetResponse>`,
           caption: "Even if the patient never activated a portal at this facility, TEFCA IAS can locate records—subject to demographic matching accuracy and legal exceptions."
+        },
+        failureMode: {
+          title: "Patient `T-IAS` Demographic Mismatch / Failed Patient Match (`NF`)",
+          symptom: "The patient's CSP-verified government ID carries a current legal name or new residential address, while {{careOrg.label}}'s legacy EHR still lists a maiden name, nickname, typo, or prior address—causing the responding MPI to return `NF` (zero records found) even though the patient's chart exists.",
+          owner: "IAS Provider App UX & Responding Organization HIM / Registration",
+          format: "HL7 v3 PRPA_IN201306UV02 (XCPD `NF` Zero-Match on T-IAS)",
+          artifact: `<?xml version="1.0" encoding="UTF-8"?>\n<PRPA_IN201306UV02 xmlns="urn:hl7-org:v3" ITSVersion="XML_1.0">\n  <id root="2.16.840.1.113883.3.1001.88" extension="tias-mpi-nf-20261127"/>\n  <acknowledgement>\n    <typeCode code="AA"/>\n    <acknowledgementDetail typeCode="I">\n      <code code="NO_MATCH_BELOW_THRESHOLD"/>\n      <text>Zero high-confidence match at {{careOrg.label}} (verified legal surname/address differs from historical EHR registration)</text>\n    </acknowledgementDetail>\n  </acknowledgement>\n  <controlActProcess classCode="CACT" moodCode="EVN">\n    <queryAck>\n      <queryResponseCode code="NF"/>\n      <resultTotalQuantity value="0"/>\n    </queryAck>\n  </controlActProcess>\n</PRPA_IN201306UV02>`,
+          remediation: "Allow IAS apps to supply verified prior names/addresses where permitted by IAS SOP v3.0, guide patients to connect via the provider's `§170.315(g)(10)` FHIR portal OAuth fallback when TEFCA matching returns `NF`, and update registration demographics at the source clinic."
         }
       },
       {
