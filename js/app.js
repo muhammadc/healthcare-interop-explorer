@@ -10,13 +10,16 @@
 (function () {
   const { CARE_SETTINGS, getScenario } = window.INTEROP_SCENARIOS;
   const { NETWORKS, COMPARISON } = window.INTEROP_NETWORKS;
+  const BASIC = window.INTEROP_BASIC || null;
   const { DiagramController } = window.InteropDiagram;
 
   const THEME_STORAGE_KEY = "interop-explorer-theme";
   const TOUR_STORAGE_KEY = "interop-explorer-tour-seen";
+  const MODE_STORAGE_KEY = "interop-explorer-mode";
 
   const state = {
-    networkId: "tefca", // "tefca" | "fhir" | "direct" | "compare"
+    viewMode: "basic",   // "basic" | "advanced"
+    networkId: "tefca",  // "tefca" | "fhir" | "direct" | "compare"
     lens: "data",        // "data" | "trust" | "directory"
     stepIndex: 0,
     senderId: "health_system",
@@ -42,6 +45,12 @@
   const stepCard = document.getElementById("stepCard");
   const actorCard = document.getElementById("actorCard");
 
+  const brandTitle = document.getElementById("brandTitle");
+  const brandSubtitle = document.getElementById("brandSubtitle");
+  const modeSlider = document.getElementById("modeSlider");
+  const modeBasicBtn = document.getElementById("modeBasicBtn");
+  const modeAdvancedBtn = document.getElementById("modeAdvancedBtn");
+
   const themeToggleBtn = document.getElementById("themeToggleBtn");
   const themeMoonIcon = document.getElementById("themeMoonIcon");
   const themeSunIcon = document.getElementById("themeSunIcon");
@@ -63,13 +72,21 @@
   const patientSupportPill = document.getElementById("patientSupportPill");
   const patientSupportText = document.getElementById("patientSupportText");
   const patientSupportCta = document.getElementById("patientSupportCta");
+  const legendData = document.getElementById("legendData");
+  const legendTrust = document.getElementById("legendTrust");
+  const legendDir = document.getElementById("legendDir");
+  const stageHintDesktop = document.getElementById("stageHintDesktop");
+  const stageHintMobile = document.getElementById("stageHintMobile");
 
   const patientSpecStrip = document.getElementById("patientSpecStrip");
   const pSpecModel = document.getElementById("pSpecModel");
+  const pSpecIdentityLabel = document.getElementById("pSpecIdentityLabel");
   const pSpecIdentity = document.getElementById("pSpecIdentity");
+  const pSpecCredentialLabel = document.getElementById("pSpecCredentialLabel");
   const pSpecCredential = document.getElementById("pSpecCredential");
 
   const fhirRealityStrip = document.getElementById("fhirRealityStrip");
+  const fhirRealityPrimary = document.getElementById("fhirRealityPrimary");
   const fhirOrgCaveat = document.getElementById("fhirOrgCaveat");
 
   const stepRail = document.getElementById("stepRail");
@@ -89,6 +106,7 @@
   const settingCalloutTitle = document.getElementById("settingCalloutTitle");
   const settingCalloutBody = document.getElementById("settingCalloutBody");
 
+  const wireDrawer = document.getElementById("wireDrawer");
   const wireFormat = document.getElementById("wireFormat");
   const wireLabel = document.getElementById("wireLabel");
   const wireBadge = document.getElementById("wireBadge");
@@ -110,9 +128,73 @@
   const actorDesc = document.getElementById("actorDesc");
   const actorMeta = document.getElementById("actorMeta");
 
+  const compareHeroKicker = document.getElementById("compareHeroKicker");
+  const compareHeroTitle = document.getElementById("compareHeroTitle");
+  const compareHeroBody = document.getElementById("compareHeroBody");
+  const togetherGrid = document.getElementById("togetherGrid");
+  const pacingBar = document.getElementById("pacingBar");
   const compareTable = document.getElementById("compareTable");
+  const maturityHeadTitle = document.getElementById("maturityHeadTitle");
+  const maturityHeadSub = document.getElementById("maturityHeadSub");
   const maturityTable = document.getElementById("maturityTable");
+  const careFitHeading = document.getElementById("careFitHeading");
   const careFitGrid = document.getElementById("careFitGrid");
+  const nuanceHeadTitle = document.getElementById("nuanceHeadTitle");
+  const nuanceHeadSub = document.getElementById("nuanceHeadSub");
+  const nuanceGrid = document.getElementById("nuanceGrid");
+  const resourcesSection = document.getElementById("resourcesSection");
+  const basicAdvancedCta = document.getElementById("basicAdvancedCta");
+  const basicCtaTitle = document.getElementById("basicCtaTitle");
+  const basicCtaBody = document.getElementById("basicCtaBody");
+  const switchToAdvancedBtn = document.getElementById("switchToAdvancedBtn");
+
+  // Snapshot original Advanced chrome & Compare HTML for instant lossless toggling
+  const ADV_CHROME = {
+    docTitle: document.title,
+    brandTitle: brandTitle ? brandTitle.textContent : "",
+    brandSubtitle: brandSubtitle ? brandSubtitle.textContent : "",
+    tabs: Object.fromEntries(
+      Array.from(netTabs).map((btn) => [
+        btn.dataset.net,
+        {
+          title: btn.querySelector("strong") ? btn.querySelector("strong").textContent : "",
+          sub: btn.querySelector("small") ? btn.querySelector("small").textContent : ""
+        }
+      ])
+    ),
+    actors: Object.fromEntries(
+      Array.from(senderSelect.options).map((opt) => [opt.value, opt.textContent])
+    ),
+    lenses: Object.fromEntries(
+      Array.from(lensBtns).map((btn) => [
+        btn.dataset.lens,
+        btn.querySelector("span") ? btn.querySelector("span").textContent : ""
+      ])
+    ),
+    legend: {
+      data: legendData ? legendData.textContent : "Data",
+      trust: legendTrust ? legendTrust.textContent : "Trust",
+      directory: legendDir ? legendDir.textContent : "Directory"
+    },
+    stageHintDesktop: stageHintDesktop ? stageHintDesktop.textContent : "",
+    stageHintMobile: stageHintMobile ? stageHintMobile.textContent : "",
+    fhirRealityPrimaryHtml: fhirRealityPrimary ? fhirRealityPrimary.innerHTML : "",
+    faxJump: {}
+  };
+
+  const ADV_COMPARE = {
+    heroKicker: compareHeroKicker ? compareHeroKicker.textContent : "",
+    heroTitle: compareHeroTitle ? compareHeroTitle.textContent : "",
+    heroBody: compareHeroBody ? compareHeroBody.textContent : "",
+    togetherHtml: togetherGrid ? togetherGrid.innerHTML : "",
+    pacingHtml: pacingBar ? pacingBar.innerHTML : "",
+    maturityTitle: maturityHeadTitle ? maturityHeadTitle.textContent : "",
+    maturitySub: maturityHeadSub ? maturityHeadSub.textContent : "",
+    careFitHeading: careFitHeading ? careFitHeading.textContent : "",
+    nuanceTitle: nuanceHeadTitle ? nuanceHeadTitle.textContent : "",
+    nuanceSub: nuanceHeadSub ? nuanceHeadSub.textContent : "",
+    nuanceHtml: nuanceGrid ? nuanceGrid.innerHTML : ""
+  };
 
   // Fax Easter Egg Modal
   const faxEasterEggBtn = document.getElementById("faxEasterEggBtn");
@@ -126,6 +208,9 @@
   const faxSoundOnIcon = document.getElementById("faxSoundOnIcon");
   const faxSoundOffIcon = document.getElementById("faxSoundOffIcon");
   const faxJumpBtns = document.querySelectorAll(".fax-jump");
+  faxJumpBtns.forEach((btn) => {
+    ADV_CHROME.faxJump[btn.dataset.jump] = btn.textContent;
+  });
 
   // About Modal
   const aboutTriggerBtn = document.getElementById("aboutTriggerBtn");
@@ -152,6 +237,167 @@
     document.getElementById("interopSvg"),
     handleNodeSelect
   );
+
+  /* ---------- Basic / Advanced View Mode ---------- */
+  const basicNetworkCache = {};
+
+  function isBasicMode() {
+    return state.viewMode === "basic" && Boolean(BASIC);
+  }
+
+  function buildBasicNetwork(netId) {
+    if (basicNetworkCache[netId]) return basicNetworkCache[netId];
+    const adv = NETWORKS[netId];
+    const bNet = BASIC && BASIC.NETWORKS ? BASIC.NETWORKS[netId] : null;
+    if (!adv || !bNet) return adv;
+
+    const mergeStepList = (advSteps, bSteps) =>
+      advSteps.map((s, idx) => {
+        const bs = bSteps && bSteps[idx] ? bSteps[idx] : {};
+        const mergedEdges = (s.activeEdges || []).map((ae, eIdx) => ({
+          ...ae,
+          label: bs.edgeLabels && bs.edgeLabels[eIdx] != null ? bs.edgeLabels[eIdx] : ae.label
+        }));
+        return {
+          ...s,
+          shortLabel: bs.shortLabel || s.shortLabel,
+          protocol: bs.protocol || s.protocol,
+          title: bs.title || s.title,
+          description: bs.description || s.description,
+          facts: bs.facts || s.facts,
+          activeEdges: mergedEdges,
+          nodeStamps: bs.nodeStamps || {},
+          wire: null,
+          failureMode: null
+        };
+      });
+
+    const mergeLenses = (advLensMap, bLensMap) => {
+      const out = {};
+      for (const lensKey of Object.keys(advLensMap || {})) {
+        out[lensKey] = mergeStepList(advLensMap[lensKey], bLensMap ? bLensMap[lensKey] : null);
+      }
+      return out;
+    };
+
+    const mergedNodeOverrides = {};
+    const advOv = (adv.patientAccess && adv.patientAccess.nodeOverrides) || {};
+    const bOv = (bNet.patientAccess && bNet.patientAccess.nodeOverrides) || {};
+    for (const k of new Set([...Object.keys(advOv), ...Object.keys(bOv)])) {
+      mergedNodeOverrides[k] = { ...(advOv[k] || {}), ...(bOv[k] || {}) };
+    }
+
+    const merged = {
+      ...adv,
+      chip: bNet.chip || adv.chip,
+      peerMeshChips: bNet.peerMeshChips || null,
+      lanes: adv.lanes.map((lane, i) => ({
+        ...lane,
+        label: bNet.lanes && bNet.lanes[i] ? bNet.lanes[i] : lane.label
+      })),
+      edges: adv.edges.map((edge) => {
+        const key = `${edge.from}->${edge.to}`;
+        const basicLbl = bNet.baseEdgeLabels && bNet.baseEdgeLabels[key];
+        return basicLbl ? { ...edge, baseLabel: basicLbl } : edge;
+      }),
+      nodes: adv.nodes.map((node) => {
+        const bn = bNet.nodes && bNet.nodes[node.id];
+        return bn ? { ...node, ...bn } : node;
+      }),
+      patientAccess: adv.patientAccess
+        ? {
+            ...adv.patientAccess,
+            ...(bNet.patientAccess || {}),
+            nodeOverrides: mergedNodeOverrides
+          }
+        : null,
+      lenses: mergeLenses(adv.lenses, bNet.lenses),
+      patientLenses: mergeLenses(adv.patientLenses, bNet.patientLenses)
+    };
+
+    basicNetworkCache[netId] = merged;
+    return merged;
+  }
+
+  function applyViewModeChrome() {
+    const basic = isBasicMode();
+    appShell.setAttribute("data-mode", state.viewMode);
+    if (modeSlider) modeSlider.setAttribute("data-mode", state.viewMode);
+    if (modeBasicBtn) {
+      modeBasicBtn.classList.toggle("is-active", basic);
+      modeBasicBtn.setAttribute("aria-pressed", String(basic));
+    }
+    if (modeAdvancedBtn) {
+      modeAdvancedBtn.classList.toggle("is-active", !basic);
+      modeAdvancedBtn.setAttribute("aria-pressed", String(!basic));
+    }
+
+    const ui = basic ? BASIC.UI : ADV_CHROME;
+    document.title = basic
+      ? "Health Record Sharing Explorer — Plain-English Guide"
+      : ADV_CHROME.docTitle;
+    if (brandTitle) brandTitle.textContent = ui.brandTitle;
+    if (brandSubtitle) brandSubtitle.textContent = ui.brandSubtitle;
+
+    netTabs.forEach((btn) => {
+      const t = ui.tabs[btn.dataset.net];
+      if (!t) return;
+      const strongEl = btn.querySelector("strong");
+      const smallEl = btn.querySelector("small");
+      if (strongEl) strongEl.textContent = t.title;
+      if (smallEl) smallEl.textContent = t.sub;
+    });
+
+    [senderSelect, receiverSelect].forEach((sel) => {
+      Array.from(sel.options).forEach((opt) => {
+        if (ui.actors[opt.value]) opt.textContent = ui.actors[opt.value];
+      });
+    });
+
+    lensBtns.forEach((btn) => {
+      const span = btn.querySelector("span");
+      if (span && ui.lenses[btn.dataset.lens]) span.textContent = ui.lenses[btn.dataset.lens];
+    });
+
+    if (legendData) legendData.textContent = ui.legend.data;
+    if (legendTrust) legendTrust.textContent = ui.legend.trust;
+    if (legendDir) legendDir.textContent = ui.legend.directory;
+    if (stageHintDesktop) stageHintDesktop.textContent = ui.stageHintDesktop;
+    if (stageHintMobile) stageHintMobile.textContent = ui.stageHintMobile;
+    if (pSpecIdentityLabel) pSpecIdentityLabel.textContent = basic ? "ID Check:" : "Identity:";
+    if (pSpecCredentialLabel) pSpecCredentialLabel.textContent = basic ? "Sign-In:" : "Credential:";
+
+    faxJumpBtns.forEach((btn) => {
+      const lbl = ui.faxJump && ui.faxJump[btn.dataset.jump];
+      if (lbl) btn.textContent = lbl;
+    });
+  }
+
+  function setViewMode(mode, persist = true, animate = true) {
+    const next = mode === "advanced" ? "advanced" : "basic";
+    state.viewMode = next;
+    if (persist) {
+      try { localStorage.setItem(MODE_STORAGE_KEY, state.viewMode); } catch (_) {}
+    }
+    applyViewModeChrome();
+    if (state.networkId === "compare") {
+      renderCompareView();
+    } else {
+      renderExplorer();
+      if (animate) flashContentUpdate();
+    }
+    if (state.tourActive) renderTourStep();
+  }
+
+  function initViewMode() {
+    let initial = "basic";
+    try {
+      const saved = localStorage.getItem(MODE_STORAGE_KEY);
+      if (saved === "basic" || saved === "advanced") initial = saved;
+    } catch (_) {}
+    state.viewMode = initial;
+    applyViewModeChrome();
+  }
 
   /* ---------- Theme ---------- */
   function applyTheme(theme, persist = true) {
@@ -189,10 +435,18 @@
     return state.senderId === "patient" || state.receiverId === "patient";
   }
 
+  function getActorProfile(actorId) {
+    const base = CARE_SETTINGS[actorId];
+    if (isBasicMode() && BASIC.ACTORS && BASIC.ACTORS[actorId]) {
+      return { ...base, ...BASIC.ACTORS[actorId] };
+    }
+    return base;
+  }
+
   function getCareOrgProfile() {
-    if (state.senderId === "patient") return CARE_SETTINGS[state.receiverId];
-    if (state.receiverId === "patient") return CARE_SETTINGS[state.senderId];
-    return CARE_SETTINGS[state.receiverId];
+    if (state.senderId === "patient") return getActorProfile(state.receiverId);
+    if (state.receiverId === "patient") return getActorProfile(state.senderId);
+    return getActorProfile(state.receiverId);
   }
 
   function flashContentUpdate() {
@@ -233,15 +487,18 @@
   }
 
   function getContext() {
-    const sender = CARE_SETTINGS[state.senderId];
-    const receiver = CARE_SETTINGS[state.receiverId];
+    const sender = getActorProfile(state.senderId);
+    const receiver = getActorProfile(state.receiverId);
     const careOrg = getCareOrgProfile();
-    const scenario = getScenario(state.senderId, state.receiverId);
+    const scenario = isBasicMode()
+      ? BASIC.getScenario(state.senderId, state.receiverId)
+      : getScenario(state.senderId, state.receiverId);
     return { sender, receiver, careOrg, scenario };
   }
 
   function getCurrentNetwork() {
-    return NETWORKS[state.networkId] || NETWORKS.direct;
+    const netId = NETWORKS[state.networkId] ? state.networkId : "direct";
+    return isBasicMode() ? buildBasicNetwork(netId) : NETWORKS[netId];
   }
 
   function getCurrentSteps() {
@@ -398,6 +655,7 @@
       return;
     }
 
+    const basic = isBasicMode();
     const patientFlow = isPatientInvolved();
     const overrides = patientFlow && network.patientAccess ? network.patientAccess.nodeOverrides || {} : {};
     const node = network.nodes.find((n) => n.id === state.selectedNodeId);
@@ -414,27 +672,27 @@
     const metaEntries = { ...(ov.meta || node.meta) };
 
     if (patientFlow && node.dynamicRole === "receiver") {
-      title = `${ctx.careOrg.label} (Clinical Data Source)`;
+      title = basic ? `${ctx.careOrg.label} (Record Source)` : `${ctx.careOrg.label} (Clinical Data Source)`;
       subtitle = `${ctx.careOrg.subLabel} • ${ctx.careOrg.edgeSystem}`;
       desc = `${ctx.careOrg.patientAccessNote[network.id]} ${ctx.careOrg.onboardingReality}`;
-      metaEntries["Common Systems"] = ctx.careOrg.edgeExamples;
-      metaEntries["Patient Portal"] = ctx.careOrg.patientPortalName;
+      metaEntries[basic ? "Typical Software" : "Common Systems"] = ctx.careOrg.edgeExamples;
+      metaEntries[basic ? "Patient Website" : "Patient Portal"] = ctx.careOrg.patientPortalName;
     } else if (!patientFlow && node.dynamicRole === "sender") {
       title = network.id === "fhir"
-        ? `${ctx.sender.label} (via 3rd-Party App / Point Solution)`
+        ? (basic ? `${ctx.sender.label} (Using a Health App)` : `${ctx.sender.label} (via 3rd-Party App / Point Solution)`)
         : `${ctx.sender.label} (Sender)`;
       subtitle = `${ctx.sender.subLabel} • ${ctx.sender.edgeSystem}`;
       desc = `${node.desc} ${ctx.sender.onboardingReality}`;
-      metaEntries["Common Systems"] = ctx.sender.edgeExamples;
-      metaEntries["Network Fit"] = ctx.sender.capabilities[network.id];
+      metaEntries[basic ? "Typical Software" : "Common Systems"] = ctx.sender.edgeExamples;
+      metaEntries[basic ? "How It Fits" : "Network Fit"] = ctx.sender.capabilities[network.id];
     } else if (!patientFlow && node.dynamicRole === "receiver") {
       title = network.id === "fhir"
-        ? `${ctx.receiver.label} (Source EHR)`
+        ? (basic ? `${ctx.receiver.label} (Source System)` : `${ctx.receiver.label} (Source EHR)`)
         : `${ctx.receiver.label} (Receiver)`;
       subtitle = `${ctx.receiver.subLabel} • ${ctx.receiver.edgeSystem}`;
       desc = `${node.desc} ${ctx.receiver.onboardingReality}`;
-      metaEntries["Common Systems"] = ctx.receiver.edgeExamples;
-      metaEntries["Network Fit"] = ctx.receiver.capabilities[network.id];
+      metaEntries[basic ? "Typical Software" : "Common Systems"] = ctx.receiver.edgeExamples;
+      metaEntries[basic ? "How It Fits" : "Network Fit"] = ctx.receiver.capabilities[network.id];
     }
 
     actorLayerPill.textContent = node.layer;
@@ -455,6 +713,7 @@
   }
 
   function renderExplorer() {
+    const basic = isBasicMode();
     const network = getCurrentNetwork();
     const steps = getCurrentSteps();
     if (state.stepIndex >= steps.length) state.stepIndex = 0;
@@ -486,11 +745,22 @@
     if (fhirRealityStrip) {
       const showFhirReality = network.id === "fhir" && !patientFlow;
       fhirRealityStrip.classList.toggle("is-hidden", !showFhirReality);
-      if (showFhirReality && fhirOrgCaveat) {
-        if (state.receiverId === "ltpac") {
-          fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR &amp; LTPAC FHIR:</strong> Rare today (no federal g(10) mandate for LTPAC; most FHIR runs via 3rd-party apps &rarr; Acute/Amb. EHRs)";
-        } else {
-          fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR:</strong> Rare today (usually mediated by a 3rd-party app / marketplace, or future TEFCA Facilitated FHIR)";
+      if (showFhirReality) {
+        if (fhirRealityPrimary) {
+          fhirRealityPrimary.innerHTML = basic
+            ? `<strong>How Health Apps Work:</strong> Outside health apps connect to a clinic's record system`
+            : ADV_CHROME.fhirRealityPrimaryHtml;
+        }
+        if (fhirOrgCaveat) {
+          if (basic) {
+            fhirOrgCaveat.innerHTML = state.receiverId === "ltpac"
+              ? "<strong>Rehab &amp; Nursing Homes:</strong> Rarely offer app connections yet — they mostly rely on Secure Health Email"
+              : "<strong>Hospital-to-Doctor App Links:</strong> Still rare today — most sharing uses an outside app or the National Network";
+          } else if (state.receiverId === "ltpac") {
+            fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR &amp; LTPAC FHIR:</strong> Rare today (no federal g(10) mandate for LTPAC; most FHIR runs via 3rd-party apps &rarr; Acute/Amb. EHRs)";
+          } else {
+            fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR:</strong> Rare today (usually mediated by a 3rd-party app / marketplace, or future TEFCA Facilitated FHIR)";
+          }
         }
       }
     }
@@ -514,26 +784,34 @@
 
     const noteKey = network.id === "direct" ? "directNote" : network.id === "tefca" ? "tefcaNote" : "fhirNote";
     settingCalloutTitle.textContent = network.id === "fhir" && !patientFlow
-      ? `${ctx.sender.shortLabel} (via 3rd-Party App) → ${ctx.receiver.shortLabel} EHR`
+      ? (basic
+          ? `${ctx.sender.shortLabel} (via Health App) → ${ctx.receiver.shortLabel}`
+          : `${ctx.sender.shortLabel} (via 3rd-Party App) → ${ctx.receiver.shortLabel} EHR`)
       : `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel}`;
     settingCalloutBody.textContent = ctx.scenario[noteKey];
 
-    // Collapsible Under-the-Hood Wire Preview
-    if (step.wire) {
-      wireFormat.textContent = step.wire.format;
-      wireLabel.textContent = step.wire.label;
-      if (wireBadge) {
-        const badgeText = step.wire.badge || "Illustrative";
-        wireBadge.textContent = badgeText;
-        wireBadge.classList.toggle("is-valid", badgeText.toLowerCase().includes("schema-valid"));
+    // Collapsible Under-the-Hood Wire Preview (Advanced mode only)
+    if (wireDrawer) {
+      if (!basic && step.wire) {
+        wireDrawer.classList.remove("is-hidden");
+        wireFormat.textContent = step.wire.format;
+        wireLabel.textContent = step.wire.label;
+        if (wireBadge) {
+          const badgeText = step.wire.badge || "Illustrative";
+          wireBadge.textContent = badgeText;
+          wireBadge.classList.toggle("is-valid", badgeText.toLowerCase().includes("schema-valid"));
+        }
+        wireCode.textContent = interpolate(step.wire.code, ctx);
+        wireCaption.innerHTML = formatInlineRichText(interpolate(step.wire.caption, ctx));
+      } else {
+        wireDrawer.classList.add("is-hidden");
+        wireDrawer.open = false;
       }
-      wireCode.textContent = interpolate(step.wire.code, ctx);
-      wireCaption.innerHTML = formatInlineRichText(interpolate(step.wire.caption, ctx));
     }
 
-    // Collapsible Real-World Failure Mode Drawer
+    // Collapsible Real-World Failure Mode Drawer (Advanced mode only)
     if (failureDrawer) {
-      if (step.failureMode) {
+      if (!basic && step.failureMode) {
         const fm = step.failureMode;
         failureDrawer.classList.remove("is-hidden");
         failureDrawer.open = false;
@@ -557,6 +835,7 @@
     diagram.render({
       network,
       isPatientFlow: patientFlow,
+      isBasicMode: basic,
       isFailureMode: false,
       mirrorX,
       step,
@@ -590,9 +869,10 @@
 
   function renderMaturityBadge(cell) {
     const level = (cell && cell.level) || "Vendor-Gated";
-    const cls = level.startsWith("Ubiquitous")
+    const tone = cell && cell.tone;
+    const cls = tone === "ubiquitous" || level.startsWith("Ubiquitous")
       ? "maturity-pill--ubiquitous"
-      : level.startsWith("Vendor")
+      : tone === "vendor" || level.startsWith("Vendor")
         ? "maturity-pill--vendor"
         : "maturity-pill--emerging";
     return `
@@ -602,17 +882,95 @@
   }
 
   function renderCompareView() {
+    const basic = isBasicMode();
+    const cmp = basic ? BASIC.COMPARISON : COMPARISON;
+
+    if (basic) {
+      if (compareHeroKicker) compareHeroKicker.textContent = cmp.hero.kicker;
+      if (compareHeroTitle) compareHeroTitle.textContent = cmp.hero.title;
+      if (compareHeroBody) compareHeroBody.textContent = cmp.hero.body;
+
+      if (togetherGrid) {
+        togetherGrid.innerHTML = cmp.togetherCards
+          .map(
+            (card) => `
+          <article class="together-card together-card--${card.mod}">
+            <span class="together-tag">${escapeHtml(card.tag)}</span>
+            <h3>${escapeHtml(card.title)}</h3>
+            <p>${escapeHtml(card.body)}</p>
+          </article>
+        `
+          )
+          .join("");
+      }
+
+      if (pacingBar) {
+        pacingBar.innerHTML = `
+          <strong>${escapeHtml(cmp.pacingBar.lead)}</strong>
+          ${cmp.pacingBar.items.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}
+        `;
+      }
+
+      if (maturityHeadTitle) maturityHeadTitle.textContent = cmp.maturityHead.title;
+      if (maturityHeadSub) maturityHeadSub.textContent = cmp.maturityHead.subtitle;
+      if (careFitHeading) careFitHeading.textContent = cmp.careFitHead;
+
+      if (nuanceHeadTitle) nuanceHeadTitle.textContent = cmp.nuanceHead.title;
+      if (nuanceHeadSub) nuanceHeadSub.textContent = cmp.nuanceHead.subtitle;
+      if (nuanceGrid) {
+        nuanceGrid.innerHTML = cmp.nuanceCards
+          .map(
+            (card) => `
+          <article class="care-fit-card">
+            <h4>${escapeHtml(card.title)}</h4>
+            <p class="care-sub">${escapeHtml(card.sub)}</p>
+            <ul class="care-fit-list">
+              ${card.bullets.map((b) => `<li>${b}</li>`).join("")}
+            </ul>
+          </article>
+        `
+          )
+          .join("");
+      }
+
+      if (resourcesSection) resourcesSection.classList.add("is-hidden");
+      if (basicAdvancedCta) {
+        basicAdvancedCta.classList.remove("is-hidden");
+        if (basicCtaTitle) basicCtaTitle.textContent = cmp.advancedCta.title;
+        if (basicCtaBody) basicCtaBody.textContent = cmp.advancedCta.body;
+        if (switchToAdvancedBtn) switchToAdvancedBtn.textContent = cmp.advancedCta.buttonLabel;
+      }
+    } else {
+      if (compareHeroKicker) compareHeroKicker.textContent = ADV_COMPARE.heroKicker;
+      if (compareHeroTitle) compareHeroTitle.textContent = ADV_COMPARE.heroTitle;
+      if (compareHeroBody) compareHeroBody.textContent = ADV_COMPARE.heroBody;
+      if (togetherGrid) togetherGrid.innerHTML = ADV_COMPARE.togetherHtml;
+      if (pacingBar) pacingBar.innerHTML = ADV_COMPARE.pacingHtml;
+      if (maturityHeadTitle) maturityHeadTitle.textContent = ADV_COMPARE.maturityTitle;
+      if (maturityHeadSub) maturityHeadSub.textContent = ADV_COMPARE.maturitySub;
+      if (careFitHeading) careFitHeading.textContent = ADV_COMPARE.careFitHeading;
+      if (nuanceHeadTitle) nuanceHeadTitle.textContent = ADV_COMPARE.nuanceTitle;
+      if (nuanceHeadSub) nuanceHeadSub.textContent = ADV_COMPARE.nuanceSub;
+      if (nuanceGrid) nuanceGrid.innerHTML = ADV_COMPARE.nuanceHtml;
+      if (resourcesSection) resourcesSection.classList.remove("is-hidden");
+      if (basicAdvancedCta) basicAdvancedCta.classList.add("is-hidden");
+    }
+
+    const th = basic
+      ? cmp.tableHeaders
+      : { dimension: "Capability Dimension", tefca: "TEFCA / QHIN", fhir: "FHIR APIs", direct: "DirectTrust" };
+
     compareTable.innerHTML = `
       <thead>
         <tr>
-          <th>Capability Dimension</th>
-          <th><span class="th-badge"><i class="net-dot net-dot--tefca"></i>TEFCA / QHIN</span></th>
-          <th><span class="th-badge"><i class="net-dot net-dot--fhir"></i>FHIR APIs</span></th>
-          <th><span class="th-badge"><i class="net-dot net-dot--direct"></i>DirectTrust</span></th>
+          <th>${escapeHtml(th.dimension)}</th>
+          <th><span class="th-badge"><i class="net-dot net-dot--tefca"></i>${escapeHtml(th.tefca)}</span></th>
+          <th><span class="th-badge"><i class="net-dot net-dot--fhir"></i>${escapeHtml(th.fhir)}</span></th>
+          <th><span class="th-badge"><i class="net-dot net-dot--direct"></i>${escapeHtml(th.direct)}</span></th>
         </tr>
       </thead>
       <tbody>
-        ${COMPARISON.rows
+        ${cmp.rows
           .map(
             (r) => `
           <tr>
@@ -627,18 +985,21 @@
       </tbody>
     `;
 
-    if (maturityTable && COMPARISON.maturityMatrix) {
+    if (maturityTable && cmp.maturityMatrix) {
+      const mth = basic
+        ? cmp.maturityHeaders
+        : { actor: "Actor / Care Setting", tefca: "TEFCA / QHIN", fhir: "FHIR APIs", direct: "DirectTrust" };
       maturityTable.innerHTML = `
         <thead>
           <tr>
-            <th>Actor / Care Setting</th>
-            <th><span class="th-badge"><i class="net-dot net-dot--tefca"></i>TEFCA / QHIN</span></th>
-            <th><span class="th-badge"><i class="net-dot net-dot--fhir"></i>FHIR APIs</span></th>
-            <th><span class="th-badge"><i class="net-dot net-dot--direct"></i>DirectTrust</span></th>
+            <th>${escapeHtml(mth.actor)}</th>
+            <th><span class="th-badge"><i class="net-dot net-dot--tefca"></i>${escapeHtml(mth.tefca)}</span></th>
+            <th><span class="th-badge"><i class="net-dot net-dot--fhir"></i>${escapeHtml(mth.fhir)}</span></th>
+            <th><span class="th-badge"><i class="net-dot net-dot--direct"></i>${escapeHtml(mth.direct)}</span></th>
           </tr>
         </thead>
         <tbody>
-          ${COMPARISON.maturityMatrix
+          ${cmp.maturityMatrix
             .map(
               (row) => `
             <tr>
@@ -654,12 +1015,12 @@
       `;
     }
 
-    careFitGrid.innerHTML = COMPARISON.careSettings
+    careFitGrid.innerHTML = cmp.careSettings
       .map(
         (cs) => `
       <article class="care-fit-card">
         <h4>${cs.title}</h4>
-        <p class="care-sub">${cs.sub}</p>
+        <p class="care-sub">${cs.subtitle || cs.sub}</p>
         <ul class="care-fit-list">
           ${cs.bullets.map((b) => `<li>${b}</li>`).join("")}
         </ul>
@@ -1133,8 +1494,31 @@
     else updatePlaybackUI();
   });
 
+  if (modeBasicBtn) {
+    modeBasicBtn.addEventListener("click", () => {
+      if (state.viewMode !== "basic") setViewMode("basic", true, true);
+    });
+  }
+  if (modeAdvancedBtn) {
+    modeAdvancedBtn.addEventListener("click", () => {
+      if (state.viewMode !== "advanced") setViewMode("advanced", true, true);
+    });
+  }
+  if (switchToAdvancedBtn) {
+    switchToAdvancedBtn.addEventListener("click", () => {
+      setViewMode("advanced", true, true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
   /* ---------- One-Time First-Load Orientation Tour ---------- */
-  const TOUR_STEPS = [
+  const ADV_TOUR_STEPS = [
+    {
+      selector: "#modeSlider",
+      prefer: "bottom",
+      title: "Switch Between Basic & Advanced",
+      body: "You are in Advanced view with practitioner specs and wire payloads. Slide to Basic anytime for a plain-English, jargon-free walkthrough."
+    },
     {
       selector: ".network-tabs",
       prefer: "bottom",
@@ -1148,18 +1532,18 @@
       body: "Change FROM / TO across Health System, Ambulatory, LTPAC, or Patient, and toggle between Data Movement, Trust & Security, and Directories."
     },
     {
-      selector: ".playback-bar",
-      prefer: "top",
-      title: "Animate & Click Any Node",
-      body: "Press Play or use `←` / `→` arrow keys to step through each hop — and click any actor box in the diagram above to inspect its real-world role."
-    },
-    {
       selector: "#stepCard",
       prefer: "left",
       title: "Plain-English Steps & Wire Details",
-      body: "Read each step's clinical context here, and expand Under the Hood whenever you want sample tokens, S/MIME envelopes, or FHIR payloads."
+      body: "Read each step's clinical context here, and expand Under the Hood or Real-World Failure Mode whenever you want schema-valid wire payloads."
     }
   ];
+
+  function getTourSteps() {
+    return isBasicMode() && BASIC && BASIC.UI && BASIC.UI.tourSteps
+      ? BASIC.UI.tourSteps
+      : ADV_TOUR_STEPS;
+  }
 
   function hasSeenTour() {
     try {
@@ -1177,7 +1561,8 @@
 
   function positionTourStep() {
     if (!state.tourActive) return;
-    const step = TOUR_STEPS[state.tourIndex];
+    const steps = getTourSteps();
+    const step = steps[state.tourIndex];
     const target = step ? document.querySelector(step.selector) : null;
     if (!target) return;
 
@@ -1240,19 +1625,20 @@
   }
 
   function renderTourStep() {
-    const step = TOUR_STEPS[state.tourIndex];
+    const steps = getTourSteps();
+    const step = steps[state.tourIndex];
     if (!step) return;
 
-    tourStepBadge.textContent = `Quick Tour • ${state.tourIndex + 1} of ${TOUR_STEPS.length}`;
+    tourStepBadge.textContent = `Quick Tour • ${state.tourIndex + 1} of ${steps.length}`;
     tourTitle.textContent = step.title;
     tourBody.innerHTML = formatInlineRichText(step.body);
 
-    tourDots.innerHTML = TOUR_STEPS.map(
+    tourDots.innerHTML = steps.map(
       (_, idx) => `<span class="tour-dot${idx === state.tourIndex ? " is-active" : ""}"></span>`
     ).join("");
 
     const isFirst = state.tourIndex === 0;
-    const isLast = state.tourIndex === TOUR_STEPS.length - 1;
+    const isLast = state.tourIndex === steps.length - 1;
     tourBackBtn.classList.toggle("is-hidden", isFirst);
     tourSkipBtn.classList.toggle("is-hidden", isLast);
     tourNextBtn.textContent = isLast ? "Start Exploring" : "Next →";
@@ -1302,9 +1688,10 @@
   }
 
   function advanceTour(delta) {
+    const steps = getTourSteps();
     const next = state.tourIndex + delta;
     if (next < 0) return;
-    if (next >= TOUR_STEPS.length) {
+    if (next >= steps.length) {
       closeTour(true);
       return;
     }
@@ -1363,14 +1750,20 @@
 
   function initApp() {
     initTheme();
+    initViewMode();
     const params = new URLSearchParams(window.location.search);
     const themeParam = params.get("theme");
+    const modeParam = params.get("mode");
     const net = params.get("net");
     const lens = params.get("lens");
     const step = parseInt(params.get("step"), 10);
     const sender = params.get("sender");
     const receiver = params.get("receiver");
 
+    if (modeParam === "basic" || modeParam === "advanced") {
+      state.viewMode = modeParam;
+      applyViewModeChrome();
+    }
     if (themeParam === "dark" || themeParam === "light") applyTheme(themeParam, false);
     if (sender && CARE_SETTINGS[sender]) { state.senderId = sender; senderSelect.value = sender; }
     if (receiver && CARE_SETTINGS[receiver]) { state.receiverId = receiver; receiverSelect.value = receiver; }

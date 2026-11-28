@@ -323,7 +323,7 @@ window.InteropDiagram = (function () {
       this.activePackets = [];
     }
 
-    render({ network, step, senderProfile, receiverProfile, careOrgProfile, isPatientFlow = false, isFailureMode = false, mirrorX = false, selectedNodeId, theme = "light", formatLabel = (s) => s }) {
+    render({ network, step, senderProfile, receiverProfile, careOrgProfile, isPatientFlow = false, isBasicMode = false, isFailureMode = false, mirrorX = false, selectedNodeId, theme = "light", formatLabel = (s) => s }) {
       this.stopAnimation();
       const t = THEMES[theme] || THEMES.light;
       const palette = t.flow[network.id] || t.flow.direct;
@@ -412,10 +412,11 @@ window.InteropDiagram = (function () {
           }, meshG);
         });
 
-        // Two compact peer QHIN chips representing the broader multi-QHIN network
+        // Two compact peer hub chips representing the broader multi-hub network
+        const meshLabels = network.peerMeshChips || ["Peer QHINs", "+Other QHINs"];
         [
-          { x: peerA.x, label: "Peer QHINs" },
-          { x: peerB.x, label: "+Other QHINs" }
+          { x: peerA.x, label: meshLabels[0] },
+          { x: peerB.x, label: meshLabels[1] }
         ].forEach((p) => {
           const pg = el("g", { transform: `translate(${p.x}, ${peerA.y})` }, meshG);
           el("rect", {
@@ -583,13 +584,13 @@ window.InteropDiagram = (function () {
           } else if (senderProfile) {
             displayTitle = senderProfile.label;
             displaySub = network.id === "fhir" && !isPatientFlow
-              ? "Care Team via 3rd-Party App"
+              ? (isBasicMode ? "Care Team via Health App" : "Care Team via 3rd-Party App")
               : senderProfile.subLabel;
             displayIcon = senderProfile.id;
             if (network.id === "tefca" && senderProfile.subparticipantBadge) {
               subBadgeText = senderProfile.subparticipantBadge;
             } else if (network.id === "fhir" && !isPatientFlow) {
-              subBadgeText = "Via 3rd-Party App / Point Solution";
+              subBadgeText = isBasicMode ? "Uses an Outside Health App" : "Via 3rd-Party App / Point Solution";
             }
           }
         } else if (node.dynamicRole === "receiver") {
@@ -601,7 +602,7 @@ window.InteropDiagram = (function () {
             if (network.id === "tefca" && targetProfile.subparticipantBadge) {
               subBadgeText = targetProfile.subparticipantBadge;
             } else if (network.id === "fhir" && targetProfile.id === "ltpac") {
-              subBadgeText = "No g(10) Mandate • Rare FHIR";
+              subBadgeText = isBasicMode ? "Rarely Offers App Links" : "No g(10) Mandate • Rare FHIR";
             }
           }
         }

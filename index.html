@@ -28,12 +28,18 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>Healthcare Interop Explorer</h1>
-          <p>How clinical data, trust &amp; directories work across TEFCA, FHIR &amp; DirectTrust</p>
+          <h1 id="brandTitle">Healthcare Interop Explorer</h1>
+          <p id="brandSubtitle">How clinical data, trust &amp; directories work across TEFCA, FHIR &amp; DirectTrust</p>
         </div>
       </div>
 
       <div class="topbar-right">
+        <div class="mode-slider" id="modeSlider" role="group" aria-label="Explanation Level" data-mode="basic" title="Switch between Basic (plain English) and Advanced (technical) view">
+          <span class="mode-slider-thumb" aria-hidden="true"></span>
+          <button type="button" class="mode-slider-btn is-active" id="modeBasicBtn" data-mode="basic" aria-pressed="true">Basic</button>
+          <button type="button" class="mode-slider-btn" id="modeAdvancedBtn" data-mode="advanced" aria-pressed="false">Advanced</button>
+        </div>
+
         <nav class="network-tabs" role="tablist" aria-label="Interoperability Networks">
           <button class="net-tab is-active" data-net="tefca" role="tab" aria-selected="true">
             <span class="net-dot net-dot--tefca"></span>
@@ -155,9 +161,9 @@
                 <span class="support-cta" id="patientSupportCta">Try Patient &rarr;</span>
               </button>
               <div class="stage-legend" aria-hidden="true">
-                <span class="legend-item"><i class="swatch swatch--data"></i>Data</span>
-                <span class="legend-item"><i class="swatch swatch--trust"></i>Trust</span>
-                <span class="legend-item"><i class="swatch swatch--dir"></i>Directory</span>
+                <span class="legend-item"><i class="swatch swatch--data"></i><span id="legendData">Data</span></span>
+                <span class="legend-item"><i class="swatch swatch--trust"></i><span id="legendTrust">Trust</span></span>
+                <span class="legend-item"><i class="swatch swatch--dir"></i><span id="legendDir">Directory</span></span>
               </div>
             </div>
           </div>
@@ -165,13 +171,13 @@
           <!-- Compact Single-Line Patient Identity Pill Strip (only shown when Patient is active) -->
           <div class="patient-spec-strip is-hidden" id="patientSpecStrip">
             <span class="pspec-pill"><strong id="pSpecModel">Individual Access Services</strong></span>
-            <span class="pspec-pill">Identity: <strong id="pSpecIdentity">NIST 800-63-3 IAL2 + AAL2</strong></span>
-            <span class="pspec-pill">Credential: <strong id="pSpecCredential">CSP OIDC Token + JWKS</strong></span>
+            <span class="pspec-pill"><span id="pSpecIdentityLabel">Identity:</span> <strong id="pSpecIdentity">NIST 800-63-3 IAL2 + AAL2</strong></span>
+            <span class="pspec-pill"><span id="pSpecCredentialLabel">Credential:</span> <strong id="pSpecCredential">CSP OIDC Token + JWKS</strong></span>
           </div>
 
           <!-- Compact Single-Line FHIR Reality Strip (only shown on FHIR tab in Org-to-Org mode) -->
           <div class="fhir-reality-strip is-hidden" id="fhirRealityStrip">
-            <span class="freal-pill freal-pill--primary"><strong>Real-World FHIR:</strong> 3rd-Party Apps &amp; Point Solutions &rarr; EHR</span>
+            <span class="freal-pill freal-pill--primary" id="fhirRealityPrimary"><strong>Real-World FHIR:</strong> 3rd-Party Apps &amp; Point Solutions &rarr; EHR</span>
             <span class="freal-pill" id="fhirOrgCaveat"><strong>Direct EHR-to-EHR:</strong> Rare today (usually mediated via a 3rd-party app / marketplace or future TEFCA Facilitated FHIR)</span>
           </div>
 
@@ -179,8 +185,8 @@
           <div class="diagram-container" id="diagramContainer">
             <svg id="interopSvg" viewBox="0 0 980 526" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Healthcare Interoperability Architecture Diagram"></svg>
             <div class="stage-hint">
-              <span class="stage-hint-desktop">Click any actor node to inspect its role &amp; real-world examples</span>
-              <span class="stage-hint-mobile">Swipe diagram to pan &bull; Tap any actor node to inspect</span>
+              <span class="stage-hint-desktop" id="stageHintDesktop">Click any actor node to inspect its role &amp; real-world examples</span>
+              <span class="stage-hint-mobile" id="stageHintMobile">Swipe diagram to pan &bull; Tap any actor node to inspect</span>
             </div>
           </div>
 
@@ -288,13 +294,13 @@
     <!-- Compare & Complementary Framing View -->
     <main id="compareView" class="compare-view is-hidden">
       <div class="compare-hero">
-        <span class="compare-kicker">Network Comparison</span>
-        <h2>How TEFCA, FHIR &amp; Direct Work Together</h2>
-        <p>These capabilities solve different layers of healthcare interoperability rather than competing as an &ldquo;either-or&rdquo; choice. TEFCA provides a voluntary nationwide governance and trust fabric, FHIR provides a RESTful API and data-model framework, and Direct (over the DirectTrust trust community) handles addressed store-and-forward push.</p>
+        <span class="compare-kicker" id="compareHeroKicker">Network Comparison</span>
+        <h2 id="compareHeroTitle">How TEFCA, FHIR &amp; Direct Work Together</h2>
+        <p id="compareHeroBody">These capabilities solve different layers of healthcare interoperability rather than competing as an &ldquo;either-or&rdquo; choice. TEFCA provides a voluntary nationwide governance and trust fabric, FHIR provides a RESTful API and data-model framework, and Direct (over the DirectTrust trust community) handles addressed store-and-forward push.</p>
       </div>
 
       <!-- 3 Complementary Layers Strip -->
-      <section class="together-grid" aria-label="How the Three Networks Complement Each Other">
+      <section class="together-grid" id="togetherGrid" aria-label="How the Three Networks Complement Each Other">
         <article class="together-card together-card--tefca">
           <span class="together-tag">Governed Network-of-Networks</span>
           <h3>TEFCA / QHIN</h3>
@@ -313,7 +319,7 @@
       </section>
 
       <!-- ONC Pacing Factors Note -->
-      <div class="pacing-bar">
+      <div class="pacing-bar" id="pacingBar">
         <strong>Why Legacy &amp; Modern Coexist (ONC Pacing Factors):</strong>
         <span>(1) <em>Transition costs</em> shifting network work to edge FHIR servers,</span>
         <span>(2) <em>Pull of the status quo</em> across established HL7 v2/C-CDA workflows, and</span>
@@ -327,8 +333,8 @@
       <!-- 4x3 Actor-to-Network Production Maturity Matrix -->
       <section class="maturity-section" aria-label="Production Maturity by Actor and Network">
         <div class="resources-head">
-          <h3>Real-World Production Maturity (4 Actors &times; 3 Networks)</h3>
-          <p>Eliminating false symmetry: actual production readiness varies sharply by care setting, federal mandate, and vendor enablement.</p>
+          <h3 id="maturityHeadTitle">Real-World Production Maturity (4 Actors &times; 3 Networks)</h3>
+          <p id="maturityHeadSub">Eliminating false symmetry: actual production readiness varies sharply by care setting, federal mandate, and vendor enablement.</p>
         </div>
         <div class="compare-table-wrap">
           <table class="compare-table maturity-table" id="maturityTable"></table>
@@ -336,18 +342,18 @@
       </section>
 
       <div class="care-fit-section">
-        <h3>Operational Reality by Core Actor</h3>
+        <h3 id="careFitHeading">Operational Reality by Core Actor</h3>
         <div class="care-fit-grid" id="careFitGrid"></div>
       </div>
 
       <!-- Companion Channels, Distinct Legal Frameworks & Real-World Nuances -->
-      <section class="nuance-section" aria-label="Companion Channels, Legal Frameworks and Operational Realities">
+      <section class="nuance-section" id="nuanceSection" aria-label="Companion Channels, Legal Frameworks and Operational Realities">
         <div class="resources-head">
-          <h3>Companion Channels, Legal Frameworks &amp; Operational Realities</h3>
-          <p>Important real-world context that sits alongside TEFCA, FHIR, and Direct.</p>
+          <h3 id="nuanceHeadTitle">Companion Channels, Legal Frameworks &amp; Operational Realities</h3>
+          <p id="nuanceHeadSub">Important real-world context that sits alongside TEFCA, FHIR, and Direct.</p>
         </div>
 
-        <div class="care-fit-grid">
+        <div class="care-fit-grid" id="nuanceGrid">
           <article class="care-fit-card">
             <h4>HL7 v2 &amp; Hospital ADT Event Notifications</h4>
             <p class="care-sub">The real-time channel still moving a massive share of care transitions</p>
@@ -388,8 +394,17 @@
         </div>
       </section>
 
+      <!-- Basic-mode bridge card to Advanced view -->
+      <section class="basic-advanced-cta is-hidden" id="basicAdvancedCta" aria-label="Switch to Advanced Technical View">
+        <div class="basic-cta-copy">
+          <h3 id="basicCtaTitle">Want to See How It Works Under the Hood?</h3>
+          <p id="basicCtaBody">Slide to Advanced View for official industry standards, legal rules, real-world failure modes, and technical message examples.</p>
+        </div>
+        <button type="button" class="basic-cta-btn" id="switchToAdvancedBtn">Switch to Advanced View &rarr;</button>
+      </section>
+
       <!-- Learn More & Authoritative Sources -->
-      <section class="resources-section" aria-label="Learn More and Authoritative Sources">
+      <section class="resources-section" id="resourcesSection" aria-label="Learn More and Authoritative Sources">
         <div class="resources-head">
           <h3>Learn More &amp; Authoritative Sources</h3>
           <p>Official specifications, directories, and primary references behind the flows on this site.</p>
@@ -601,7 +616,8 @@ Key Iterative Edits (Summary):
 1. UX, Mobile &amp; Easter Egg: Added Light/Dark theme, progressive-disclosure drawers, first-load orientation tour, mobile-pannable diagram, Safari favicons, and Legacy Fax 404 modal with synthesized modem audio.
 2. Patient Access &amp; Complementary Framing: Promoted Patient/Consumer to a first-class actor with 3-lens flows and symmetric SVG mirroring; framed TEFCA, FHIR, and Direct as complementary layers with authoritative references.
 3. Practitioner Spec &amp; Regulatory Audit: Rewrote all wire snippets to schema-valid FHIR R4/US Core, IHE/SAML/Direct XDR XML, UDAP DCR, RFC MIME/MDNs, and dig outputs; separated statutory mandates (45 CFR Parts 170–172, 42 CFR Part 2 / §482.24(d)) from TEFCA v2.1/SOP contractual flow-downs; added 19 real-world failure modes with error artifacts + remediation owners, a 4×3 Production Maturity Matrix, and an automated CI verification pipeline (verify-wire-artifacts.mjs + xmllint + validator_cli.jar).
-4. App-to-EHR FHIR Realism: Reframed FHIR org views around 3rd-party apps &amp; point solutions connecting into EHRs (with a dedicated reality strip, node badges, and split maturity notes) to make clear direct EHR-to-EHR FHIR remains rare today.</pre>
+4. App-to-EHR FHIR Realism: Reframed FHIR org views around 3rd-party apps &amp; point solutions connecting into EHRs (with a dedicated reality strip, node badges, and split maturity notes) to make clear direct EHR-to-EHR FHIR remains rare today.
+5. Top-Level Basic / Advanced View Slider: Added a topbar segmented slider toggling between a zero-jargon, zero-acronym Basic mode (civilian network names, plain-English walkthroughs/diagrams/Compare view, no code or failure-artifact drawers) and the full practitioner Advanced mode.</pre>
           </div>
         </details>
         <div class="about-footer">
@@ -636,6 +652,7 @@ Key Iterative Edits (Summary):
   <script defer src="js/data-scenarios.js"></script>
   <script defer src="js/data-networks.js"></script>
   <script defer src="js/data-patient-lenses.js"></script>
+  <script defer src="js/data-basic.js"></script>
   <script defer src="js/diagram.js"></script>
   <script defer src="js/app.js"></script>
 </body>
