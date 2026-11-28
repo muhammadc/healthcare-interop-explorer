@@ -1,0 +1,760 @@
+/* ==========================================================================
+   Healthcare Interoperability Explorer — Clean Progressive-Disclosure Controller
+   - 3 Core Networks (DirectTrust, TEFCA / QHIN, FHIR APIs) + Compare
+   - 4 Core Actors (Health System, Ambulatory, LTPAC, Patient / Consumer)
+   - 3 Pure Lenses (Data Movement, Trust & Security, Directories)
+   - Progressive Disclosure: Collapsible Under the Hood + In-Place Actor Inspector
+   - Dark / Light Theme + Legacy Fax 404 Easter Egg
+   ========================================================================== */
+
+(function () {
+  const { CARE_SETTINGS, getScenario } = window.INTEROP_SCENARIOS;
+  const { NETWORKS, COMPARISON } = window.INTEROP_NETWORKS;
+  const { DiagramController } = window.InteropDiagram;
+
+  const THEME_STORAGE_KEY = "interop-explorer-theme";
+
+  const state = {
+    networkId: "tefca", // "tefca" | "fhir" | "direct" | "compare"
+    lens: "data",        // "data" | "trust" | "directory"
+    stepIndex: 0,
+    senderId: "health_system",
+    receiverId: "ltpac",
+    selectedNodeId: null,
+    theme: "light",
+    isPlaying: false,
+    speed: 1,
+    playTimer: null,
+    faxAttempts: 0
+  };
+
+  /* ---------- DOM References ---------- */
+  const rootHtml = document.documentElement;
+  const appShell = document.querySelector(".app-shell");
+  const explorerView = document.getElementById("explorerView");
+  const compareView = document.getElementById("compareView");
+  const stageCard = document.getElementById("stageCard");
+  const stepCard = document.getElementById("stepCard");
+  const actorCard = document.getElementById("actorCard");
+
+  const themeToggleBtn = document.getElementById("themeToggleBtn");
+  const themeMoonIcon = document.getElementById("themeMoonIcon");
+  const themeSunIcon = document.getElementById("themeSunIcon");
+  const themeToggleLabel = document.getElementById("themeToggleLabel");
+
+  const netTabs = document.querySelectorAll(".net-tab");
+  const lensBtns = document.querySelectorAll(".lens-btn");
+
+  const senderBox = document.getElementById("senderBox");
+  const receiverBox = document.getElementById("receiverBox");
+  const senderRoleTag = document.getElementById("senderRoleTag");
+  const receiverRoleTag = document.getElementById("receiverRoleTag");
+  const senderSelect = document.getElementById("senderSelect");
+  const receiverSelect = document.getElementById("receiverSelect");
+  const swapOrgsBtn = document.getElementById("swapOrgsBtn");
+
+  const networkChip = document.getElementById("networkChip");
+  const scenarioTitle = document.getElementById("scenarioTitle");
+  const patientSupportPill = document.getElementById("patientSupportPill");
+  const patientSupportText = document.getElementById("patientSupportText");
+  const patientSupportCta = document.getElementById("patientSupportCta");
+
+  const patientSpecStrip = document.getElementById("patientSpecStrip");
+  const pSpecModel = document.getElementById("pSpecModel");
+  const pSpecIdentity = document.getElementById("pSpecIdentity");
+  const pSpecCredential = document.getElementById("pSpecCredential");
+
+  const stepRail = document.getElementById("stepRail");
+  const prevStepBtn = document.getElementById("prevStepBtn");
+  const nextStepBtn = document.getElementById("nextStepBtn");
+  const playPauseBtn = document.getElementById("playPauseBtn");
+  const playIcon = document.getElementById("playIcon");
+  const pauseIcon = document.getElementById("pauseIcon");
+  const playPauseLabel = document.getElementById("playPauseLabel");
+  const speedBtn = document.getElementById("speedBtn");
+
+  const stepCounter = document.getElementById("stepCounter");
+  const stepProtocolTag = document.getElementById("stepProtocolTag");
+  const stepTitle = document.getElementById("stepTitle");
+  const stepDescription = document.getElementById("stepDescription");
+  const stepFacts = document.getElementById("stepFacts");
+  const settingCalloutTitle = document.getElementById("settingCalloutTitle");
+  const settingCalloutBody = document.getElementById("settingCalloutBody");
+
+  const wireFormat = document.getElementById("wireFormat");
+  const wireLabel = document.getElementById("wireLabel");
+  const wireCode = document.getElementById("wireCode");
+  const wireCaption = document.getElementById("wireCaption");
+
+  const backToStepBtn = document.getElementById("backToStepBtn");
+  const actorLayerPill = document.getElementById("actorLayerPill");
+  const actorName = document.getElementById("actorName");
+  const actorSubtitle = document.getElementById("actorSubtitle");
+  const actorDesc = document.getElementById("actorDesc");
+  const actorMeta = document.getElementById("actorMeta");
+
+  const compareTable = document.getElementById("compareTable");
+  const careFitGrid = document.getElementById("careFitGrid");
+
+  // Fax Easter Egg Modal
+  const faxEasterEggBtn = document.getElementById("faxEasterEggBtn");
+  const faxModal = document.getElementById("faxModal");
+  const faxModalCard = document.getElementById("faxModalCard");
+  const faxCloseBtn = document.getElementById("faxCloseBtn");
+  const faxRedialBtn = document.getElementById("faxRedialBtn");
+  const faxModemLine = document.getElementById("faxModemLine");
+  const faxToast = document.getElementById("faxToast");
+  const faxJumpBtns = document.querySelectorAll(".fax-jump");
+
+  // About Modal
+  const aboutTriggerBtn = document.getElementById("aboutTriggerBtn");
+  const aboutModal = document.getElementById("aboutModal");
+  const aboutCloseBtn = document.getElementById("aboutCloseBtn");
+  const copyPromptBtn = document.getElementById("copyPromptBtn");
+  const promptCodeBlock = document.getElementById("promptCodeBlock");
+
+  const diagram = new DiagramController(
+    document.getElementById("interopSvg"),
+    handleNodeSelect
+  );
+
+  /* ---------- Theme ---------- */
+  function applyTheme(theme, persist = true) {
+    state.theme = theme === "dark" ? "dark" : "light";
+    rootHtml.setAttribute("data-theme", state.theme);
+    const isDark = state.theme === "dark";
+    themeMoonIcon.classList.toggle("is-hidden", isDark);
+    themeSunIcon.classList.toggle("is-hidden", !isDark);
+    themeToggleLabel.textContent = isDark ? "Light" : "Dark";
+    themeToggleBtn.setAttribute("aria-label", isDark ? "Switch to Light Mode" : "Switch to Dark Mode");
+
+    if (persist) {
+      try { localStorage.setItem(THEME_STORAGE_KEY, state.theme); } catch (_) {}
+    }
+    if (state.networkId !== "compare") renderExplorer();
+  }
+
+  function initTheme() {
+    let initial = "light";
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "dark" || saved === "light") initial = saved;
+      else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initial = "dark";
+    } catch (_) {}
+    state.theme = initial;
+    rootHtml.setAttribute("data-theme", state.theme);
+    const isDark = state.theme === "dark";
+    themeMoonIcon.classList.toggle("is-hidden", isDark);
+    themeSunIcon.classList.toggle("is-hidden", !isDark);
+    themeToggleLabel.textContent = isDark ? "Light" : "Dark";
+  }
+
+  /* ---------- Helpers ---------- */
+  function isPatientInvolved() {
+    return state.senderId === "patient" || state.receiverId === "patient";
+  }
+
+  function getCareOrgProfile() {
+    if (state.senderId === "patient") return CARE_SETTINGS[state.receiverId];
+    if (state.receiverId === "patient") return CARE_SETTINGS[state.senderId];
+    return CARE_SETTINGS[state.receiverId];
+  }
+
+  function flashContentUpdate() {
+    [stageCard, stepCard].forEach((card) => {
+      if (!card) return;
+      card.classList.remove("is-updating");
+      void card.offsetWidth;
+      card.classList.add("is-updating");
+    });
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatInlineRichText(text) {
+    return escapeHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function interpolate(text, ctx) {
+    if (!text) return "";
+    return text.replace(/\{\{([\w.]+)\}\}/g, (_, path) => {
+      const parts = path.split(".");
+      let cur = ctx;
+      for (const p of parts) {
+        if (cur && Object.prototype.hasOwnProperty.call(cur, p)) cur = cur[p];
+        else return "";
+      }
+      return cur != null ? String(cur) : "";
+    });
+  }
+
+  function getContext() {
+    const sender = CARE_SETTINGS[state.senderId];
+    const receiver = CARE_SETTINGS[state.receiverId];
+    const careOrg = getCareOrgProfile();
+    const scenario = getScenario(state.senderId, state.receiverId);
+    return { sender, receiver, careOrg, scenario };
+  }
+
+  function getCurrentNetwork() {
+    return NETWORKS[state.networkId] || NETWORKS.direct;
+  }
+
+  function getCurrentSteps() {
+    const net = getCurrentNetwork();
+    if (isPatientInvolved() && net.patientLenses && net.patientLenses[state.lens]) {
+      return net.patientLenses[state.lens];
+    }
+    return net.lenses[state.lens] || net.lenses.data;
+  }
+
+  /* ---------- Playback ---------- */
+  function stopPlayback() {
+    state.isPlaying = false;
+    if (state.playTimer) {
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+    }
+    updatePlaybackUI();
+  }
+
+  function startPlayback() {
+    if (state.networkId === "compare") return;
+    stopPlayback();
+    state.isPlaying = true;
+    state.selectedNodeId = null;
+    updatePlaybackUI();
+    const intervalMs = state.speed === 1 ? 4200 : 2600;
+    state.playTimer = setInterval(() => {
+      const steps = getCurrentSteps();
+      state.stepIndex = (state.stepIndex + 1) % steps.length;
+      renderExplorer();
+    }, intervalMs);
+  }
+
+  function togglePlayback() {
+    if (state.isPlaying) stopPlayback();
+    else startPlayback();
+  }
+
+  function updatePlaybackUI() {
+    playIcon.classList.toggle("is-hidden", state.isPlaying);
+    pauseIcon.classList.toggle("is-hidden", !state.isPlaying);
+    playPauseLabel.textContent = state.isPlaying ? "Pause" : "Play";
+    speedBtn.textContent = `${state.speed}x`;
+  }
+
+  /* ---------- Navigation Handlers ---------- */
+  function handleNodeSelect(nodeId) {
+    stopPlayback();
+    state.selectedNodeId = state.selectedNodeId === nodeId ? null : nodeId;
+    renderExplorer();
+  }
+
+  function setNetwork(netId, animate = true) {
+    stopPlayback();
+    state.networkId = netId;
+    state.stepIndex = 0;
+    state.selectedNodeId = null;
+
+    appShell.setAttribute("data-network", netId);
+    netTabs.forEach((btn) => {
+      const active = btn.dataset.net === netId;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    if (netId === "compare") {
+      explorerView.classList.add("is-hidden");
+      compareView.classList.remove("is-hidden");
+      diagram.stopAnimation();
+      renderCompareView();
+    } else {
+      compareView.classList.add("is-hidden");
+      explorerView.classList.remove("is-hidden");
+      renderExplorer();
+      if (animate) flashContentUpdate();
+    }
+  }
+
+  function setLens(lensId, animate = true) {
+    stopPlayback();
+    state.lens = lensId;
+    state.stepIndex = 0;
+    state.selectedNodeId = null;
+    lensBtns.forEach((btn) => {
+      const active = btn.dataset.lens === lensId;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    renderExplorer();
+    if (animate) flashContentUpdate();
+  }
+
+  function setParticipants(senderId, receiverId, animate = true) {
+    stopPlayback();
+    if (senderId === "patient" && receiverId === "patient") {
+      receiverId = state.senderId !== "patient" ? state.senderId : "health_system";
+    }
+    const prevPatientMode = isPatientInvolved();
+    state.senderId = senderId;
+    state.receiverId = receiverId;
+    senderSelect.value = state.senderId;
+    receiverSelect.value = state.receiverId;
+
+    if (prevPatientMode !== isPatientInvolved()) {
+      state.stepIndex = 0;
+      state.selectedNodeId = null;
+    }
+
+    renderExplorer();
+    if (animate) flashContentUpdate();
+  }
+
+  /* ---------- Rendering ---------- */
+  function renderStepRail(steps) {
+    stepRail.innerHTML = "";
+    steps.forEach((st, idx) => {
+      const btn = document.createElement("button");
+      btn.className = `step-pip${idx === state.stepIndex ? " is-active" : ""}${idx < state.stepIndex ? " is-done" : ""}`;
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", String(idx === state.stepIndex));
+      btn.innerHTML = `
+        <span class="step-pip-bar"></span>
+        <span class="step-pip-num">Step ${idx + 1}</span>
+        <span class="step-pip-label">${st.shortLabel}</span>
+      `;
+      btn.addEventListener("click", () => {
+        stopPlayback();
+        state.stepIndex = idx;
+        state.selectedNodeId = null;
+        renderExplorer();
+      });
+      stepRail.appendChild(btn);
+    });
+  }
+
+  function renderActorPanel(network, ctx) {
+    if (!state.selectedNodeId) {
+      stepCard.classList.remove("is-hidden");
+      actorCard.classList.add("is-hidden");
+      return;
+    }
+
+    const patientFlow = isPatientInvolved();
+    const overrides = patientFlow && network.patientAccess ? network.patientAccess.nodeOverrides || {} : {};
+    const node = network.nodes.find((n) => n.id === state.selectedNodeId);
+    if (!node) {
+      stepCard.classList.remove("is-hidden");
+      actorCard.classList.add("is-hidden");
+      return;
+    }
+
+    const ov = overrides[node.id] || {};
+    let title = ov.title || node.title;
+    let subtitle = ov.subtitle || node.subtitle;
+    let desc = ov.desc || node.desc;
+    const metaEntries = { ...(ov.meta || node.meta) };
+
+    if (patientFlow && node.dynamicRole === "receiver") {
+      title = `${ctx.careOrg.label} (Clinical Data Source)`;
+      subtitle = `${ctx.careOrg.subLabel} • ${ctx.careOrg.edgeSystem}`;
+      desc = `${ctx.careOrg.patientAccessNote[network.id]} ${ctx.careOrg.onboardingReality}`;
+      metaEntries["Common Systems"] = ctx.careOrg.edgeExamples;
+      metaEntries["Patient Portal"] = ctx.careOrg.patientPortalName;
+    } else if (!patientFlow && node.dynamicRole === "sender") {
+      title = `${ctx.sender.label} (Sender)`;
+      subtitle = `${ctx.sender.subLabel} • ${ctx.sender.edgeSystem}`;
+      desc = `${node.desc} ${ctx.sender.onboardingReality}`;
+      metaEntries["Common Systems"] = ctx.sender.edgeExamples;
+      metaEntries["Network Fit"] = ctx.sender.capabilities[network.id];
+    } else if (!patientFlow && node.dynamicRole === "receiver") {
+      title = `${ctx.receiver.label} (Receiver)`;
+      subtitle = `${ctx.receiver.subLabel} • ${ctx.receiver.edgeSystem}`;
+      desc = `${node.desc} ${ctx.receiver.onboardingReality}`;
+      metaEntries["Common Systems"] = ctx.receiver.edgeExamples;
+      metaEntries["Network Fit"] = ctx.receiver.capabilities[network.id];
+    }
+
+    actorLayerPill.textContent = node.layer;
+    actorName.textContent = title;
+    actorSubtitle.textContent = subtitle;
+    actorDesc.textContent = desc;
+
+    actorMeta.innerHTML = "";
+    Object.entries(metaEntries).forEach(([k, v]) => {
+      const row = document.createElement("div");
+      row.className = "actor-meta-row";
+      row.innerHTML = `<dt>${k}</dt><dd>${v}</dd>`;
+      actorMeta.appendChild(row);
+    });
+
+    stepCard.classList.add("is-hidden");
+    actorCard.classList.remove("is-hidden");
+  }
+
+  function renderExplorer() {
+    const network = getCurrentNetwork();
+    const steps = getCurrentSteps();
+    if (state.stepIndex >= steps.length) state.stepIndex = 0;
+    const step = steps[state.stepIndex];
+    const ctx = getContext();
+    const patientFlow = isPatientInvolved();
+    const mirrorX = state.receiverId === "patient";
+    const pa = network.patientAccess;
+
+    // Toolbar participant state
+    senderBox.classList.toggle("is-patient", state.senderId === "patient");
+    receiverBox.classList.toggle("is-patient", state.receiverId === "patient");
+    senderRoleTag.textContent = state.senderId === "patient" ? "PATIENT" : "FROM";
+    receiverRoleTag.textContent = state.receiverId === "patient" ? "PATIENT" : "TO";
+
+    // Stage Header
+    networkChip.textContent = network.chip;
+    scenarioTitle.textContent = ctx.scenario.title;
+
+    if (pa) {
+      patientSupportText.textContent = pa.shortBadge || pa.badge;
+      patientSupportCta.textContent = patientFlow ? "Exit Patient" : "Try Patient →";
+      pSpecModel.textContent = pa.model;
+      pSpecIdentity.textContent = pa.identity;
+      pSpecCredential.textContent = pa.credential;
+    }
+    patientSpecStrip.classList.toggle("is-hidden", !patientFlow);
+
+    // Step Rail
+    renderStepRail(steps);
+
+    // Step Details Panel
+    stepCounter.textContent = `Step ${state.stepIndex + 1} of ${steps.length}`;
+    stepProtocolTag.textContent = step.protocol;
+    stepTitle.innerHTML = formatInlineRichText(interpolate(step.title, ctx));
+    stepDescription.innerHTML = formatInlineRichText(interpolate(step.description, ctx));
+
+    stepFacts.innerHTML = "";
+    (step.facts || []).forEach((fact) => {
+      const box = document.createElement("div");
+      box.className = "fact-box";
+      box.innerHTML = `<span>${fact.label}</span><strong>${interpolate(fact.value, ctx)}</strong>`;
+      stepFacts.appendChild(box);
+    });
+
+    const noteKey = network.id === "direct" ? "directNote" : network.id === "tefca" ? "tefcaNote" : "fhirNote";
+    settingCalloutTitle.textContent = `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel}`;
+    settingCalloutBody.textContent = ctx.scenario[noteKey];
+
+    // Collapsible Under-the-Hood Wire Preview
+    if (step.wire) {
+      wireFormat.textContent = step.wire.format;
+      wireLabel.textContent = step.wire.label;
+      wireCode.textContent = interpolate(step.wire.code, ctx);
+      wireCaption.innerHTML = formatInlineRichText(interpolate(step.wire.caption, ctx));
+    }
+
+    // In-Place Actor Inspector (if a node is selected)
+    renderActorPanel(network, ctx);
+
+    // Animated Illustrated SVG Diagram
+    diagram.setSpeed(state.speed);
+    diagram.render({
+      network,
+      isPatientFlow: patientFlow,
+      isFailureMode: false,
+      mirrorX,
+      step,
+      senderProfile: ctx.sender,
+      receiverProfile: ctx.receiver,
+      careOrgProfile: ctx.careOrg,
+      selectedNodeId: state.selectedNodeId,
+      theme: state.theme,
+      formatLabel: (str) => interpolate(str, ctx)
+    });
+  }
+
+  function renderCompareView() {
+    compareTable.innerHTML = `
+      <thead>
+        <tr>
+          <th>Capability Dimension</th>
+          <th><span class="th-badge"><i class="net-dot net-dot--tefca"></i>TEFCA / QHIN</span></th>
+          <th><span class="th-badge"><i class="net-dot net-dot--fhir"></i>FHIR APIs</span></th>
+          <th><span class="th-badge"><i class="net-dot net-dot--direct"></i>DirectTrust</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${COMPARISON.rows
+          .map(
+            (r) => `
+          <tr>
+            <td>${r.dimension}</td>
+            <td>${r.tefca}</td>
+            <td>${r.fhir}</td>
+            <td>${r.direct}</td>
+          </tr>
+        `
+          )
+          .join("")}
+      </tbody>
+    `;
+
+    careFitGrid.innerHTML = COMPARISON.careSettings
+      .map(
+        (cs) => `
+      <article class="care-fit-card">
+        <h4>${cs.title}</h4>
+        <p class="care-sub">${cs.sub}</p>
+        <ul class="care-fit-list">
+          ${cs.bullets.map((b) => `<li>${b}</li>`).join("")}
+        </ul>
+      </article>
+    `
+      )
+      .join("");
+  }
+
+  /* ---------- Fax 404 Easter Egg ---------- */
+  const FAX_MESSAGES = [
+    { modem: "DIAL TONE → *BEEP BOOP SCREEEEECH* → BUSY SIGNAL (486)", toast: "Attempt 1 of 3 FAILED: Line busy at receiving nursing station." },
+    { modem: "CONNECT 14400 → PAGE 12 OF 47 → *CRUNCH* PAPER JAM IN TRAY 2", toast: "Attempt 2 of 3 FAILED: Paper jam in Tray 2 (page 12 upside down)." },
+    { modem: "HTTP 404 → NO CARRIER → TONER LOW — PLEASE RE-FAX COVER SHEET", toast: "Attempt 3 of 3 FAILED: Analog retries exhausted. Try DirectTrust, TEFCA, or FHIR!" }
+  ];
+
+  function openFaxModal() {
+    state.faxAttempts = 0;
+    faxModemLine.textContent = "DIAL TONE → *BEEP BOOP SCREEEEECH* → LINE BUSY";
+    faxToast.textContent = "Status: Waiting on analog phone line (Attempt 0 of 3)...";
+    faxRedialBtn.textContent = "Try Redialing (14.4 kbps)";
+    faxModal.classList.remove("is-hidden");
+  }
+
+  function closeFaxModal() {
+    faxModal.classList.add("is-hidden");
+  }
+
+  faxEasterEggBtn.addEventListener("click", openFaxModal);
+  faxCloseBtn.addEventListener("click", closeFaxModal);
+  faxModal.addEventListener("click", (e) => {
+    if (e.target === faxModal) closeFaxModal();
+  });
+
+  faxRedialBtn.addEventListener("click", () => {
+    const idx = Math.min(state.faxAttempts, FAX_MESSAGES.length - 1);
+    const msg = FAX_MESSAGES[idx];
+    state.faxAttempts += 1;
+    faxModemLine.textContent = msg.modem;
+    faxToast.textContent = msg.toast;
+    faxRedialBtn.textContent = state.faxAttempts >= 3 ? "Give Up & Use Interop" : `Redial Again (${state.faxAttempts}/3)`;
+    faxModalCard.classList.remove("is-shaking");
+    void faxModalCard.offsetWidth;
+    faxModalCard.classList.add("is-shaking");
+  });
+
+  faxJumpBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closeFaxModal();
+      setNetwork(btn.dataset.jump, true);
+    });
+  });
+
+  /* ---------- About Modal & Copy Prompt ---------- */
+  function openAboutModal() {
+    aboutModal.classList.remove("is-hidden");
+  }
+
+  function closeAboutModal() {
+    aboutModal.classList.add("is-hidden");
+  }
+
+  aboutTriggerBtn.addEventListener("click", openAboutModal);
+  aboutCloseBtn.addEventListener("click", closeAboutModal);
+  aboutModal.addEventListener("click", (e) => {
+    if (e.target === aboutModal) closeAboutModal();
+  });
+
+  copyPromptBtn.addEventListener("click", () => {
+    const text = promptCodeBlock.textContent || "";
+    const showCopied = () => {
+      copyPromptBtn.textContent = "Copied ✓";
+      copyPromptBtn.classList.add("is-copied");
+      setTimeout(() => {
+        copyPromptBtn.textContent = "Copy";
+        copyPromptBtn.classList.remove("is-copied");
+      }, 1800);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(() => {
+        fallbackCopy(text, showCopied);
+      });
+    } else {
+      fallbackCopy(text, showCopied);
+    }
+  });
+
+  function fallbackCopy(text, onDone) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    onDone();
+  }
+
+  /* ---------- Event Wiring ---------- */
+  themeToggleBtn.addEventListener("click", () => {
+    applyTheme(state.theme === "dark" ? "light" : "dark", true);
+  });
+
+  netTabs.forEach((btn) => {
+    btn.addEventListener("click", () => setNetwork(btn.dataset.net, true));
+  });
+
+  lensBtns.forEach((btn) => {
+    btn.addEventListener("click", () => setLens(btn.dataset.lens, true));
+  });
+
+  backToStepBtn.addEventListener("click", () => {
+    state.selectedNodeId = null;
+    renderExplorer();
+  });
+
+  patientSupportPill.addEventListener("click", () => {
+    if (isPatientInvolved()) {
+      setParticipants("health_system", "ltpac", true);
+    } else {
+      const targetOrg = state.receiverId !== "patient" ? state.receiverId : "health_system";
+      setParticipants("patient", targetOrg, true);
+    }
+  });
+
+  senderSelect.addEventListener("change", (e) => {
+    const newSender = e.target.value;
+    let newReceiver = state.receiverId;
+    if (newSender === "patient" && newReceiver === "patient") {
+      newReceiver = state.senderId !== "patient" ? state.senderId : "health_system";
+    }
+    setParticipants(newSender, newReceiver, true);
+  });
+
+  receiverSelect.addEventListener("change", (e) => {
+    const newReceiver = e.target.value;
+    let newSender = state.senderId;
+    if (newReceiver === "patient" && newSender === "patient") {
+      newSender = state.receiverId !== "patient" ? state.receiverId : "health_system";
+    }
+    setParticipants(newSender, newReceiver, true);
+  });
+
+  swapOrgsBtn.addEventListener("click", () => {
+    setParticipants(state.receiverId, state.senderId, true);
+  });
+
+  prevStepBtn.addEventListener("click", () => {
+    stopPlayback();
+    state.selectedNodeId = null;
+    const steps = getCurrentSteps();
+    state.stepIndex = (state.stepIndex - 1 + steps.length) % steps.length;
+    renderExplorer();
+  });
+
+  nextStepBtn.addEventListener("click", () => {
+    stopPlayback();
+    state.selectedNodeId = null;
+    const steps = getCurrentSteps();
+    state.stepIndex = (state.stepIndex + 1) % steps.length;
+    renderExplorer();
+  });
+
+  playPauseBtn.addEventListener("click", togglePlayback);
+
+  speedBtn.addEventListener("click", () => {
+    state.speed = state.speed === 1 ? 1.5 : 1;
+    diagram.setSpeed(state.speed);
+    if (state.isPlaying) startPlayback();
+    else updatePlaybackUI();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!aboutModal.classList.contains("is-hidden")) { closeAboutModal(); return; }
+      if (!faxModal.classList.contains("is-hidden")) { closeFaxModal(); return; }
+      if (state.selectedNodeId) { state.selectedNodeId = null; renderExplorer(); return; }
+    }
+    if (state.networkId === "compare" || !faxModal.classList.contains("is-hidden") || !aboutModal.classList.contains("is-hidden")) return;
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stopPlayback();
+      state.selectedNodeId = null;
+      const steps = getCurrentSteps();
+      state.stepIndex = (state.stepIndex + 1) % steps.length;
+      renderExplorer();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stopPlayback();
+      state.selectedNodeId = null;
+      const steps = getCurrentSteps();
+      state.stepIndex = (state.stepIndex - 1 + steps.length) % steps.length;
+      renderExplorer();
+    } else if (e.key === " " && document.activeElement === document.body) {
+      e.preventDefault();
+      togglePlayback();
+    }
+  });
+
+  function initApp() {
+    initTheme();
+    const params = new URLSearchParams(window.location.search);
+    const themeParam = params.get("theme");
+    const net = params.get("net");
+    const lens = params.get("lens");
+    const step = parseInt(params.get("step"), 10);
+    const sender = params.get("sender");
+    const receiver = params.get("receiver");
+
+    if (themeParam === "dark" || themeParam === "light") applyTheme(themeParam, false);
+    if (sender && CARE_SETTINGS[sender]) { state.senderId = sender; senderSelect.value = sender; }
+    if (receiver && CARE_SETTINGS[receiver]) { state.receiverId = receiver; receiverSelect.value = receiver; }
+    if (state.senderId === "patient" && state.receiverId === "patient") {
+      state.receiverId = "health_system";
+      receiverSelect.value = "health_system";
+    }
+    if (lens && ["data", "trust", "directory"].includes(lens)) {
+      state.lens = lens;
+      lensBtns.forEach((btn) => {
+        const active = btn.dataset.lens === lens;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+    }
+    if (net && (NETWORKS[net] || net === "compare")) setNetwork(net, false);
+    if (!Number.isNaN(step) && step >= 0 && state.networkId !== "compare") {
+      const steps = getCurrentSteps();
+      state.stepIndex = Math.min(step, steps.length - 1);
+      renderExplorer();
+    } else if (!net) {
+      renderExplorer();
+    }
+    if (params.get("fax") === "1") openFaxModal();
+    if (params.get("about") === "1") {
+      openAboutModal();
+      const drawer = document.getElementById("promptDrawer");
+      if (drawer && params.get("prompt") === "1") drawer.open = true;
+    }
+  }
+
+  initApp();
+})();
