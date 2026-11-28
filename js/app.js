@@ -13,6 +13,7 @@
   const { DiagramController } = window.InteropDiagram;
 
   const THEME_STORAGE_KEY = "interop-explorer-theme";
+  const TOUR_STORAGE_KEY = "interop-explorer-tour-seen";
 
   const state = {
     networkId: "tefca", // "tefca" | "fhir" | "direct" | "compare"
@@ -25,7 +26,9 @@
     isPlaying: false,
     speed: 1,
     playTimer: null,
-    faxAttempts: 0
+    faxAttempts: 0,
+    tourActive: false,
+    tourIndex: 0
   };
 
   /* ---------- DOM References ---------- */
@@ -112,6 +115,20 @@
   const aboutCloseBtn = document.getElementById("aboutCloseBtn");
   const copyPromptBtn = document.getElementById("copyPromptBtn");
   const promptCodeBlock = document.getElementById("promptCodeBlock");
+  const replayTourBtn = document.getElementById("replayTourBtn");
+
+  // One-Time First-Load Tour
+  const tourOverlay = document.getElementById("tourOverlay");
+  const tourSpotlight = document.getElementById("tourSpotlight");
+  const tourCard = document.getElementById("tourCard");
+  const tourStepBadge = document.getElementById("tourStepBadge");
+  const tourTitle = document.getElementById("tourTitle");
+  const tourBody = document.getElementById("tourBody");
+  const tourDots = document.getElementById("tourDots");
+  const tourCloseBtn = document.getElementById("tourCloseBtn");
+  const tourSkipBtn = document.getElementById("tourSkipBtn");
+  const tourBackBtn = document.getElementById("tourBackBtn");
+  const tourNextBtn = document.getElementById("tourNextBtn");
 
   const diagram = new DiagramController(
     document.getElementById("interopSvg"),
@@ -686,7 +703,206 @@
     else updatePlaybackUI();
   });
 
+  /* ---------- One-Time First-Load Orientation Tour ---------- */
+  const TOUR_STEPS = [
+    {
+      selector: ".network-tabs",
+      prefer: "bottom",
+      title: "Switch Networks or Compare",
+      body: "Step through **TEFCA / QHIN**, **FHIR APIs**, and **DirectTrust** — or open **Compare** to see how they fit together as complementary layers."
+    },
+    {
+      selector: ".toolbar",
+      prefer: "bottom",
+      title: "Pick Actors & Inspection Lens",
+      body: "Change **FROM / TO** across Health System, Ambulatory, LTPAC, or **Patient**, and toggle between **Data Movement**, **Trust & Security**, and **Directories**."
+    },
+    {
+      selector: ".playback-bar",
+      prefer: "top",
+      title: "Animate & Click Any Node",
+      body: "Press **Play** or use `←` / `→` arrow keys to step through each hop — and click any actor box in the diagram above to inspect its real-world role."
+    },
+    {
+      selector: "#stepCard",
+      prefer: "left",
+      title: "Plain-English Steps & Wire Details",
+      body: "Read each step's clinical context here, and expand **Under the Hood** whenever you want sample tokens, S/MIME envelopes, or FHIR payloads."
+    }
+  ];
+
+  function hasSeenTour() {
+    try {
+      return localStorage.getItem(TOUR_STORAGE_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markTourSeen() {
+    try {
+      localStorage.setItem(TOUR_STORAGE_KEY, "1");
+    } catch (_) {}
+  }
+
+  function positionTourStep() {
+    if (!state.tourActive) return;
+    const step = TOUR_STEPS[state.tourIndex];
+    const target = step ? document.querySelector(step.selector) : null;
+    if (!target) return;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const rect = target.getBoundingClientRect();
+    const pad = 6;
+    const spotLeft = Math.max(4, rect.left - pad);
+    const spotTop = Math.max(4, rect.top - pad);
+    const spotWidth = Math.min(vw - spotLeft - 4, rect.width + pad * 2);
+    const spotHeight = Math.min(vh - spotTop - 4, rect.height + pad * 2);
+
+    tourSpotlight.style.left = `${spotLeft}px`;
+    tourSpotlight.style.top = `${spotTop}px`;
+    tourSpotlight.style.width = `${Math.max(0, spotWidth)}px`;
+    tourSpotlight.style.height = `${Math.max(0, spotHeight)}px`;
+
+    // On mobile (< 640px) CSS docks the card at the bottom cleanly
+    if (vw <= 640) return;
+
+    const cardRect = tourCard.getBoundingClientRect();
+    const cw = cardRect.width || 352;
+    const ch = cardRect.height || 190;
+    const gap = 14;
+    const margin = 12;
+
+    const fitsBottom = spotTop + spotHeight + gap + ch <= vh - margin;
+    const fitsTop = spotTop - gap - ch >= margin;
+    const fitsLeft = spotLeft - gap - cw >= margin;
+    const fitsRight = spotLeft + spotWidth + gap + cw <= vw - margin;
+
+    let placement = step.prefer || "bottom";
+    if (placement === "bottom" && !fitsBottom) placement = fitsTop ? "top" : fitsLeft ? "left" : "bottom";
+    else if (placement === "top" && !fitsTop) placement = fitsBottom ? "bottom" : fitsLeft ? "left" : "top";
+    else if (placement === "left" && !fitsLeft) placement = fitsRight ? "right" : fitsTop ? "top" : "bottom";
+    else if (placement === "right" && !fitsRight) placement = fitsLeft ? "left" : fitsBottom ? "bottom" : "top";
+
+    let left = spotLeft;
+    let top = spotTop + spotHeight + gap;
+
+    if (placement === "bottom") {
+      top = spotTop + spotHeight + gap;
+      left = spotLeft + (spotWidth - cw) / 2;
+    } else if (placement === "top") {
+      top = spotTop - ch - gap;
+      left = spotLeft + (spotWidth - cw) / 2;
+    } else if (placement === "left") {
+      left = spotLeft - cw - gap;
+      top = spotTop + Math.min(24, Math.max(0, (spotHeight - ch) / 2));
+    } else if (placement === "right") {
+      left = spotLeft + spotWidth + gap;
+      top = spotTop + Math.min(24, Math.max(0, (spotHeight - ch) / 2));
+    }
+
+    left = Math.max(margin, Math.min(vw - cw - margin, left));
+    top = Math.max(margin, Math.min(vh - ch - margin, top));
+
+    tourCard.style.left = `${Math.round(left)}px`;
+    tourCard.style.top = `${Math.round(top)}px`;
+  }
+
+  function renderTourStep() {
+    const step = TOUR_STEPS[state.tourIndex];
+    if (!step) return;
+
+    tourStepBadge.textContent = `Quick Tour • ${state.tourIndex + 1} of ${TOUR_STEPS.length}`;
+    tourTitle.textContent = step.title;
+    tourBody.innerHTML = formatInlineRichText(step.body);
+
+    tourDots.innerHTML = TOUR_STEPS.map(
+      (_, idx) => `<span class="tour-dot${idx === state.tourIndex ? " is-active" : ""}"></span>`
+    ).join("");
+
+    const isFirst = state.tourIndex === 0;
+    const isLast = state.tourIndex === TOUR_STEPS.length - 1;
+    tourBackBtn.classList.toggle("is-hidden", isFirst);
+    tourSkipBtn.classList.toggle("is-hidden", isLast);
+    tourNextBtn.textContent = isLast ? "Start Exploring" : "Next →";
+
+    const target = document.querySelector(step.selector);
+    if (target) {
+      const r = target.getBoundingClientRect();
+      const mobile = window.innerWidth <= 640;
+      const offscreen = mobile
+        ? r.top < 12 || r.bottom > window.innerHeight - 220
+        : r.top < 16 || r.bottom > window.innerHeight - 16;
+      if (offscreen) {
+        target.scrollIntoView({ behavior: "smooth", block: mobile ? "start" : "nearest" });
+        setTimeout(positionTourStep, 260);
+      }
+    }
+    requestAnimationFrame(positionTourStep);
+  }
+
+  function startTour() {
+    if (!tourOverlay) return;
+    stopPlayback();
+    closeFaxModal();
+    closeAboutModal();
+    if (state.networkId === "compare") setNetwork("tefca", false);
+    if (state.selectedNodeId) {
+      state.selectedNodeId = null;
+      renderExplorer();
+    }
+
+    state.tourActive = true;
+    state.tourIndex = 0;
+    tourOverlay.classList.remove("is-hidden");
+    renderTourStep();
+    window.addEventListener("resize", positionTourStep);
+    window.addEventListener("scroll", positionTourStep, true);
+    tourNextBtn.focus();
+  }
+
+  function closeTour(persist = true) {
+    if (!state.tourActive) return;
+    state.tourActive = false;
+    tourOverlay.classList.add("is-hidden");
+    window.removeEventListener("resize", positionTourStep);
+    window.removeEventListener("scroll", positionTourStep, true);
+    if (persist) markTourSeen();
+  }
+
+  function advanceTour(delta) {
+    const next = state.tourIndex + delta;
+    if (next < 0) return;
+    if (next >= TOUR_STEPS.length) {
+      closeTour(true);
+      return;
+    }
+    state.tourIndex = next;
+    renderTourStep();
+  }
+
+  if (tourOverlay) {
+    tourCloseBtn.addEventListener("click", () => closeTour(true));
+    tourSkipBtn.addEventListener("click", () => closeTour(true));
+    tourBackBtn.addEventListener("click", () => advanceTour(-1));
+    tourNextBtn.addEventListener("click", () => advanceTour(1));
+    tourOverlay.addEventListener("click", (e) => {
+      if (e.target === tourOverlay) closeTour(true);
+    });
+  }
+
+  if (replayTourBtn) {
+    replayTourBtn.addEventListener("click", () => startTour());
+  }
+
   document.addEventListener("keydown", (e) => {
+    if (state.tourActive) {
+      if (e.key === "Escape") { e.preventDefault(); closeTour(true); return; }
+      if (e.key === "ArrowRight") { e.preventDefault(); advanceTour(1); return; }
+      if (e.key === "ArrowLeft") { e.preventDefault(); advanceTour(-1); return; }
+      return;
+    }
     if (e.key === "Escape") {
       if (!aboutModal.classList.contains("is-hidden")) { closeAboutModal(); return; }
       if (!faxModal.classList.contains("is-hidden")) { closeFaxModal(); return; }
@@ -753,6 +969,22 @@
       openAboutModal();
       const drawer = document.getElementById("promptDrawer");
       if (drawer && params.get("prompt") === "1") drawer.open = true;
+    }
+
+    const forceTour = params.get("tour") === "1";
+    const modalDeepLink = params.get("fax") === "1" || params.get("about") === "1";
+    if (forceTour) {
+      requestAnimationFrame(() => startTour());
+    } else if (!hasSeenTour() && !modalDeepLink && state.networkId !== "compare") {
+      setTimeout(() => {
+        if (
+          state.networkId !== "compare" &&
+          faxModal.classList.contains("is-hidden") &&
+          aboutModal.classList.contains("is-hidden")
+        ) {
+          startTour();
+        }
+      }, 450);
     }
   }
 

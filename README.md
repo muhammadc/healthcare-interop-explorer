@@ -24,6 +24,7 @@ Link directly into any network, lens, actor pairing, step, or theme:
 - `?theme=light|dark`
 - `?fax=1` *(opens the Legacy Fax 404 Easter egg)*
 - `?about=1` *(opens the About modal; add `&prompt=1` to expand the prompt drawer)*
+- `?tour=1` *(replays the first-load orientation tour)*
 
 Example: `index.html?net=tefca&lens=trust&sender=patient&receiver=health_system&theme=dark`
 
