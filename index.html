@@ -166,23 +166,8 @@
             </div>
           </div>
 
-          <!-- Playback & Step Timeline Controls -->
+          <!-- Step Timeline Rail -->
           <div class="playback-bar">
-            <div class="playback-actions">
-              <button id="prevStepBtn" class="ctrl-btn" title="Previous Step (Left Arrow)" aria-label="Previous Step">
-                <svg viewBox="0 0 20 20" fill="none"><path d="M12.5 5 7.5 10l5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-              <button id="playPauseBtn" class="ctrl-btn ctrl-btn--primary" title="Play / Pause (Space)" aria-label="Play Walkthrough">
-                <svg id="playIcon" viewBox="0 0 20 20" fill="currentColor"><path d="M6.5 4.8a.9.9 0 0 1 1.36-.77l8.2 5.2a.9.9 0 0 1 0 1.54l-8.2 5.2A.9.9 0 0 1 6.5 15.2V4.8Z"/></svg>
-                <svg id="pauseIcon" class="is-hidden" viewBox="0 0 20 20" fill="currentColor"><rect x="5.5" y="4.5" width="3.5" height="11" rx="1"/><rect x="11" y="4.5" width="3.5" height="11" rx="1"/></svg>
-                <span id="playPauseLabel">Play</span>
-              </button>
-              <button id="nextStepBtn" class="ctrl-btn" title="Next Step (Right Arrow)" aria-label="Next Step">
-                <svg viewBox="0 0 20 20" fill="none"><path d="M7.5 5 12.5 10l-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-              <button id="speedBtn" class="ctrl-btn ctrl-btn--subtle" title="Toggle Playback Speed">1x</button>
-            </div>
-
             <div class="step-rail" id="stepRail" role="tablist" aria-label="Walkthrough Steps"></div>
           </div>
         </div>
@@ -191,8 +176,24 @@
         <aside class="detail-column">
           <!-- Mode A: Active Step View -->
           <section class="panel-card step-card" id="stepCard" aria-live="polite">
-            <div class="step-card-head">
+            <div class="step-controls-bar" id="stepPlaybackBar">
               <span class="step-counter" id="stepCounter">Step 1 of 6</span>
+              <div class="playback-actions">
+                <button id="prevStepBtn" class="ctrl-btn" title="Previous Step (Left Arrow)" aria-label="Previous Step">
+                  <svg viewBox="0 0 20 20" fill="none"><path d="M12.5 5 7.5 10l5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button id="playPauseBtn" class="ctrl-btn ctrl-btn--primary" title="Play / Pause (Space)" aria-label="Play Walkthrough">
+                  <svg id="playIcon" viewBox="0 0 20 20" fill="currentColor"><path d="M6.5 4.8a.9.9 0 0 1 1.36-.77l8.2 5.2a.9.9 0 0 1 0 1.54l-8.2 5.2A.9.9 0 0 1 6.5 15.2V4.8Z"/></svg>
+                  <svg id="pauseIcon" class="is-hidden" viewBox="0 0 20 20" fill="currentColor"><rect x="5.5" y="4.5" width="3.5" height="11" rx="1"/><rect x="11" y="4.5" width="3.5" height="11" rx="1"/></svg>
+                  <span id="playPauseLabel">Play</span>
+                </button>
+                <button id="nextStepBtn" class="ctrl-btn" title="Next Step (Right Arrow)" aria-label="Next Step">
+                  <svg viewBox="0 0 20 20" fill="none"><path d="M7.5 5 12.5 10l-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button id="speedBtn" class="ctrl-btn ctrl-btn--subtle" title="Toggle Playback Speed">1x</button>
+              </div>
+            </div>
+            <div class="step-card-head">
               <span class="step-tag" id="stepProtocolTag">SMTP / S/MIME</span>
             </div>
             <h3 id="stepTitle">Clinical Event Triggers Payload Assembly</h3>

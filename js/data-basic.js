@@ -61,10 +61,10 @@ window.INTEROP_BASIC = (function () {
         body: "Switch between a Hospital, Doctor's Office, Rehab or Nursing Home, or Patient — and look at How Records Travel, Privacy & Safety, or Finding Where to Look."
       },
       {
-        selector: ".playback-bar",
-        prefer: "top",
+        selector: "#stepPlaybackBar",
+        prefer: "left",
         title: "Play the Walkthrough & Click Any Box",
-        body: "Press Play or use the arrow keys to step through how a medical record moves, and click any box in the diagram to learn what it does."
+        body: "Press Play or Next right here to step through each part of the explanation — and click any box in the diagram to learn what it does."
       }
     ]
   };

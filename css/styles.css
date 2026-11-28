@@ -1123,20 +1123,31 @@ html[data-theme="dark"] .ctrl-btn--primary:hover {
   padding: 18px 20px;
 }
 
-.step-card-head {
+.step-controls-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.step-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .step-counter {
-  font-size: 11px;
+  font-size: 11.4px;
   font-weight: 800;
   color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 .step-tag {
@@ -2372,22 +2383,29 @@ summary {
     display: inline;
   }
 
-  /* Touch-Friendly Playback Bar & Step Rail */
+  /* Touch-Friendly Step Rail & In-Card Playback Controls */
   .playback-bar {
-    padding: 10px 12px;
-    gap: 10px;
+    padding: 9px 10px;
+    gap: 8px;
   }
 
-  .playback-actions {
+  .step-controls-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .step-controls-bar .playback-actions {
     width: 100%;
     display: grid;
-    grid-template-columns: 42px 1fr 42px 48px;
+    grid-template-columns: 42px 1fr 42px 46px;
     gap: 6px;
   }
 
   .ctrl-btn {
-    height: 40px;
-    font-size: 13px;
+    height: 38px;
+    font-size: 12.8px;
   }
 
   .step-rail {
