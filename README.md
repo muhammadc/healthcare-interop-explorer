@@ -2,7 +2,7 @@
 
 An interactive, animated visual guide explaining how clinical data moves, how cryptographic and legal trust are enforced, and how directories work across **TEFCA / QHIN**, **FHIR APIs**, and **DirectTrust**—tailored for **Health System**, **Ambulatory**, **LTPAC**, and **Patient / Consumer** workflows.
 
-Made by **Muhammad C** ([interoperability.substack.com](https://interoperability.substack.com/)) with **Google Antigravity**.
+Made by **Muhammad C** ([x.com/muhammadc](https://x.com/muhammadc)) with **Google Antigravity**.
 
 ---
 
