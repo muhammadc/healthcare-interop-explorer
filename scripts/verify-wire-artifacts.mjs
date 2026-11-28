@@ -135,6 +135,9 @@ function validateFhirResource(id, res, depth = 0) {
       if (!res.status) fail(id, "CapabilityStatement missing mandatory 'status'");
       if (!res.date) fail(id, "CapabilityStatement missing mandatory 'date'");
       if (!res.kind) fail(id, "CapabilityStatement missing mandatory 'kind'");
+      if (res.kind === "instance" && !res.implementation?.description) {
+        fail(id, "CapabilityStatement with kind='instance' violates cpb-14: missing 'implementation.description'");
+      }
       if (res.fhirVersion !== "4.0.1") fail(id, `CapabilityStatement fhirVersion expected '4.0.1', got '${res.fhirVersion}'`);
       if (!Array.isArray(res.format) || res.format.length === 0) {
         fail(id, "CapabilityStatement missing mandatory non-empty 'format[]'");
