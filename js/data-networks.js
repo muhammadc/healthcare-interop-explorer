@@ -2107,10 +2107,22 @@ window.INTEROP_NETWORKS = (function () {
         direct: { level: "Ubiquitous", detail: "Primary electronic channel replacing fax for SNF admissions, medication orders, and care transitions." }
       },
       {
+        actor: "Payer (Health Plan)",
+        tefca: { level: "Emerging / Rare", detail: "Payment (T-PYMT) & Health Care Operations (T-HCO) are optional XPs (not mandatory to answer like T-TRTMNT; Payment not yet reported & HCO near zero per ONC Nov 2026). Payers cannot assert T-TRTMNT." },
+        fhir: { level: "Vendor-Gated", detail: "CMS-9115-F mandates Patient Access (CARIN Blue Button) & Directory APIs; CMS-0057-F adds Provider Access, Payer-to-Payer & Da Vinci Prior Auth (CRD/DTR/PAS) by Jan 2027 (ERISA plans exempt)." },
+        direct: { level: "Vendor-Gated", detail: "Used for clinical chart attachments (prior auth, HEDIS, risk adjustment), while X12 EDI (837/835/278/275) and fax still carry major volume." }
+      },
+      {
+        actor: "3rd-Party App / Digital Health",
+        tefca: { level: "Vendor-Gated", detail: "Onboards as a Subparticipant—either as a vetted consumer IAS Provider (T-IAS) or as a Business Associate/delegate for a vetted provider (cannot assert T-TRTMNT independently per Vetting SOP v2.0)." },
+        fhir: { level: "Ubiquitous", detail: "FHIR's #1 production use case: provider apps connect via EHR marketplaces (SMART v2 / Backend Services) & consumer apps via §170.315(g)(10) OAuth; scaling still faces the N×M bilateral registration wall." },
+        direct: { level: "Vendor-Gated", detail: "Care-coordination & e-referral platforms integrate with an accredited HISP API (or earn HISP accreditation) to push/receive C-CDAs for clinics." }
+      },
+      {
         actor: "Patient / Consumer",
         tefca: { level: "Emerging / Rare", detail: "Contractually fee-free T-IAS (IAS SOP v3.0) is live in early apps, but IAL2 proofing friction & responder rollout limit volume." },
-        fhir: { level: "Ubiquitous", detail: "Dominant consumer pull channel today via §170.315(g)(10) portal OAuth + PKCE (Apple Health, CommonHealth) for acute/amb." },
-        direct: { level: "Emerging / Rare", detail: "Near-zero real-world consumer adoption despite §170.315(e)(1) VDT support; legacy NATE NBB4C bundle retired." }
+        fhir: { level: "Ubiquitous", detail: "Dominant consumer pull channel today via §170.315(g)(10) portal OAuth + PKCE (Apple Health, CommonHealth) for acute/amb., plus CMS CARIN Blue Button for payer EOBs." },
+        direct: { level: "Emerging / Rare", detail: "Near-zero real-world consumer adoption (~643K enabled vs. FHIR apps) despite §170.315(e)(1) VDT support; legacy NATE NBB4C bundle retired." }
       }
     ],
     careSettings: [
@@ -2142,10 +2154,28 @@ window.INTEROP_NETWORKS = (function () {
         ]
       },
       {
+        title: "Payer (Health Plan)",
+        sub: "Driven by CMS-9115-F & CMS-0057-F (Jan 2027) • ERISA plans exempt",
+        bullets: [
+          "<strong>FHIR APIs (Vendor-Gated / CMS-Mandated):</strong> Medicare Advantage, Medicaid, CHIP, and QHP plans must expose Patient Access (<code>CARIN Blue Button</code>), Provider Access, Payer-to-Payer, and Da Vinci Prior Auth (<code>CRD/DTR/PAS</code>) APIs by Jan 2027.",
+          "<strong>TEFCA / QHIN (Emerging / Rare):</strong> Payment (<code>T-PYMT</code>) and Operations (<code>T-HCO</code>) are optional Exchange Purposes (responders are not required to answer them, and payers cannot assert vetted <code>T-TRTMNT</code>).",
+          "<strong>Direct &amp; X12 EDI (Vendor-Gated):</strong> Uses Direct for clinical chart attachments (prior auth, HEDIS, risk adjustment) alongside core X12 EDI (<code>837/835/278/275</code>)."
+        ]
+      },
+      {
+        title: "3rd-Party App / Digital Health Vendor",
+        sub: "Primary driver of production FHIR API traffic • Marketplace & UDAP gated",
+        bullets: [
+          "<strong>FHIR APIs (Ubiquitous — App-to-EHR):</strong> Ambient AI, care coordination, prior auth, and consumer wallets connect via EHR vendor marketplaces (SMART v2 / Backend Services) and <code>§170.315(g)(10)</code> OAuth—facing N×M registration walls until HL7 FAST UDAP scales.",
+          "<strong>TEFCA / QHIN (Vendor-Gated Subparticipant):</strong> Connects either as a vetted consumer IAS Provider (<code>T-IAS</code>) or as a provider's Business Associate/delegate; standalone vendors cannot query <code>T-TRTMNT</code> under Vetting SOP v2.0.",
+          "<strong>Direct Messaging (Vendor-Gated):</strong> Integrates via accredited HISP APIs to push referrals or notes when EHR FHIR write-back is unavailable."
+        ]
+      },
+      {
         title: "Patient / Consumer",
         sub: "FHIR Portal OAuth leads today • TEFCA IAS emerging • Direct VDT near-zero",
         bullets: [
-          "<strong>FHIR g(10) Pull (Ubiquitous for Acute/Amb.):</strong> Dominant consumer path today via provider portal OAuth 2.0 + PKCE (payer EOBs come separately from CMS payer APIs).",
+          "<strong>FHIR g(10) &amp; CMS Pull (Ubiquitous):</strong> Dominant consumer path today via provider portal OAuth 2.0 + PKCE (US Core clinical data) and CMS Payer Patient Access APIs (CARIN Blue Button EOBs).",
           "<strong>TEFCA T-IAS Pull (Emerging / Rare):</strong> Fee-free contractual pull across TEFCA-connected orgs using CSPAO-accredited NIST IAL2 proofing (IAS SOP v3.0).",
           "<strong>Direct VDT Push (Emerging / Rare):</strong> Portal transmit (<code>§170.315(e)(1)</code>) to an accredited personal Direct inbox; near-zero consumer adoption in practice."
         ]

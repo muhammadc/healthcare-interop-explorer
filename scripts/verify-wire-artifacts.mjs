@@ -456,8 +456,8 @@ for (const [netId, counts] of Object.entries(failureCoverage)) {
 }
 
 const VALID_MATURITY = new Set(["Ubiquitous", "Vendor-Gated", "Emerging / Rare"]);
-if (!Array.isArray(COMPARISON.maturityMatrix) || COMPARISON.maturityMatrix.length !== 4) {
-  fail("COMPARISON.maturityMatrix", "Expected exactly 4 actor rows in 4x3 production maturity matrix");
+if (!Array.isArray(COMPARISON.maturityMatrix) || COMPARISON.maturityMatrix.length !== 6) {
+  fail("COMPARISON.maturityMatrix", "Expected exactly 6 actor rows in 6x3 production maturity matrix");
 } else {
   for (const row of COMPARISON.maturityMatrix) {
     for (const netId of ["tefca", "fhir", "direct"]) {

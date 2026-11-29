@@ -126,6 +126,15 @@ window.InteropDiagram = (function () {
         el("circle", { cx: "21", cy: "18", r: "2.6", fill: color, stroke: "none", opacity: "0.85" }, g);
         break;
 
+      case "third_party_app":
+        // Modern Digital Health App grid + plug-in spark badge
+        el("rect", { x: "4.5", y: "4.5", width: "9", height: "9", rx: "2.2", fill: softFill }, g);
+        el("rect", { x: "16.5", y: "4.5", width: "9", height: "9", rx: "2.2", fill: softFill }, g);
+        el("rect", { x: "4.5", y: "16.5", width: "9", height: "9", rx: "2.2", fill: softFill }, g);
+        el("circle", { cx: "21", cy: "21", r: "4.4", fill: color, stroke: "none", opacity: "0.9" }, g);
+        el("path", { d: "M19.2 21h3.6M21 19.2v3.6", stroke: "#ffffff", "stroke-width": "1.5" }, g);
+        break;
+
       case "public_health":
         // Public Health agency columns + civic roof
         el("path", { d: "M3.5 11.5 15 4.5l11.5 7H3.5Z", fill: softFill }, g);
@@ -583,14 +592,17 @@ window.InteropDiagram = (function () {
             displayIcon = "patient";
           } else if (senderProfile) {
             displayTitle = senderProfile.label;
-            displaySub = network.id === "fhir" && !isPatientFlow
+            const isAppSender = senderProfile.id === "third_party_app";
+            displaySub = network.id === "fhir" && !isPatientFlow && !isAppSender
               ? (isBasicMode ? "Care Team via Health App" : "Care Team via 3rd-Party App")
               : senderProfile.subLabel;
             displayIcon = senderProfile.id;
             if (network.id === "tefca" && senderProfile.subparticipantBadge) {
               subBadgeText = senderProfile.subparticipantBadge;
             } else if (network.id === "fhir" && !isPatientFlow) {
-              subBadgeText = isBasicMode ? "Uses an Outside Health App" : "Via 3rd-Party App / Point Solution";
+              subBadgeText = isAppSender
+                ? (isBasicMode ? "Connects Directly to Doorway" : "SMART / Marketplace Client")
+                : (isBasicMode ? "Uses an Outside Health App" : "Via 3rd-Party App / Point Solution");
             }
           }
         } else if (node.dynamicRole === "receiver") {
@@ -603,6 +615,8 @@ window.InteropDiagram = (function () {
               subBadgeText = targetProfile.subparticipantBadge;
             } else if (network.id === "fhir" && targetProfile.id === "ltpac") {
               subBadgeText = isBasicMode ? "Rarely Offers App Links" : "No g(10) Mandate • Rare FHIR";
+            } else if (network.id === "fhir" && targetProfile.id === "payer") {
+              subBadgeText = isBasicMode ? "Health Plan App Rules" : "CMS-9115-F / CMS-0057-F APIs";
             }
           }
         }

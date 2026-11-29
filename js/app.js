@@ -679,16 +679,22 @@
       metaEntries[basic ? "Typical Software" : "Common Systems"] = ctx.careOrg.edgeExamples;
       metaEntries[basic ? "Patient Website" : "Patient Portal"] = ctx.careOrg.patientPortalName;
     } else if (!patientFlow && node.dynamicRole === "sender") {
+      const isAppSender = ctx.sender.id === "third_party_app";
       title = network.id === "fhir"
-        ? (basic ? `${ctx.sender.label} (Using a Health App)` : `${ctx.sender.label} (via 3rd-Party App / Point Solution)`)
+        ? (isAppSender
+            ? (basic ? `${ctx.sender.label} (Connected App)` : `${ctx.sender.label} (SMART / API Client)`)
+            : (basic ? `${ctx.sender.label} (Using a Health App)` : `${ctx.sender.label} (via 3rd-Party App / Point Solution)`))
         : `${ctx.sender.label} (Sender)`;
       subtitle = `${ctx.sender.subLabel} • ${ctx.sender.edgeSystem}`;
       desc = `${node.desc} ${ctx.sender.onboardingReality}`;
       metaEntries[basic ? "Typical Software" : "Common Systems"] = ctx.sender.edgeExamples;
       metaEntries[basic ? "How It Fits" : "Network Fit"] = ctx.sender.capabilities[network.id];
     } else if (!patientFlow && node.dynamicRole === "receiver") {
+      const isPayerReceiver = ctx.receiver.id === "payer";
       title = network.id === "fhir"
-        ? (basic ? `${ctx.receiver.label} (Source System)` : `${ctx.receiver.label} (Source EHR)`)
+        ? (isPayerReceiver
+            ? (basic ? `${ctx.receiver.label} (Health Plan Doorway)` : `${ctx.receiver.label} (CMS FHIR Gateway)`)
+            : (basic ? `${ctx.receiver.label} (Source System)` : `${ctx.receiver.label} (Source EHR)`))
         : `${ctx.receiver.label} (Receiver)`;
       subtitle = `${ctx.receiver.subLabel} • ${ctx.receiver.edgeSystem}`;
       desc = `${node.desc} ${ctx.receiver.onboardingReality}`;
@@ -749,14 +755,26 @@
       if (showFhirReality) {
         if (fhirRealityPrimary) {
           fhirRealityPrimary.innerHTML = basic
-            ? `<strong>How Health Apps Work:</strong> Outside health apps connect to a clinic's record system`
+            ? `<strong>How Health Apps Work:</strong> Outside health apps connect to a clinic or health plan's record system`
             : ADV_CHROME.fhirRealityPrimaryHtml;
         }
         if (fhirOrgCaveat) {
+          const involvesPayer = state.senderId === "payer" || state.receiverId === "payer";
+          const isAppSender = state.senderId === "third_party_app";
           if (basic) {
-            fhirOrgCaveat.innerHTML = state.receiverId === "ltpac"
-              ? "<strong>Rehab &amp; Nursing Homes:</strong> Rarely offer app connections yet — they mostly rely on Secure Health Email"
-              : "<strong>Hospital-to-Doctor App Links:</strong> Still rare today — most sharing uses an outside app or the National Network";
+            if (involvesPayer) {
+              fhirOrgCaveat.innerHTML = "<strong>Health Insurance Plans:</strong> Federal rules require Medicare, Medicaid, and marketplace plans to offer app connections for claims and prior approvals";
+            } else if (isAppSender) {
+              fhirOrgCaveat.innerHTML = "<strong>Sweet Spot for Health Apps:</strong> Outside care apps plugging into a hospital or doctor's record system is the most common way this works today";
+            } else if (state.receiverId === "ltpac") {
+              fhirOrgCaveat.innerHTML = "<strong>Rehab &amp; Nursing Homes:</strong> Rarely offer app connections yet — they mostly rely on Secure Health Email";
+            } else {
+              fhirOrgCaveat.innerHTML = "<strong>Hospital-to-Doctor App Links:</strong> Still rare today — most sharing uses an outside app or the National Network";
+            }
+          } else if (involvesPayer) {
+            fhirOrgCaveat.innerHTML = "<strong>CMS Payer FHIR Mandates:</strong> CMS-9115-F &amp; CMS-0057-F (Jan 2027) require Patient Access, Provider Access, Payer-to-Payer &amp; Da Vinci Prior Auth APIs (ERISA plans exempt)";
+          } else if (isAppSender) {
+            fhirOrgCaveat.innerHTML = "<strong>FHIR's #1 Production Pattern:</strong> 3rd-party apps connect via EHR vendor marketplaces (SMART v2 / Backend Services), though scaling still hits N&times;M registration walls";
           } else if (state.receiverId === "ltpac") {
             fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR &amp; LTPAC FHIR:</strong> Rare today (no federal g(10) mandate for LTPAC; most FHIR runs via 3rd-party apps &rarr; Acute/Amb. EHRs)";
           } else {
@@ -784,10 +802,12 @@
     });
 
     const noteKey = network.id === "direct" ? "directNote" : network.id === "tefca" ? "tefcaNote" : "fhirNote";
+    const isDirectFhirClient = ctx.sender.id === "third_party_app" || (ctx.sender.id === "payer" && ctx.receiver.id === "payer");
+    const isPayerReceiver = ctx.receiver.id === "payer";
     settingCalloutTitle.textContent = network.id === "fhir" && !patientFlow
       ? (basic
-          ? `${ctx.sender.shortLabel} (via Health App) → ${ctx.receiver.shortLabel}`
-          : `${ctx.sender.shortLabel} (via 3rd-Party App) → ${ctx.receiver.shortLabel} EHR`)
+          ? `${isDirectFhirClient ? ctx.sender.shortLabel : `${ctx.sender.shortLabel} (via Health App)`} → ${ctx.receiver.shortLabel}`
+          : `${isDirectFhirClient ? ctx.sender.shortLabel : `${ctx.sender.shortLabel} (via 3rd-Party App)`} → ${ctx.receiver.shortLabel}${isPayerReceiver ? " API" : " EHR"}`)
       : `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel}`;
     settingCalloutBody.textContent = ctx.scenario[noteKey];
 

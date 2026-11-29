@@ -19,6 +19,8 @@ window.INTEROP_BASIC = (function () {
       health_system: "Hospital",
       ambulatory: "Doctor's Office",
       ltpac: "Rehab or Nursing Home",
+      payer: "Health Insurance Plan",
+      third_party_app: "3rd-Party Health App",
       patient: "Patient"
     },
     lenses: {
@@ -33,7 +35,7 @@ window.INTEROP_BASIC = (function () {
     },
     stageHintDesktop: "Click any box in the diagram to see what role it plays",
     stageHintMobile: "Swipe to move around • Tap any box to see what role it plays",
-    fhirRealityPrimary: "How Health Apps Work: Outside health apps connect to a clinic's record system",
+    fhirRealityPrimary: "How Health Apps Work: Outside health apps connect to a clinic or health plan's record system",
     fhirCaveatDefault: "Hospital-to-Doctor App Links: Still rare today — most sharing uses an outside app or the National Network",
     fhirCaveatLtpac: "Rehab & Nursing Homes: Rarely offer app connections yet — they mostly rely on Secure Health Email",
     faxJump: {
@@ -58,7 +60,7 @@ window.INTEROP_BASIC = (function () {
         selector: ".toolbar",
         prefer: "bottom",
         title: "Pick Who Is Sharing & What to Inspect",
-        body: "Switch between a Hospital, Doctor's Office, Rehab or Nursing Home, or Patient — and look at How Records Travel, Privacy & Safety, or Finding Where to Look."
+        body: "Switch between a Hospital, Doctor's Office, Rehab or Nursing Home, Health Insurance Plan, 3rd-Party Health App, or Patient — and inspect How Records Travel, Privacy & Safety, or Finding Where to Look."
       },
       {
         selector: "#stepPlaybackBar",
@@ -133,6 +135,48 @@ window.INTEROP_BASIC = (function () {
         direct: "Often handled by an authorized family member or caregiver, where the care team sends a summary to a verified secure health inbox."
       }
     },
+    payer: {
+      id: "payer",
+      label: "Health Insurance Plan",
+      shortLabel: "Health Plan",
+      subLabel: "Coverage, Claims & Prior Approval",
+      edgeSystem: "Insurance Plan Claims & Member System",
+      edgeExamples: "Health insurance claims systems, prior-approval portals, and member benefit doorways",
+      patientPortalName: "Health Plan Member Website",
+      subparticipantBadge: "Optional Sharing Reasons",
+      onboardingReality: "Federal rules require Medicare, Medicaid, and marketplace health insurance plans to offer digital health-app connections for claims, coverage history, and faster prior approvals (while many employer-run plans follow separate federal rules).",
+      capabilities: {
+        tefca: "Payment and insurance operations are optional on the National Network today — hospitals do not have to answer insurance requests the way they answer active medical treatment requests.",
+        fhir: "Government-regulated insurance plans must offer app doorways so members can view claims, doctors can request prior approvals faster, and new plans can transfer your history when you switch coverage.",
+        direct: "Used to send and receive supporting doctor notes for prior approvals and quality checks instead of faxing paper packets."
+      },
+      patientAccessNote: {
+        tefca: "If your health insurance plan joins the National Network, you may request records through a verified app — though today most people pull claims and benefit statements through their insurance plan's phone-app connection.",
+        fhir: "Medicare, Medicaid, and marketplace health plans let you sign in with your member website login to pull your claims, coverage details, and prior-approval decisions into a phone health app.",
+        direct: "Rarely used by insurance plans for members; member websites and phone-app connections are the main path."
+      }
+    },
+    third_party_app: {
+      id: "third_party_app",
+      label: "3rd-Party Health App",
+      shortLabel: "3rd-Party App",
+      subLabel: "Care Tool, Visit Assistant or Phone App",
+      edgeSystem: "Outside Digital Health Software",
+      edgeExamples: "Care-coordination dashboards, visit-note assistants, prior-approval helpers, and consumer phone health apps",
+      patientPortalName: "Health App Account",
+      subparticipantBadge: "Connects as Approved Partner",
+      onboardingReality: "Outside health apps are the main reason modern clinic web doorways exist today — connecting either through a hospital software app store for care teams, or through your regular clinic login for personal phone apps.",
+      capabilities: {
+        tefca: "An outside app cannot search the National Network on its own as if it were a doctor — it must either pass consumer app approval so patients can request their own charts, or act officially on behalf of a verified clinic.",
+        fhir: "The main everyday user of clinic web doorways: outside care tools and patient phone apps connect directly to hospitals, doctors' offices, and insurance plans to pull neat, organized health details.",
+        direct: "Care-coordination and referral apps often plug into an accredited health mail provider so they can deliver locked summaries straight to a clinic's inbox."
+      },
+      patientAccessNote: {
+        tefca: "Approved consumer health apps let you verify your photo ID once and request your medical history across connected hospitals and clinics at no cost.",
+        fhir: "Phone health apps connect directly to your hospital, doctor's office, or health insurance website after you sign in and tap Allow.",
+        direct: "A few personal health record apps offer accredited secure health email inboxes, though phone-app connections are far more common."
+      }
+    },
     patient: {
       id: "patient",
       label: "Patient",
@@ -142,10 +186,10 @@ window.INTEROP_BASIC = (function () {
       edgeExamples: "Everyday phone health apps, patient websites, and family caregiver tools",
       patientPortalName: "Your Health App or Website",
       subparticipantBadge: null,
-      onboardingReality: "You can view and gather your own records in three ways: linking a phone health app to each clinic's website, verifying your identity once to pull across the National Network, or using a personal secure health inbox.",
+      onboardingReality: "You can view and gather your own records in three ways: linking a phone health app to each clinic or health plan's website, verifying your identity once to pull across the National Network, or using a personal secure health inbox.",
       capabilities: {
         tefca: "Verify your identity once in an approved health app and ask for your records across connected hospitals and clinics at no cost.",
-        fhir: "The most common way patients pull records today: sign in to your hospital or clinic website from a phone health app and choose what to share.",
+        fhir: "The most common way patients pull records today: sign in to your hospital, doctor's office, or insurance website from a phone health app and choose what to share.",
         direct: "Send a copy of your chart from a patient website to a personal secure health email address — possible, but rarely used by everyday patients."
       },
       patientAccessNote: {}
@@ -188,6 +232,42 @@ window.INTEROP_BASIC = (function () {
       directNote: "When you finish rehab, the care center sends a discharge summary and updated medicine list via Secure Health Email so your regular doctor knows which prescriptions changed.",
       tefcaNote: "During your checkup after rehab, a connected doctor's office searches the National Network to pull therapy progress notes and discharge summaries.",
       fhirNote: "Direct app links from a rehab center to a doctor's office are still rare today. When used, an outside transition app bridges updated medicines and recovery milestones."
+    },
+    "health_system->payer": {
+      title: "Hospital Prior Approval & Medical Notes → Health Insurance Plan",
+      directNote: "The hospital sends supporting visit notes and medical-necessity summaries through Secure Health Email to the insurance plan's clinical review inbox instead of faxing thick paper packets.",
+      tefcaNote: "On the National Network, insurance payment and plan operations are optional reasons — hospitals are not required to answer insurance queries the way they answer active treatment searches.",
+      fhirNote: "New federal rules require Medicare, Medicaid, and marketplace health plans to offer digital app doorways so hospitals (often via a prior-approval helper app) can check coverage rules and submit approval requests faster."
+    },
+    "payer->health_system": {
+      title: "Insurance Claims & Care-Gap History → Hospital",
+      directNote: "A health insurance plan can send targeted care-management updates or approval decisions through Secure Health Email to the hospital's care-management inbox.",
+      tefcaNote: "Insurance payment sharing on the National Network is still optional and very early, so insurance-to-hospital sharing mainly happens through dedicated health-plan doorways instead.",
+      fhirNote: "Federal rules require government-regulated health plans to offer a provider doorway so in-network hospitals can pull claims history and past approval decisions to spot care gaps."
+    },
+    "payer->payer": {
+      title: "Switching Insurance Plans → Moving Your Health & Claims History",
+      directNote: "Insurance plans rarely send full multi-year member histories by secure health email; historically, switching insurance meant starting over and re-submitting prior approvals.",
+      tefcaNote: "Plan-to-plan transfers are not a required National Network workflow today — federal rules built a dedicated digital doorway specifically for switching health plans.",
+      fhirNote: "Under new federal rules, when you switch between covered Medicare, Medicaid, or marketplace plans and opt in, your new health plan can digitally pull up to five years of claims, clinical history, and active approvals from your old plan."
+    },
+    "third_party_app->health_system": {
+      title: "3rd-Party Health App ↔ Hospital Record System",
+      directNote: "When an outside care app needs to deliver a note or referral into a hospital that does not allow direct chart edits, it sends a locked summary through Secure Health Email to the hospital's inbox.",
+      tefcaNote: "An outside app cannot search the National Network on its own as a medical provider — it must either be an approved patient app or connect officially on behalf of a verified clinic.",
+      fhirNote: "This is the #1 everyday way Health Apps work today: outside tools (visit-note assistants, care trackers, prior-approval helpers) sign up in the hospital's software app store to pull clean medicines, labs, and visit notes — though writing changes back into the chart is still rare."
+    },
+    "third_party_app->ambulatory": {
+      title: "3rd-Party Health App ↔ Doctor's Office Software",
+      directNote: "Referral and care-coordination apps frequently use an accredited health mail provider to drop locked summaries straight into a doctor's office inbox.",
+      tefcaNote: "When connecting on behalf of a doctor's office, the outside app acts as an approved technology partner bound to that clinic's sharing rules.",
+      fhirNote: "Cloud doctor's office software vendors run app stores and public web doorways so vetted outside apps can read active medicines, allergies, and lab results for the clinic's care team."
+    },
+    "third_party_app->payer": {
+      title: "3rd-Party Health App ↔ Health Insurance Plan",
+      directNote: "Some chart-review and care-management tools still use Secure Health Email to send supporting records to health insurance plans when digital doorways are unavailable.",
+      tefcaNote: "Consumer phone apps can join the National Network for patient requests, whereas automated prior-approval checks run directly against insurance plan doorways rather than the National Network.",
+      fhirNote: "Prior-approval helper apps connect to insurance plan doorways to check coverage rules automatically, while consumer phone apps let you sign in and pull your claims and benefit statements."
     }
   };
 
@@ -202,21 +282,44 @@ window.INTEROP_BASIC = (function () {
       const isPatientSender = senderId === "patient";
       return {
         title: isPatientSender
-          ? `Patient Gets or Shares Medical Records ↔ ${org.label}`
-          : `${org.label} Medical Records → Patient`,
+          ? `Patient Gets or Shares Records ↔ ${org.label}`
+          : `${org.label} Records → Patient`,
         directNote: isPatientSender
           ? `From a personal secure health inbox, a patient or family caregiver can forward a medical summary to the ${org.label.toLowerCase()}'s inbox — though very few everyday patients have personal health email accounts.`
           : org.patientAccessNote.direct,
         tefcaNote: isPatientSender
           ? `On the National Network, you always start the request yourself: ${org.patientAccessNote.tefca}`
-          : `Good to know: on the National Network, patients pull their own records rather than having providers push them unrequested. ${org.patientAccessNote.tefca}`,
+          : `Good to know: on the National Network, patients pull their own records rather than having organizations push them unrequested. ${org.patientAccessNote.tefca}`,
         fhirNote: isPatientSender
           ? `With Health Apps, you choose which app to link: ${org.patientAccessNote.fhir}`
-          : `Good to know: Health Apps always wait for your permission before pulling records from your provider. ${org.patientAccessNote.fhir}`
+          : `Good to know: Health Apps always wait for your permission before pulling records. ${org.patientAccessNote.fhir}`
       };
     }
 
     const involvesCareHome = senderId === "ltpac" || receiverId === "ltpac";
+    const involvesPayer = senderId === "payer" || receiverId === "payer";
+    const involvesApp = senderId === "third_party_app" || receiverId === "third_party_app";
+
+    if (involvesPayer) {
+      return {
+        title: `${s.shortLabel} ↔ ${r.shortLabel}: Prior Approval, Claims & Notes`,
+        directNote: `${s.label} and ${r.label} exchange supporting clinical notes or care updates through Secure Health Email to replace paper faxing.`,
+        tefcaNote: `On the National Network, insurance payment and plan operations are optional reasons — hospitals and clinics are not required to answer insurance queries the way they answer active medical treatment searches.`,
+        fhirNote: `Federal rules require Medicare, Medicaid, and marketplace health insurance plans to offer digital doorways for claims, faster prior approvals, and plan-to-plan transfers (many employer-run plans are not covered by these rules).`
+      };
+    }
+
+    if (involvesApp) {
+      return {
+        title: `${s.shortLabel} ↔ ${r.shortLabel}: Connecting an Outside Health App`,
+        directNote: `${s.label} and ${r.label} can send locked summaries through an accredited health mail provider when direct chart updates are not supported.`,
+        tefcaNote: `Outside apps join the National Network either as an approved patient app or as a verified partner acting on behalf of a participating clinic — not independently as a medical provider.`,
+        fhirNote: involvesCareHome
+          ? `Outside health apps are the main users of clinic web doorways today, though most rehab and nursing homes are not yet required to offer app connections.`
+          : `Outside health apps plugging into a hospital or doctor's record system is the most common way Health Apps work today — though apps usually must register one software vendor at a time and mostly have read-only access.`
+      };
+    }
+
     return {
       title: `${s.shortLabel} ↔ ${r.shortLabel}: Sharing Care History`,
       directNote: `The ${s.label.toLowerCase()} sends a locked care summary straight to the ${r.label.toLowerCase()}'s verified health inbox with a delivery confirmation.`,
@@ -1745,9 +1848,21 @@ window.INTEROP_BASIC = (function () {
         direct: { level: "Widely Available", tone: "ubiquitous", detail: "The main digital bridge replacing fax for admissions, medicine lists, and care transitions." }
       },
       {
+        actor: "Health Insurance Plan",
+        tefca: { level: "Still Growing", tone: "emerging", detail: "Insurance payment and operations are optional on the National Network today — hospitals do not have to answer insurance requests." },
+        fhir: { level: "Depends on Software", tone: "vendor", detail: "Federal rules require Medicare, Medicaid, and marketplace plans to offer app doorways for claims, prior approvals, and switching plans (many employer plans are exempt)." },
+        direct: { level: "Depends on Software", tone: "vendor", detail: "Used to share doctor notes for prior approvals and quality checks alongside traditional billing networks and fax." }
+      },
+      {
+        actor: "3rd-Party Health App",
+        tefca: { level: "Depends on Software", tone: "vendor", detail: "Joins through an approved hub either as a vetted patient app or as an official partner acting on behalf of a verified clinic." },
+        fhir: { level: "Widely Available", tone: "ubiquitous", detail: "The #1 way Health Apps work today: care tools connect through hospital app stores and patient phone apps link via clinic logins (mostly read-only)." },
+        direct: { level: "Depends on Software", tone: "vendor", detail: "Care-coordination and referral apps often plug into accredited health mail providers to deliver locked packets to clinics." }
+      },
+      {
         actor: "Patient",
         tefca: { level: "Still Growing", tone: "emerging", detail: "Free record requests are live in early apps, though photo-ID steps and uneven clinic participation still limit everyday use." },
-        fhir: { level: "Widely Available", tone: "ubiquitous", detail: "The easiest, most common way patients pull records from hospitals and doctors' offices into a phone app today." },
+        fhir: { level: "Widely Available", tone: "ubiquitous", detail: "The easiest, most common way patients pull records from hospitals, doctors' offices, and insurance plans into a phone app today." },
         direct: { level: "Still Growing", tone: "emerging", detail: "Very few everyday patients maintain a personal secure health email inbox." }
       }
     ],
@@ -1781,10 +1896,28 @@ window.INTEROP_BASIC = (function () {
         ]
       },
       {
+        title: "Health Insurance Plan",
+        subtitle: "Driven by federal Medicare, Medicaid & marketplace app rules",
+        bullets: [
+          "<strong>Health Apps (Depends on Software):</strong> Government-regulated health plans must open app doorways for member claims, faster doctor prior approvals, and transferring history when you switch plans.",
+          "<strong>National Network (Still Growing):</strong> Insurance payment and plan operations are optional today, so hospitals are not required to answer insurance queries here.",
+          "<strong>Secure Health Email (Depends on Software):</strong> Replaces faxing supporting medical notes for prior approvals and quality reviews."
+        ]
+      },
+      {
+        title: "3rd-Party Health App",
+        subtitle: "Care tools, visit-note assistants & consumer phone apps",
+        bullets: [
+          "<strong>Health Apps (Widely Available):</strong> The #1 driver of clinic web doorways today — connecting via hospital software app stores for care teams and portal logins for patients.",
+          "<strong>National Network (Depends on Software):</strong> Must pass strict approval as a patient app or connect officially on behalf of a verified clinic.",
+          "<strong>Secure Health Email (Depends on Software):</strong> Connects through accredited health mail providers to send summaries when direct chart writing is unavailable."
+        ]
+      },
+      {
         title: "Patient",
         subtitle: "How you actually get your own medical records",
         bullets: [
-          "<strong>Health Apps (Widely Available at Hospitals & Clinics):</strong> The main way people gather labs, medicines, and notes on a phone today using their clinic website login.",
+          "<strong>Health Apps (Widely Available at Hospitals, Clinics & Plans):</strong> The main way people gather labs, medicines, notes, and insurance claims on a phone today using regular website logins.",
           "<strong>National Network (Still Growing):</strong> Verify your photo ID once to ask for records across connected organizations at no cost.",
           "<strong>Secure Health Email (Still Growing):</strong> Possible from many patient websites, but rarely used by everyday patients."
         ]

@@ -105,6 +105,72 @@ window.INTEROP_SCENARIOS = (function () {
         fhir: "Emerging / Rare: no federal g(10) mandate; HL7 PACIO profiles (Functional/Cognitive Status, Advance Directives) exist in limited early-adoption deployments."
       }
     },
+    payer: {
+      id: "payer",
+      slug: "payer",
+      label: "Payer / Health Plan",
+      shortLabel: "Payer",
+      subLabel: "Health Plan / Claims & Prior Auth",
+      icon: "payer",
+      edgeSystem: "Payer Core Admin & CMS FHIR API Gateway",
+      edgeExamples: "CMS-9115-F / CMS-0057-F FHIR Gateways, Da Vinci Prior Auth (CRD/DTR/PAS), Availity, X12 EDI Engines (illustrative)",
+      directAddress: "clinicalreview@pacifichealthplan.direct.org",
+      fhirEndpoint: "https://fhir.pacifichealthplan.com/r4",
+      tefcaRole: "Participant / Subparticipant (Optional XPs: Payment / HCO)",
+      subparticipantBadge: "Optional XP (Payment / HCO)",
+      oid: "2.16.840.1.113883.3.4099",
+      patientPortalName: "Health Plan Member Portal (CARIN Blue Button Patient Access API)",
+      patientAccessNote: {
+        direct: "Rarely used by health plans for consumer access; member portals and CMS-mandated Patient Access FHIR APIs carry virtually all member record retrieval.",
+        tefca: "Where a health plan joins TEFCA, qualifying T-IAS responses apply if connected—though CMS-9115-F Patient Access FHIR APIs (CARIN Blue Button EOBs & claims) remain the primary member-access path today.",
+        fhir: "Under CMS-9115-F and CMS-0057-F, CMS-regulated payers (Medicare Advantage, Medicaid, CHIP, Federal Marketplace QHPs) must expose FHIR R4 Patient Access APIs (CARIN Blue Button EOBs, clinical data, and prior authorization decisions by Jan 2027) via OAuth 2.0 + PKCE."
+      },
+      maturity: {
+        tefca: { level: "Emerging / Rare", note: "Payment (T-PYMT) and Health Care Operations (T-HCO) are optional Exchange Purposes (not mandatory to respond like T-TRTMNT/T-IAS; ONC TEFCA by the Numbers Nov 2026 shows Payment not yet reported and HCO near zero). Payers cannot assert vetted T-TRTMNT." },
+        fhir: { level: "Vendor-Gated", note: "CMS-9115-F mandates Patient Access (CARIN Blue Button) & Provider Directory APIs; CMS-0057-F adds Provider Access, Payer-to-Payer, and Da Vinci Prior Auth (CRD/DTR/PAS) APIs by Jan 2027 (commercial ERISA plans exempt)." },
+        direct: { level: "Vendor-Gated", note: "Used for clinical chart attachments (HEDIS, risk adjustment, prior auth notes), though X12 EDI (837/835/278/275) and fax still dominate payer traffic." }
+      },
+      onboardingReality:
+        "CMS-regulated payers (Medicare Advantage, Medicaid, CHIP, QHP) are driven by CMS-9115-F & CMS-0057-F FHIR API mandates (Jan 2027 deadlines for Provider Access, Payer-to-Payer & Da Vinci Prior Auth), while commercial ERISA plans are exempt. On TEFCA, Payment and Health Care Operations remain optional Exchange Purposes.",
+      capabilities: {
+        direct: "Receives/sends clinical documentation attachments for prior authorization, HEDIS quality audits, and care-management handoffs alongside X12 EDI.",
+        tefca: "Payment (T-PYMT) and Health Care Operations (T-HCO) are optional Exchange Purposes under SOP v5.1—responders are not required to answer them, and payers cannot assert vetted T-TRTMNT.",
+        fhir: "Exposes CMS-mandated FHIR R4 APIs: Patient Access (CARIN Blue Button EOBs), Provider Access, Payer-to-Payer exchange, and Da Vinci Prior Authorization (CRD/DTR/PAS)."
+      }
+    },
+    third_party_app: {
+      id: "third_party_app",
+      slug: "third-party-app",
+      label: "3rd-Party App / Vendor",
+      shortLabel: "3rd-Party App",
+      subLabel: "Digital Health / AI / Point Solution",
+      icon: "third_party_app",
+      edgeSystem: "Cloud App Backend / SMART Client / Middleware",
+      edgeExamples: "Care-Coordination Platforms, Ambient AI Scribes, Prior Auth / CDS Apps, Consumer Health Wallets (illustrative)",
+      directAddress: "intake@carebridge-app.direct.org",
+      fhirEndpoint: "https://api.carebridge-app.example/fhir/r4",
+      tefcaRole: "IAS Provider or Provider Delegate / BA (Subparticipant)",
+      subparticipantBadge: "Delegate / IAS Subparticipant",
+      oid: "2.16.840.1.113883.3.5077",
+      patientPortalName: "Digital Health App / Consumer Wallet",
+      patientAccessNote: {
+        direct: "Accredited consumer PHR apps can provision a personal Direct address under DirectTrust ATAB, though consumer Direct adoption is near zero compared to SMART on FHIR apps.",
+        tefca: "Consumer health apps can onboard as vetted TEFCA IAS Providers (bound by IAS Provider Requirements SOP v2.1 privacy/deletion duties and CSPAO-accredited NIST IAL2 proofing under IAS XP SOP v3.0).",
+        fhir: "Consumer health apps act as SMART App Launch v2 standalone clients (OAuth 2.0 + PKCE) pulling US Core clinical data from provider §170.315(g)(10) endpoints and CARIN Blue Button claims from CMS payer APIs."
+      },
+      maturity: {
+        tefca: { level: "Vendor-Gated", note: "Onboards as a Subparticipant via a QHIN—either as a vetted IAS Provider (consumer apps) or as a Business Associate/delegate acting for a vetted treatment provider (cannot assert T-TRTMNT independently under Vetting SOP v2.0)." },
+        fhir: { level: "Ubiquitous", note: "FHIR's #1 production use case today: provider-facing apps connect via EHR vendor marketplaces (Epic Showroom, Oracle Code, athenahealth Marketplace) and consumer apps via §170.315(g)(10) OAuth; cross-EHR scaling still hits the N×M registration wall." },
+        direct: { level: "Vendor-Gated", note: "Care-coordination and e-referral platforms integrate with an accredited HISP API (or earn HISP accreditation) to route C-CDAs and referrals on behalf of clinics." }
+      },
+      onboardingReality:
+        "3rd-party digital health apps drive the vast majority of live FHIR API traffic today—connecting bilaterally through EHR vendor app marketplaces (or emerging HL7 FAST UDAP). On TEFCA, a 3rd-party vendor must onboard as a vetted IAS Provider or act as a HIPAA Business Associate/delegate for a vetted provider organization.",
+      capabilities: {
+        direct: "Connects via an accredited HISP API to automate outbound referrals, intake routing, or care-management packets for client clinics.",
+        tefca: "Participates as a Subparticipant (vetted consumer IAS Provider or provider Business Associate/delegate); standalone vendors cannot query T-TRTMNT without a vetted provider relationship.",
+        fhir: "Primary consumer of FHIR R4 APIs today—embedding SMART App Launch v2 UIs, running Backend Services Bulk $export, or connecting patient apps via OAuth 2.0 + PKCE."
+      }
+    },
     patient: {
       id: "patient",
       slug: "patient",
@@ -188,6 +254,60 @@ window.INTEROP_SCENARIOS = (function () {
       directNote: "Upon completing a rehab stay, the LTPAC facility pushes a C-CDA summary and updated medication list via Direct to the Primary Care clinic so the PCP can reconcile which hospital meds changed.",
       tefcaNote: "During the post-rehab checkup, a TEFCA-connected Ambulatory EHR queries TEFCA (T-TRTMNT) to pull therapy progress notes and discharge summaries contributed by the LTPAC's Subparticipant network.",
       fhirNote: "Real-world FHIR reality: Direct LTPAC-to-Ambulatory FHIR exchange is rare today because LTPAC lacks a federal g(10) FHIR mandate. Where used, a 3rd-party transition or PACIO pilot app bridges discrete MedicationRequest and functional-status observations."
+    },
+    "health_system->payer": {
+      badge: "Prior Auth & Quality",
+      title: "Hospital Clinical Documentation & Prior Authorization → Payer",
+      trigger: "Inpatient Admission / Prior Auth Request / HEDIS & Risk Adjustment Audit",
+      payloads: "Da Vinci PAS FHIR Claim/Bundle, C-CDA Clinical Attachment, X12 278/275",
+      directNote: "The Health System pushes supporting C-CDA notes and medical-necessity PDFs via Direct to the Payer's clinical review inbox to substantiate prior authorization or HEDIS quality closure without faxing.",
+      tefcaNote: "On TEFCA, Payment (T-PYMT) and Health Care Operations (T-HCO) are optional Exchange Purposes—meaning hospitals are not contractually required to answer payer queries under TEFCA today (unlike vetted T-TRTMNT).",
+      fhirNote: "Under CMS-0057-F (Jan 2027), CMS-regulated payers must expose HL7 Da Vinci Prior Authorization FHIR APIs (CRD, DTR, PAS) and Provider Access APIs so hospitals—often via a 3rd-party prior-auth or EHR add-on—can check coverage rules and submit structured documentation."
+    },
+    "payer->health_system": {
+      badge: "Provider Access API",
+      title: "Payer Claims, Prior Auth & Care Gaps → Health System",
+      trigger: "Attribution Roster Sync / CMS-0057-F Provider Access Request",
+      payloads: "FHIR ExplanationOfBenefit, Coverage, ClaimResponse, Care-Gap Bundle",
+      directNote: "A health plan pushes targeted care-management notices or utilization-review determinations via Direct to the Hospital's care-management inbox.",
+      tefcaNote: "TEFCA Payment and Health Care Operations Exchange Purposes remain optional and nascent (ONC TEFCA by the Numbers Nov 2026 shows Payment not yet reported and HCO near zero), so payer-to-provider data largely flows outside TEFCA today.",
+      fhirNote: "CMS-0057-F mandates a Provider Access FHIR API (Jan 2027) for CMS-regulated payers so in-network health systems can pull longitudinal claims, encounter history, and prior-auth decisions (via Bulk FHIR $export or individual queries) into clinical workflows."
+    },
+    "payer->payer": {
+      badge: "Plan Switch",
+      title: "Member Plan Switch → Payer-to-Payer Data Exchange",
+      trigger: "New Member Enrollment & Opt-In Consent (CMS-0057-F)",
+      payloads: "USCDI Clinical Data, Claims & Encounters, Active Prior Authorizations",
+      directNote: "Payers rarely exchange full member histories over Direct messaging; historically, plan switches meant members started from scratch or re-filed prior authorizations by fax.",
+      tefcaNote: "Payer-to-payer exchange is not a mandatory TEFCA Exchange Purpose today—CMS specifically mandated FHIR-based Payer-to-Payer APIs under CMS-0057-F.",
+      fhirNote: "Under CMS-0057-F (Jan 2027), CMS-regulated payers must support FHIR R4 Payer-to-Payer Data Exchange (typically via Bulk FHIR + HL7 FAST UDAP or bilateral registration) to transfer 5 years of claims, clinical data, and active prior authorizations with member opt-in."
+    },
+    "third_party_app->health_system": {
+      badge: "App-to-EHR",
+      title: "3rd-Party App / Point Solution ↔ Health System EHR",
+      trigger: "SMART App Launch / Ambient AI / Care-Coordination or Bulk $export Sync",
+      payloads: "US Core FHIR R4 Resources (Patient, Meds, Labs, Notes), Bulk NDJSON",
+      directNote: "When a 3rd-party care-coordination or referral app needs to push a summary into a hospital without write-back APIs, it routes a C-CDA or PDF through an accredited HISP into the hospital's Direct inbox.",
+      tefcaNote: "A 3rd-party vendor cannot independently query TEFCA for T-TRTMNT (Vetting SOP v2.0); it must onboard as a Subparticipant acting as a Business Associate/delegate for a vetted provider—or as a vetted consumer IAS Provider for T-IAS.",
+      fhirNote: "This is FHIR's #1 production superpower: 3rd-party clinical apps (ambient AI scribes, care coordination, CDS, prior auth) register in the hospital's EHR vendor marketplace (e.g., Epic Showroom, Oracle Code) and pull discrete US Core resources via SMART v2 or Backend Services (though structured write-back remains rare)."
+    },
+    "third_party_app->ambulatory": {
+      badge: "Cloud EHR App",
+      title: "3rd-Party App / Vendor ↔ Cloud Ambulatory EHR",
+      trigger: "Embedded SMART Launch / Population Health / Intake Automation",
+      payloads: "US Core FHIR R4 JSON, Bulk $export NDJSON, C-CDA via HISP API",
+      directNote: "3rd-party e-referral and intake tools commonly pair with an accredited HISP API to push structured C-CDAs straight into ambulatory EHR Direct inboxes.",
+      tefcaNote: "A 3rd-party platform connecting on behalf of an ambulatory practice participates as a TEFCA Subparticipant/delegate bound to the clinic's vetted Exchange Purpose.",
+      fhirNote: "Cloud ambulatory EHR developers (e.g., athenahealth, eClinicalWorks, Veradigm) expose §170.315(g)(10) FHIR R4 endpoints and app marketplaces where 3rd-party apps pull discrete meds, allergies, and labs—subject to vendor marketplace approval and fees."
+    },
+    "third_party_app->payer": {
+      badge: "Prior Auth / Member App",
+      title: "3rd-Party App (Prior Auth / Consumer Wallet) ↔ Payer API",
+      trigger: "Da Vinci Prior Auth Check (CRD/DTR/PAS) or CARIN Blue Button Pull",
+      payloads: "CARIN Blue Button EOB, Da Vinci PAS Claim/ClaimResponse, QuestionnaireResponse",
+      directNote: "Some utilization-management and chart-retrieval vendors use accredited Direct inboxes to exchange clinical attachments with payers when FHIR APIs are unavailable.",
+      tefcaNote: "Consumer apps may act as TEFCA IAS Providers, whereas automated payer prior-auth workflows run over CMS-0057-F FHIR APIs and X12 278 rather than TEFCA.",
+      fhirNote: "3rd-party prior-auth apps connect to CMS-0057-F Da Vinci CRD/DTR/PAS gateways to automate coverage checks, while consumer health apps connect to CMS-9115-F Patient Access APIs via OAuth 2.0 + PKCE to pull CARIN Blue Button EOBs and claims."
     }
   };
 
@@ -199,32 +319,72 @@ window.INTEROP_SCENARIOS = (function () {
       const org = senderId === "patient" ? r : s;
       const isPatientSender = senderId === "patient";
       const isLtpac = org.id === "ltpac";
-      const payloadList = isLtpac
-        ? "C-CDA Summaries, USCDI Labs & Meds, PACIO Functional & Advance Directive Notes"
-        : "C-CDA Summaries, USCDI Clinical Data (Meds, Labs, Allergies, Clinical Notes)";
+      const isPayer = org.id === "payer";
+      const payloadList = isPayer
+        ? "CARIN Blue Button EOBs, Adjudicated Claims, Coverage, Prior Auth Status"
+        : isLtpac
+          ? "C-CDA Summaries, USCDI Labs & Meds, PACIO Functional & Advance Directive Notes"
+          : "C-CDA Summaries, USCDI Clinical Data (Meds, Labs, Allergies, Clinical Notes)";
 
       return {
         badge: isPatientSender ? "Patient-Initiated" : `${org.shortLabel} → Patient`,
         title: isPatientSender
-          ? `Patient Accesses or Shares Clinical Records ↔ ${org.label}`
-          : `${org.label} Clinical Records → Patient`,
-        trigger: isPatientSender
-          ? "Patient-Initiated Pull (TEFCA T-IAS / FHIR g(10)) or Direct Forward"
-          : "Portal VDT Direct Push / Patient-Authorized Pull Sync",
+          ? `Patient Accesses or Shares Records ↔ ${org.label}`
+          : `${org.label} Records → Patient`,
+        trigger: isPayer
+          ? "CMS-9115-F / CMS-0057-F Member Portal OAuth Pull (CARIN Blue Button)"
+          : isPatientSender
+            ? "Patient-Initiated Pull (TEFCA T-IAS / FHIR g(10)) or Direct Forward"
+            : "Portal VDT Direct Push / Patient-Authorized Pull Sync",
         payloads: payloadList,
         directNote: isPatientSender
           ? `From an accredited personal Direct address, the patient (or caregiver) can forward a C-CDA summary or Advance Directive to ${org.label}'s Direct inbox—though real-world adoption of personal consumer Direct addresses is near zero.`
           : org.patientAccessNote.direct,
         tefcaNote: isPatientSender
           ? `TEFCA T-IAS is a patient-initiated pull: ${org.patientAccessNote.tefca}`
-          : `Note: TEFCA T-IAS is always patient-initiated (pull) rather than provider-pushed. ${org.patientAccessNote.tefca}`,
+          : `Note: TEFCA T-IAS is always patient-initiated (pull) rather than pushed. ${org.patientAccessNote.tefca}`,
         fhirNote: isPatientSender
-          ? `ONC §170.315(g)(10) FHIR access is a patient-initiated pull: ${org.patientAccessNote.fhir}`
-          : `Note: FHIR §170.315(g)(10) is always patient-authorized (pull) rather than provider-pushed. ${org.patientAccessNote.fhir}`
+          ? (isPayer
+              ? `CMS Patient Access API is a member-authorized pull: ${org.patientAccessNote.fhir}`
+              : `ONC §170.315(g)(10) FHIR access is a patient-initiated pull: ${org.patientAccessNote.fhir}`)
+          : (isPayer
+              ? `Note: CMS Patient Access APIs are member-authorized (pull) rather than payer-pushed. ${org.patientAccessNote.fhir}`
+              : `Note: FHIR §170.315(g)(10) is always patient-authorized (pull) rather than provider-pushed. ${org.patientAccessNote.fhir}`)
       };
     }
 
     const involvesLtpac = senderId === "ltpac" || receiverId === "ltpac";
+    const involvesPayer = senderId === "payer" || receiverId === "payer";
+    const involvesApp = senderId === "third_party_app" || receiverId === "third_party_app";
+
+    if (involvesPayer) {
+      return {
+        badge: "Payer Exchange",
+        title: `${s.shortLabel} ↔ ${r.shortLabel}: Prior Auth, Claims & Clinical Documentation`,
+        trigger: "Prior Authorization / HEDIS Quality Audit / Provider Access Sync",
+        payloads: "Da Vinci Prior Auth (CRD/DTR/PAS) FHIR Bundles, CARIN EOBs, C-CDA Attachments",
+        directNote: `${s.label} exchanges supporting C-CDA medical records or review notices with ${r.label} via Direct messaging to replace manual chart faxing alongside legacy X12 EDI.`,
+        tefcaNote: `On TEFCA, Payment (T-PYMT) and Health Care Operations (T-HCO) are optional Exchange Purposes (responders are not mandated to answer them, and payers cannot assert vetted T-TRTMNT).`,
+        fhirNote: `CMS-0057-F (Jan 2027) drives payer-provider FHIR adoption via Provider Access APIs, Payer-to-Payer exchange, and Da Vinci Prior Auth (CRD/DTR/PAS) for CMS-regulated plans (Medicare Advantage, Medicaid, CHIP, QHP; commercial ERISA plans exempt).`
+      };
+    }
+
+    if (involvesApp) {
+      return {
+        badge: "App Integration",
+        title: `${s.shortLabel} ↔ ${r.shortLabel}: Point-Solution & Marketplace Integration`,
+        trigger: "SMART App Launch / Backend Services Sync / Automated Intake",
+        payloads: involvesLtpac
+          ? "US Core & PACIO FHIR R4 Resources, C-CDA via HISP API"
+          : "US Core FHIR R4 Resources, Bulk $export NDJSON, C-CDA via HISP API",
+        directNote: `${s.label} and ${r.label} exchange clinical summaries or referral packets via an accredited HISP API when structured EHR write-back APIs are unavailable.`,
+        tefcaNote: `A 3rd-party app participates in TEFCA as a Subparticipant via a QHIN—either as a vetted consumer IAS Provider (T-IAS) or as a Business Associate/delegate acting for a vetted clinical provider (cannot independently assert T-TRTMNT).`,
+        fhirNote: involvesLtpac
+          ? `3rd-party apps are the dominant consumers of FHIR APIs today, though LTPAC has no federal §170.315(g)(10) mandate so live LTPAC FHIR endpoints remain uneven outside select cloud vendors.`
+          : `App-to-EHR is FHIR's core production workflow: 3rd-party apps connect via EHR developer marketplaces using SMART App Launch v2 or Backend Services (subject to bilateral N×M registration until HL7 FAST UDAP scales; write-back remains rare).`
+      };
+    }
+
     return {
       badge: "Peer Exchange",
       title: `${s.shortLabel} ↔ ${r.shortLabel}: Longitudinal Chart & Care Handoff`,
