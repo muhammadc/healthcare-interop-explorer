@@ -27,6 +27,8 @@
     selectedNodeId: null,
     theme: "light",
     isPlaying: false,
+    userTookControl: false,
+    autoPlayDisabledByUrl: false,
     speed: 1,
     playTimer: null,
     faxAttempts: 0,
@@ -511,6 +513,18 @@
   }
 
   /* ---------- Playback ---------- */
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function shouldAutoPlayOnStep1() {
+    if (state.userTookControl || state.autoPlayDisabledByUrl || prefersReducedMotion()) return false;
+    if (state.networkId === "compare" || state.stepIndex !== 0 || state.tourActive || state.selectedNodeId) return false;
+    if (faxModal && !faxModal.classList.contains("is-hidden")) return false;
+    if (aboutModal && !aboutModal.classList.contains("is-hidden")) return false;
+    return true;
+  }
+
   function stopPlayback() {
     state.isPlaying = false;
     if (state.playTimer) {
@@ -528,6 +542,7 @@
     updatePlaybackUI();
     const intervalMs = state.speed === 1 ? 4200 : 2600;
     state.playTimer = setInterval(() => {
+      if (document.hidden) return;
       const steps = getCurrentSteps();
       state.stepIndex = (state.stepIndex + 1) % steps.length;
       renderExplorer();
@@ -535,8 +550,12 @@
   }
 
   function togglePlayback() {
-    if (state.isPlaying) stopPlayback();
-    else startPlayback();
+    if (state.isPlaying) {
+      state.userTookControl = true;
+      stopPlayback();
+    } else {
+      startPlayback();
+    }
   }
 
   function updatePlaybackUI() {
@@ -548,6 +567,7 @@
 
   /* ---------- Navigation Handlers ---------- */
   function handleNodeSelect(nodeId) {
+    state.userTookControl = true;
     stopPlayback();
     state.selectedNodeId = state.selectedNodeId === nodeId ? null : nodeId;
     renderExplorer();
@@ -581,6 +601,7 @@
       explorerView.classList.remove("is-hidden");
       renderExplorer();
       if (animate) flashContentUpdate();
+      if (animate && shouldAutoPlayOnStep1()) startPlayback();
     }
   }
 
@@ -596,6 +617,7 @@
     });
     renderExplorer();
     if (animate) flashContentUpdate();
+    if (animate && shouldAutoPlayOnStep1()) startPlayback();
   }
 
   function setParticipants(senderId, receiverId, animate = true) {
@@ -634,6 +656,7 @@
         <span class="step-pip-label">${st.shortLabel}</span>
       `;
       btn.addEventListener("click", () => {
+        state.userTookControl = true;
         stopPlayback();
         state.stepIndex = idx;
         state.selectedNodeId = null;
@@ -1531,6 +1554,7 @@
   });
 
   prevStepBtn.addEventListener("click", () => {
+    state.userTookControl = true;
     stopPlayback();
     state.selectedNodeId = null;
     const steps = getCurrentSteps();
@@ -1539,11 +1563,22 @@
   });
 
   nextStepBtn.addEventListener("click", () => {
+    state.userTookControl = true;
     stopPlayback();
     state.selectedNodeId = null;
     const steps = getCurrentSteps();
     state.stepIndex = (state.stepIndex + 1) % steps.length;
     renderExplorer();
+  });
+
+  [wireDrawer, failureDrawer].forEach((drawer) => {
+    if (!drawer) return;
+    drawer.addEventListener("toggle", () => {
+      if (drawer.open && state.isPlaying) {
+        state.userTookControl = true;
+        stopPlayback();
+      }
+    });
   });
 
   playPauseBtn.addEventListener("click", togglePlayback);
@@ -1746,6 +1781,7 @@
     window.removeEventListener("resize", positionTourStep);
     window.removeEventListener("scroll", positionTourStep, true);
     if (persist) markTourSeen();
+    if (shouldAutoPlayOnStep1()) startPlayback();
   }
 
   function advanceTour(delta) {
@@ -1791,6 +1827,7 @@
 
     if (e.key === "ArrowRight") {
       e.preventDefault();
+      state.userTookControl = true;
       stopPlayback();
       state.selectedNodeId = null;
       const steps = getCurrentSteps();
@@ -1798,6 +1835,7 @@
       renderExplorer();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
+      state.userTookControl = true;
       stopPlayback();
       state.selectedNodeId = null;
       const steps = getCurrentSteps();
@@ -1820,6 +1858,7 @@
     const step = parseInt(params.get("step"), 10);
     const sender = params.get("sender");
     const receiver = params.get("receiver");
+    if (params.get("autoplay") === "0") state.autoPlayDisabledByUrl = true;
 
     if (modeParam === "basic" || modeParam === "advanced") {
       state.viewMode = modeParam;
@@ -1869,6 +1908,8 @@
           startTour();
         }
       }, 450);
+    } else if (shouldAutoPlayOnStep1()) {
+      startPlayback();
     }
   }
 
