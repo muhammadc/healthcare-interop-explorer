@@ -278,11 +278,11 @@
         title: "Address Discovery: Portal Entry vs. DirectTrust Aggregated Directory",
         protocol: "Portal VDT / Aggregated Directory",
         description:
-          "Because personal addresses stay private, the patient enters their Direct address inside {{careOrg.patientPortalName}}. When forwarding records *to* a provider, they can look up {{careOrg.label}} in the DirectTrust Aggregated Directory, which combines address data contributed through accredited HISPs.",
+          "Because personal addresses stay private, the patient enters their Direct address inside {{careOrg.patientPortalName}}. When forwarding records to a provider, they can look up {{careOrg.label}} in the DirectTrust Aggregated Directory (~1.2M published provider/org addresses as of FY 2025, plus public NPI verification at `directorysearch.directtrust.org`). On the consumer side, DirectTrust reported 643,424 patients/consumers enabled at the end of 2025—a small fraction compared to FHIR patient portals and apps.",
         facts: [
           { label: "To Patient", value: "Patient enters own Direct address in portal" },
-          { label: "To Provider", value: "Lookup via DirectTrust Aggregated Directory" },
-          { label: "Provider Addr", value: "{{careOrg.directAddress}}" },
+          { label: "To Provider", value: "~1.2M published entries (Aggregated Dir, FY 2025)" },
+          { label: "Consumer Scale", value: "643,424 consumers enabled (DirectTrust Q4 2025)" },
           { label: "No Patient MPI", value: "Routes to an address, not a national MPI" }
         ],
         activeNodes: ["sender_org", "dt_dir", "receiver_org"],
@@ -630,12 +630,12 @@
         title: "Initiating QHIN Routes Across Participating Designated QHINs",
         protocol: "RCE Directory Routing Info",
         description:
-          "Using RCE Directory Service entries distributed to QHINs, the Initiating QHIN routes the request to one or more appropriate responding Designated QHINs and Nodes—covering participating Acute, Ambulatory, and LTPAC organizations without requiring the patient to log into every separate portal.",
+          "Using RCE Directory Service entries distributed across 11 Designated QHINs (24,500+ live organizations and 107,000+ unique connections as of Nov 2026, tracked monthly on ONC's TEFCA by the Numbers), the Initiating QHIN routes the request to participating Acute, Ambulatory, and LTPAC organizations without requiring the patient to log into every separate portal.",
         facts: [
-          { label: "Routing Scope", value: "Targeted or multi-QHIN via RCE Directory" },
+          { label: "Live Scale (Nov 2026)", value: "11 QHINs · 24,500+ orgs · 107,000+ connections" },
           { label: "LTPAC & Amb.", value: "Reachable when onboarded as Subparticipants" },
           { label: "Directory Sync", value: "Distributed per RCE Directory Policy SOP" },
-          { label: "Local Routing", value: "Combined w/ QHIN & participant routing data" }
+          { label: "IAS Caveat", value: "T-IAS responder readiness still varies by site" }
         ],
         activeNodes: ["init_qhin", "rce_dir", "resp_qhin"],
         activeEdges: [
@@ -957,12 +957,12 @@
         title: "Certified API Developers Publish Service Base URLs",
         protocol: "45 CFR §170.404(b)(2) / §170.315(g)(10)",
         description:
-          "Under ONC's API Maintenance of Certification (`45 CFR §170.404(b)(2)`), developers of `§170.315(g)(10)` certified API technology must publicly publish applicable FHIR R4 service base URLs (surfaced via CHPL and monitored by ONC Lantern). Note that LTPAC facilities were excluded from HITECH and have no `g(10)` mandate.",
+          "Under ONC's API Maintenance of Certification (`45 CFR §170.404(b)(2)`), developers of `§170.315(g)(10)` certified API technology must publicly publish applicable FHIR R4 service base URLs (surfaced via CHPL and polled every 24 hours by ONC Lantern). In Lantern's Nov 2026 CHPL snapshot, 201 certified EHR developers published ~80,550 endpoints (99.3% answering HTTP 200, 99.0% FHIR R4, 66.8% publishing SMART `.well-known` metadata)—though LTPAC facilities have no federal `g(10)` mandate, leaving coverage uneven.",
         facts: [
-          { label: "Published By", value: "Certified API developers (via CHPL)" },
-          { label: "Monitoring", value: "ONC Lantern tracks public FHIR base URLs" },
-          { label: "Scope Caveat", value: "Applies to certified g(10) modules (not LTPAC)" },
-          { label: "Example URL", value: "{{careOrg.fhirEndpoint}}" }
+          { label: "ONC Lantern (Nov 2026)", value: "~80,550 CHPL URLs · 201 EHR developers" },
+          { label: "Daily Poll Health", value: "99.3% HTTP 200 · 99.0% FHIR R4 (24-hr)" },
+          { label: "SMART Discovery", value: "66.8% publish /.well-known/smart-configuration" },
+          { label: "Scope Caveat", value: "Applies to certified g(10) modules (no LTPAC mandate)" }
         ],
         activeNodes: ["receiver_org", "fhir_server", "fhir_dir"],
         activeEdges: [

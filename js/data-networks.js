@@ -111,12 +111,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Address Lookup",
           title: "Aggregated Directory",
           subtitle: "DirectTrust & HISP Directories",
-          desc: "DirectTrust's Aggregated Directory combines permitted Direct-address entries contributed through accredited HISPs (refreshed periodically per DirectTrust policy), alongside CMS NPPES and local HISP directories.",
+          desc: "DirectTrust's Aggregated Directory combines permitted Direct-address entries contributed through accredited HISPs (mandatory 72-hour refresh policy) into a FHIR-backed directory, paired with a public Aggregated Directory Search tool (NPI & geographic coverage lookup), CMS NPPES, and local HISP directories.",
           meta: {
             "Operated By": "DirectTrust (Aggregated Directory) + each HISP's local directory",
-            "Authoritative For": "National aggregated source for published Direct addresses (individual HISPs provision their own domains)",
-            "Protocols": "REST / FHIR directory sync, batch feeds, EHR search APIs",
-            "Operational Note": "Address accuracy depends on HISPs updating and pruning stale addresses."
+            "Scale (DirectTrust FY 2025)": "~1.2M published addresses (3.1M+ trusted network-wide), 196,517 orgs served, 1.89B+ msgs in 2025",
+            "Protocols": "FHIR API model (Organization/Location/Practitioner/Endpoint), 72-hr HISP sync, public NPI search",
+            "Operational Note": "Not all 3.1M+ trusted addresses are published, and a published address does not guarantee active human monitoring."
           }
         },
         {
@@ -573,14 +573,14 @@ window.INTEROP_NETWORKS = (function () {
           {
             shortLabel: "Aggregate",
             title: "Accredited HISPs Contribute to DirectTrust Aggregated Directory",
-            protocol: "DirectTrust Aggregated Directory",
+            protocol: "DirectTrust Aggregated Directory (FHIR API)",
             description:
-              "Under DirectTrust's data-sharing policy, accredited HISPs contribute permitted Direct-address entries (refreshed periodically—identified by DirectTrust as every 72 hours) into the DirectTrust Aggregated Directory, providing a national aggregated source for published addresses alongside CMS NPPES.",
+              "Under DirectTrust's mandatory Directory policy, eligible accredited HISPs contribute permitted Direct-address entries (refreshed every 72 hours) into a FHIR-backed Aggregated Directory (Organization, Location, Practitioner, Endpoint). As of FY 2025, DirectTrust reported 3.1M+ trusted Direct addresses across 196,517 organizations (1.89B+ messages in 2025), with ~1.2M addresses published in the Aggregated Directory after quality cleanup—illustrating that not every live address is published and published listings still require active pruning.",
             facts: [
-              { label: "Aggregator", value: "DirectTrust Aggregated Directory" },
-              { label: "Refresh Policy", value: "Periodic refresh (72-hr policy)" },
-              { label: "Authority Split", value: "HISPs provision; DirectTrust aggregates" },
-              { label: "Key Challenge", value: "Pruning stale addresses on staff turnover" }
+              { label: "Published vs. Trusted", value: "~1.2M published / 3.1M+ trusted (FY 2025)" },
+              { label: "Network Reach", value: "196,517 orgs · 1.89B+ msgs in 2025" },
+              { label: "Refresh Policy", value: "Mandatory 72-hr HISP sync (FHIR model)" },
+              { label: "Knowability Gap", value: "Published ≠ actively monitored inbox" }
             ],
             activeNodes: ["receiver_hisp", "sender_hisp", "dt_dir"],
             activeEdges: [
@@ -606,14 +606,14 @@ window.INTEROP_NETWORKS = (function () {
           {
             shortLabel: "Discover Addr",
             title: "Layer 1 — Address Discovery: Which Direct Inbox?",
-            protocol: "EHR Search / Directory API",
+            protocol: "EHR Search / Public Directory Search",
             description:
-              "Direct messaging separates three discovery layers: (1) Address discovery (which Direct address?), (2) Certificate discovery (which trusted X.509 cert?), and (3) Transport routing (which SMTP MX server?). Here, the sender searches synced directory entries by org, practitioner, location, or workflow address.",
+              "Direct messaging separates three discovery layers: (1) Address discovery (which Direct address?), (2) Certificate discovery (which trusted X.509 cert?), and (3) Transport routing (which SMTP MX server?). Clinicians search synced HISP directory feeds inside their EHR—or verify published entries and local coverage radius via DirectTrust's public Aggregated Directory Search (`directorysearch.directtrust.org`) using Type 1/Type 2 NPIs.",
             facts: [
               { label: "Layer 1", value: "Address Discovery (org/practitioner/role)" },
-              { label: "Search Keys", value: "NPI, Org Name, Location, Workflow" },
-              { label: "Result", value: "{{receiver.directAddress}}" },
-              { label: "Visibility", value: "Subject to HISP directory sharing policy" }
+              { label: "Search Keys", value: "Type 1/2 NPI, Org Name, Location, Role" },
+              { label: "Public Lookup", value: "directorysearch.directtrust.org (verify/map)" },
+              { label: "Result", value: "{{receiver.directAddress}}" }
             ],
             activeNodes: ["sender_org", "dt_dir"],
             activeEdges: [
@@ -793,12 +793,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Node Directory",
           title: "RCE Directory",
           subtitle: "TEFCA Nodes & Endpoints",
-          desc: "The RCE Directory Service holds required organizational and technical entries for TEFCA Nodes (QHINs, Participants, Subparticipants, endpoints, and authorized exchange purposes), distributed to QHINs per RCE requirements and complemented by local routing and MPI data.",
+          desc: "The RCE Directory Service holds required organizational and technical entries for TEFCA Nodes (QHINs, Participants, Subparticipants, endpoints, and authorized exchange purposes), distributed to QHINs per RCE requirements and complemented by the public TEFCA Map, ONC's monthly TEFCA by the Numbers dashboard, and local MPI data.",
           meta: {
             "Operated By": "The Sequoia Project (RCE)",
-            "Authoritative For": "Required TEFCA Node entries, endpoints, and authorized exchange purposes",
+            "Scale (RCE / ONC Nov 2026)": "11 Designated QHINs, 24,500+ live orgs (incl. 5 federal agencies), 107,000+ unique connections, 2B+ docs shared since Dec 2023",
             "Protocols": "FHIR-based RCE Directory Service distributed to QHINs per RCE requirements",
-            "Scope Note": "Not a complete public registry of every clinician, care location, or local routing rule."
+            "Scope Note": "Organizational Node directory—not a clinician-level directory (no specialties, insurance panels, or Direct addresses)."
           }
         },
         {
@@ -1227,12 +1227,12 @@ window.INTEROP_NETWORKS = (function () {
             title: "RCE Directory Service Lists Designated QHIN Nodes",
             protocol: "RCE Directory Service (FHIR R4)",
             description:
-              "The RCE Directory Service contains required organizational and technical entries for TEFCA Nodes—including Designated QHIN gateway endpoints, HomeCommunityID OIDs, and supported profiles (XCPD/XCA and Facilitated FHIR)—modeled as standard FHIR R4 `Organization` and `Endpoint` resources.",
+              "The RCE Directory Service contains required organizational and technical entries for TEFCA Nodes—including 11 Designated QHINs (as of Nov 2026), gateway endpoints, HomeCommunityID OIDs, and supported profiles (XCPD/XCA and Facilitated FHIR)—modeled as standard FHIR R4 `Organization` and `Endpoint` resources. Unlike clinician directories, the RCE Directory is strictly an organizational Node directory (no provider specialties, insurance panels, or Direct addresses).",
             facts: [
-              { label: "Operated By", value: "The Sequoia Project (RCE)" },
-              { label: "Core Entries", value: "FHIR Organization + Endpoint resources" },
-              { label: "Tech Metadata", value: "SOAP/FHIR endpoints, OIDs & XP extensions" },
-              { label: "Scope Note", value: "Not a complete registry of every clinician/site" }
+              { label: "Live Scale (Nov 2026)", value: "11 QHINs · 24,500+ orgs · 107,000+ connections" },
+              { label: "Cumulative Volume", value: "2B+ documents shared since Dec 2023" },
+              { label: "Core Entries", value: "FHIR Organization + Endpoint + XP extensions" },
+              { label: "Scope Caveat", value: "Org Node directory—not a clinician directory" }
             ],
             activeNodes: ["rce_gov", "rce_dir"],
             activeEdges: [
@@ -1251,12 +1251,12 @@ window.INTEROP_NETWORKS = (function () {
             title: "QHINs Maintain Participant & Subparticipant Node Entries",
             protocol: "QHIN -> RCE Directory Updates",
             description:
-              "Each QHIN onboards and maintains required directory entries for its connected Participants and Subparticipants (linking child nodes via `Organization.partOf` and declaring vetted Exchange Purposes via structured extensions), alongside local routing tables maintained inside each QHIN.",
+              "Each QHIN onboards and maintains required directory entries for its connected Participants and Subparticipants (linking child nodes via `Organization.partOf` and declaring vetted Exchange Purposes). As of Nov 2026, RCE & ASTP/ONC report 24,500+ live organizations (including 5 federal agencies such as VA and DoW) spanning 107,000+ unique connections across hospitals, clinics, LTPAC facilities, and public health authorities—tracked publicly via the TEFCA Map and ONC's monthly TEFCA by the Numbers dashboard.",
             facts: [
-              { label: "QHIN Duty", value: "Maintain Participant/Subparticipant entries" },
-              { label: "Hierarchy Link", value: "FHIR Organization.partOf Reference" },
-              { label: "Identifiers", value: "HomeCommunityID OID + US NPI" },
-              { label: "XP Flags", value: "Declares vetted Exchange Purposes" }
+              { label: "Live Footprint", value: "24,500+ orgs (incl. 5 federal agencies)" },
+              { label: "Unique Connections", value: "107,000+ sites (acute, amb., LTPAC, PH)" },
+              { label: "Hierarchy Link", value: "FHIR Organization.partOf + HCID OID / NPI" },
+              { label: "Public Trackers", value: "RCE TEFCA Map & ONC TEFCA by the Numbers" }
             ],
             activeNodes: ["sender_org", "init_qhin", "receiver_org", "resp_qhin", "rce_dir"],
             activeEdges: [
@@ -1463,12 +1463,12 @@ window.INTEROP_NETWORKS = (function () {
           pill: "Endpoint Directory",
           title: "FHIR Endpoint Directory",
           subtitle: "CHPL / Lantern / FAST NDH",
-          desc: "Developers of §170.315(g)(10) certified API technology publish applicable FHIR service base URLs (surfaced via CHPL and monitored by ONC Lantern), alongside CMS NPPES and emerging HL7 FAST National Directory (NDH) services.",
+          desc: "Developers of §170.315(g)(10) certified API technology publish FHIR R4 service base URLs (surfaced via CHPL and polled every 24 hours by ONC Lantern), alongside CMS NPPES and emerging HL7 FAST National Directory (NDH) services.",
           meta: {
-            "Sources": "Certified API developers (via CHPL), ONC Lantern, CMS NPPES, emerging FAST NDH",
-            "Authoritative For": "Published FHIR R4 service base URLs for certified API modules",
-            "Protocols": "Service base URL lists, /.well-known/smart-configuration, /metadata",
-            "Self-Describing": "Once a service base URL is known, the server advertises live auth URLs & capabilities."
+            "Lantern Scale (Nov 2026)": "~80,550 CHPL-listed endpoints across 201 certified EHR developers (99.3% HTTP 200, 99.0% FHIR R4, 66.8% SMART config)",
+            "Count Caveat": "Reflects publishing architecture (per-practice vs. per-health-system URLs), not EHR market share",
+            "Protocols": "45 CFR §170.404(b)(2) FHIR Bundles, /.well-known/smart-configuration, /metadata",
+            "Knowability Gap": "Lantern HTTP 200 proves /metadata responds—not that OAuth app approval or B2B access is open."
           }
         },
         {
@@ -1912,12 +1912,12 @@ window.INTEROP_NETWORKS = (function () {
             title: "Certified API Developers Publish Service Base URLs",
             protocol: "45 CFR §170.404(b)(2) / §170.315(g)(10)",
             description:
-              "Under ONC's API Condition & Maintenance of Certification (`45 CFR §170.404(b)(2)`), developers of Health IT Modules certified to `§170.315(g)(10)` must publicly publish FHIR R4 service base URLs in a machine-readable `Bundle` of `Endpoint` resources (surfaced via CHPL). Asymmetry: LTPAC facilities were excluded from HITECH and have NO federal `g(10)` mandate, so LTPAC FHIR endpoints remain rare.",
+              "Under ONC's API Condition & Maintenance of Certification (`45 CFR §170.404(b)(2)`), developers of Health IT Modules certified to `§170.315(g)(10)` must publicly publish FHIR R4 service base URLs in a machine-readable `Bundle` of `Endpoint` + `Organization` resources (surfaced via CHPL). As of Nov 2026, 201 certified EHR developers publish ~80,550 endpoints—though raw endpoint counts reflect vendor publishing architecture rather than market share (some cloud vendors publish one URL per practice while enterprise EHRs like Epic publish ~779 system-level URLs covering thousands of hospitals and clinics). Asymmetry: LTPAC facilities have no federal `g(10)` mandate, so outside select certified vendors, LTPAC endpoints remain uneven.",
             facts: [
-              { label: "Published By", value: "Certified API developers (45 CFR §170.404)" },
-              { label: "Regulatory Scope", value: "ONC §170.315(g)(10) certified modules" },
-              { label: "LTPAC Caveat", value: "No federal g(10) mandate; Emerging / Rare" },
-              { label: "Example URL", value: "{{receiver.fhirEndpoint}}" }
+              { label: "Certified Publishers", value: "201 EHR developers · ~80,550 URLs (Nov 2026)" },
+              { label: "Count Nuance", value: "Per-practice vs. per-system URLs (≠ market share)" },
+              { label: "Top-3 Share", value: "53% of URLs come from top 3 cloud publishers" },
+              { label: "LTPAC Caveat", value: "No federal g(10) mandate; uneven coverage" }
             ],
             activeNodes: ["receiver_org", "fhir_server", "fhir_dir"],
             activeEdges: [
@@ -1934,15 +1934,15 @@ window.INTEROP_NETWORKS = (function () {
           },
           {
             shortLabel: "Aggregators",
-            title: "Ecosystem Aggregation: CHPL, Lantern, NPPES & FAST NDH",
-            protocol: "CHPL / Lantern / NPPES / FAST NDH",
+            title: "Ecosystem Aggregation: CHPL, ONC Lantern, NPPES & FAST NDH",
+            protocol: "CHPL / ONC Lantern (24-hr Poll) / FAST NDH",
             description:
-              "Because FHIR service base URLs are published across hundreds of certified API developers, ecosystem tools aggregate them: CHPL and ONC Lantern monitor certified endpoints, CMS NPPES collects provider URLs, and HL7 FAST NDH plus the TEFCA RCE Directory aim to unify verified discovery.",
+              "Because FHIR service base URLs are spread across 200+ certified API developers, ONC Lantern (`lantern.healthit.gov`) polls CHPL-registered lists every 24 hours to verify `/metadata` CapabilityStatements and SMART configs. In Lantern's Nov 2026 CHPL snapshot (~80,550 endpoints), 99.3% returned HTTP 200 and 99.0% ran FHIR R4, while 66.8% published a valid `/.well-known/smart-configuration`—and availability still varied sharply by vendor (e.g., ~70–71% at some legacy hospital vendors). Crucially, Lantern proves an endpoint answers `/metadata`, not that an app has OAuth approval or B2B access.",
             facts: [
-              { label: "Public Trackers", value: "CHPL & ONC Lantern" },
-              { label: "Federal File", value: "CMS NPPES Endpoint File" },
-              { label: "Emerging Standards", value: "HL7 FAST NDH & TEFCA RCE Directory" },
-              { label: "Current Reality", value: "More fragmented than TEFCA's RCE Dir" }
+              { label: "ONC Lantern (Nov 2026)", value: "99.3% HTTP 200 · 99.0% FHIR R4 (24-hr poll)" },
+              { label: "SMART Discovery", value: "66.8% publish /.well-known/smart-configuration" },
+              { label: "Knowability Gap", value: "HTTP 200 /metadata ≠ open OAuth or B2B access" },
+              { label: "Unifying Effort", value: "CMS NPPES, HL7 FAST NDH & TEFCA RCE Dir" }
             ],
             activeNodes: ["fhir_dir"],
             activeEdges: [],
@@ -2070,9 +2070,9 @@ window.INTEROP_NETWORKS = (function () {
       },
       {
         dimension: "Directory & Discovery",
-        direct: "Three layers: (1) DirectTrust Aggregated Directory (72-hr refresh policy), (2) RFC 4398 DNS CERT (<code>TYPE37</code>, <code>PKIX 0 0</code>, no <code>_cert.</code> prefix) or LDAP, (3) DNS MX routing.",
-        tefca: "RCE Directory Service distributes FHIR <code>Organization</code> + <code>Endpoint</code> Node entries to QHINs; local QHIN/org MPIs handle distributed patient matching (subject to XCPD <code>NF</code> / false-match limits).",
-        fhir: "45 CFR §170.404(b)(2) Lists &amp; Self-Discovery: Certified API developers publish FHIR <code>Bundle</code>s of service base URLs (CHPL &amp; Lantern), plus NPPES, emerging FAST NDH, and live <code>.well-known</code> &amp; <code>/metadata</code>."
+        direct: "Three layers: (1) DirectTrust Aggregated Directory (~1.2M published / 3.1M+ trusted addresses across 196,517 orgs, FY 2025; 72-hr sync + public NPI search), (2) RFC 4398 DNS CERT (<code>TYPE37</code>, <code>PKIX 0 0</code>, no <code>_cert.</code> prefix) or LDAP, (3) DNS MX routing.",
+        tefca: "RCE Directory Service distributes organizational FHIR <code>Organization</code> + <code>Endpoint</code> Node entries to 11 Designated QHINs (24,500+ live orgs, 107,000+ connections, 2B+ docs since Dec 2023; RCE/ONC Nov 2026); local MPIs handle distributed patient matching.",
+        fhir: "45 CFR §170.404(b)(2) Lists &amp; Self-Discovery: 201 certified EHR developers publish ~80,550 CHPL service base URLs polled every 24 hrs by ONC Lantern (99.3% HTTP 200, 99.0% FHIR R4, 66.8% SMART config; Nov 2026 — per-practice vs. per-system counts ≠ market share), plus NPPES, FAST NDH &amp; live <code>.well-known</code> / <code>/metadata</code>."
       },
       {
         dimension: "Direct Patient Access & Identity",

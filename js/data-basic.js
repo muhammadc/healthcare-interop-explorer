@@ -294,9 +294,10 @@ window.INTEROP_BASIC = (function () {
           title: "National Address Book",
           subtitle: "Lists connected sites",
           layer: "Finding",
-          desc: "A shared master phonebook listing every approved hub, hospital, clinic, and care home on the network so hubs know exactly where to send a search.",
+          desc: "A shared master phonebook listing every approved hub, hospital, clinic, and care home on the network — covering 11 approved hubs, over 24,500 participating organizations, and more than 107,000 care connections nationwide (with over 2 billion records shared since late 2023).",
           meta: {
-            "What It Holds": "Verified addresses of participating organizations",
+            "Scale Today": "11 hubs, 24,500+ organizations & 107,000+ care connections",
+            "What It Holds": "Verified addresses of participating organizations (not individual doctor rosters)",
             "What It Does Not Hold": "Never stores your medical records"
           }
         },
@@ -492,11 +493,11 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Approve Hubs",
             protocol: "Step 1 of Finding",
             title: "Approved National Hubs Are Listed First",
-            description: "Once a regional hub passes its security audits and signs the national rulebook, the National Rulebook Office adds it to the master National Address Book.",
+            description: "Once a regional hub passes its security audits and signs the national rulebook, the National Rulebook Office adds it to the master National Address Book. There are 11 approved national hubs live today, and over 2 billion medical records have been shared across the network since late 2023.",
             facts: [
-              { label: "Who Lists Hubs", value: "National Rulebook Office" },
-              { label: "Count", value: "About a dozen hubs nationwide" },
-              { label: "Purpose", value: "Official map of trusted hubs" }
+              { label: "Approved Hubs", value: "11 national hubs live today" },
+              { label: "Records Shared", value: "Over 2 billion since late 2023" },
+              { label: "What It Lists", value: "Organizations (not individual doctor rosters)" }
             ],
             edgeLabels: ["Add Approved Hubs"]
           },
@@ -504,11 +505,11 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "List Clinics",
             protocol: "Step 2 of Finding",
             title: "Each Hub Lists Its Connected Hospitals and Clinics",
-            description: "Hospitals, doctors' offices, and care homes register under their chosen hub. Smaller clinics and nursing homes often join indirectly through their medical software vendor rather than connecting on their own.",
+            description: "Hospitals, doctors' offices, care homes, and federal health agencies register under their chosen hub. Today, over 24,500 organizations (including 5 federal agencies such as veterans and military health systems) represent more than 107,000 connected care sites nationwide.",
             facts: [
-              { label: "Big Hospitals", value: "Often connect directly to a hub" },
-              { label: "Smaller Clinics", value: "Usually join through their software" },
-              { label: "Kept Current", value: "Hubs update adds and removals" }
+              { label: "Live Reach", value: "24,500+ organizations · 107,000+ connections" },
+              { label: "Smaller Clinics", value: "Usually join through their software partner" },
+              { label: "Public Tracking", value: "Updated on the federal monthly scorecard" }
             ],
             edgeLabels: ["Register Member", "Publish to Address Book", "Register Member", "Publish to Address Book"]
           },
@@ -671,10 +672,10 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Route Request",
             protocol: "Finding Clinics",
             title: "Your App's Hub Routes Across Connected Regional Hubs",
-            description: "Using the National Address Book, your app's hub knows which regional hubs are live on the network and forwards your search to them.",
+            description: "Using the National Address Book, your app's hub knows which of the 11 national hubs are live — reaching over 24,500 participating organizations and 107,000 care connections nationwide without making you sign in to every separate clinic website.",
             facts: [
-              { label: "How It Finds Sites", value: "Uses the shared hub directory" },
-              { label: "Coverage", value: "Growing as more clinics join" }
+              { label: "Live Scale", value: "11 hubs · 24,500+ organizations · 107,000+ connections" },
+              { label: "Coverage Note", value: "Still growing as more clinics turn on patient requests" }
             ],
             edgeLabels: ["Look Up Partner Hubs", "Send Search to Hubs"]
           },
@@ -764,10 +765,11 @@ window.INTEROP_BASIC = (function () {
           title: "Clinic Web Directory",
           subtitle: "Lists clinic doorways",
           layer: "Finding",
-          desc: "Public lists published by medical software companies so health apps can find the right web doorway for almost any hospital or doctor's office.",
+          desc: "Public lists published by about 200 certified medical software companies covering over 80,500 clinic web doorways nationwide, checked daily by a federal public monitor (with over 99% answering online).",
           meta: {
-            "Who Publishes It": "Certified medical software vendors",
-            "Gap": "Most nursing homes are not required to list here yet"
+            "Scale Today": "Over 80,500 public doorways from 201 certified software companies",
+            "Good to Know": "One big hospital system may share a single doorway while smaller offices each list their own",
+            "Gap": "Most nursing homes are not required by federal rules to list here yet"
           }
         },
         auth_server: {
@@ -956,21 +958,23 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Publish Links",
             protocol: "Step 1 of Finding",
             title: "Certified Medical Software Vendors Publish Clinic Web Addresses",
-            description: "Federal rules require certified hospital and doctor's office software vendors to publicly list the web doorways for their clinics. Rehab and nursing homes are not covered by this rule, so very few appear on these lists.",
+            description: "Federal rules require certified hospital and doctor's office software companies to publicly list the web doorways for their clinics. Today, 201 certified software companies publish over 80,500 public clinic doorways — though raw counts reflect how each vendor groups clinics (some list one address per small office, while big hospital networks often share a single doorway). Rehab and nursing homes are not covered by this federal rule, so coverage there remains uneven.",
             facts: [
-              { label: "Covered", value: "Hospitals and most doctors' offices" },
-              { label: "Not Covered", value: "Most rehab and nursing homes" }
+              { label: "Published Scale", value: "201 software companies · 80,500+ doorways" },
+              { label: "Count Caveat", value: "Per-office vs. per-hospital-system grouping" },
+              { label: "Not Required", value: "Most rehab and nursing homes" }
             ],
             edgeLabels: ["Host Clinic Doorway", "Publish Clinic Web Address"]
           },
           {
             shortLabel: "Public Lists",
             protocol: "Step 2 of Finding",
-            title: "Public Trackers Gather Clinic Links Into Searchable Lists",
-            description: "Government and industry trackers gather those published vendor lists into public directories so app makers do not have to hunt down thousands of clinic websites by hand.",
+            title: "Public Trackers Check Every Clinic Doorway Daily",
+            description: "A public federal tracker checks all 80,500+ listed clinic doorways every 24 hours. Over 99% answer online with a valid modern data menu and about two-thirds also publish automatic app sign-in instructions — though an answering doorway does not automatically mean an outside app has been approved to connect, and uptime still varies across older software vendors.",
             facts: [
-              { label: "Benefit", value: "Helps apps find clinics nationwide" },
-              { label: "Challenge", value: "Keeping addresses fresh as clinics merge" }
+              { label: "Daily Check", value: "Over 99% answering online (checked every 24 hours)" },
+              { label: "Auto Sign-In Info", value: "About two-thirds publish sign-in instructions" },
+              { label: "Real-World Limit", value: "Online doorway ≠ automatic app approval" }
             ]
           },
           {
@@ -1117,10 +1121,11 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Clinic Lists",
             protocol: "Step 1",
             title: "Software Vendors Publish Lists of Every Connected Clinic",
-            description: "Certified hospital and clinic software makers must publicly post the connection addresses for their clinics so patient apps can find them easily.",
+            description: "Certified hospital and clinic software makers must publicly post the connection addresses for their clinics so patient apps can find them easily. Today, 201 certified software companies publish over 80,500 public clinic doorways checked daily (with over 99% answering online).",
             facts: [
-              { label: "Required For", value: "Hospitals & most doctors' offices" },
-              { label: "Rare Today", value: "Nursing homes & rehab centers" }
+              { label: "Live Scale", value: "80,500+ public doorways · 201 software companies" },
+              { label: "Daily Check", value: "Over 99% answering online every 24 hours" },
+              { label: "Uneven Today", value: "Nursing homes & rehab centers are not mandated" }
             ],
             edgeLabels: ["Host Clinic Doorway", "Publish Clinic Address"]
           },
@@ -1228,10 +1233,11 @@ window.INTEROP_BASIC = (function () {
           title: "Health Address Book",
           subtitle: "Verified clinic emails",
           layer: "Finding",
-          desc: "A nationwide shared directory of verified healthcare email addresses so a hospital discharge planner can look up a local clinic or nursing home's exact secure inbox.",
+          desc: "A nationwide shared directory of over 1.2 million published healthcare email addresses (out of more than 3.1 million active trusted accounts across nearly 200,000 organizations) so staff can look up a local clinic or nursing home's exact secure inbox.",
           meta: {
-            "What It Lists": "Verified secure addresses for doctors, clinics, and care homes",
-            "Refreshed": "Updated regularly across accredited providers"
+            "Scale Today": "~1.2M published addresses (3.1M+ trusted) across nearly 200,000 organizations",
+            "Annual Volume": "Nearly 1.9 billion secure health messages sent per year",
+            "Refreshed": "Updated every 72 hours across accredited providers"
           }
         },
         dns_cert: {
@@ -1428,10 +1434,11 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Share Directory",
             protocol: "Step 2 of Finding",
             title: "Accredited Providers Pool Addresses Into One Shared Directory",
-            description: "Accredited health mail providers regularly share their customer addresses into one big Health Address Book so a hospital can find a local doctor or nursing home even if they use different software.",
+            description: "Accredited health mail providers update one shared Health Address Book every 72 hours. Across the whole network there are over 3.1 million trusted accounts serving nearly 200,000 healthcare organizations (sending nearly 1.9 billion secure messages a year), with about 1.2 million addresses published in the shared directory — though being listed does not guarantee a human is checking that inbox every day.",
             facts: [
-              { label: "Updated", value: "Refreshed every few days" },
-              { label: "Benefit", value: "Works across rival software brands" }
+              { label: "Directory Scale", value: "~1.2 million published · 3.1+ million trusted" },
+              { label: "Organizations", value: "Nearly 200,000 · ~1.9 billion messages/year" },
+              { label: "Updated", value: "Refreshed every 72 hours across providers" }
             ],
             edgeLabels: ["Share Clinic Addresses", "Search Shared Directory"]
           },
@@ -1439,9 +1446,10 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Find Address",
             protocol: "Step 3 of Finding",
             title: "Step 1: Look Up Which Verified Inbox to Send To",
-            description: "Just like looking up someone's email address before writing to them, {{sender.label}}'s staff searches the Health Address Book by clinic name, doctor name, or location to find the right inbox.",
+            description: "Just like looking up someone's email address before writing to them, {{sender.label}}'s staff searches the Health Address Book by clinic name, doctor name, or location — and anyone can also check whether a clinic address is published or see local area coverage using the public address search tool.",
             facts: [
-              { label: "Human Step", value: "Pick the right clinic or department" },
+              { label: "Human Step", value: "Pick the right clinic or department inbox" },
+              { label: "Public Check", value: "Free online lookup verifies published addresses" },
               { label: "Replaces", value: "Sticky notes with fax numbers" }
             ],
             edgeLabels: ["Look Up Clinic Inbox"]
@@ -1588,10 +1596,10 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Find Address",
             protocol: "Step 2",
             title: "Type Your Personal Address or Look Up a Doctor's Address",
-            description: "To receive records from {{careOrg.label}}, you type your personal health address into the patient website. To send records to a new doctor, you can look up their clinic in the shared Health Address Book.",
+            description: "To receive records from {{careOrg.label}}, you type your personal health address into the patient website. To send records to a new doctor, you can look up their clinic among over 1.2 million published healthcare addresses in the shared Health Address Book. Only about 643,000 patients nationwide have personal health email accounts — a tiny fraction compared to phone health apps.",
             facts: [
-              { label: "Receiving", value: "Enter your personal address in the portal" },
-              { label: "Sending", value: "Look up verified clinic addresses" }
+              { label: "Clinic Directory", value: "Over 1.2 million published healthcare addresses" },
+              { label: "Patient Accounts", value: "About 643,000 nationwide (rare vs. phone apps)" }
             ],
             edgeLabels: ["Look Up Doctor's Address", "Enter Personal Address"]
           },
@@ -1693,6 +1701,12 @@ window.INTEROP_BASIC = (function () {
         tefca: "Verify your photo ID once in an approved health app to request your records across connected sites for free (still growing).",
         fhir: "Sign in to your clinic's regular patient website from a phone health app and tap Allow (most common way today).",
         direct: "Send a summary from your patient website to a personal secure health inbox (possible, but rarely used by patients)."
+      },
+      {
+        dimension: "How Big Is It Today?",
+        tefca: "11 approved national hubs connecting 24,500+ organizations and 107,000+ care sites, with over 2 billion records shared since late 2023.",
+        fhir: "Over 80,500 public clinic web doorways from 201 certified software companies checked daily (over 99% online — though big hospital networks often share a single doorway while small offices each list their own).",
+        direct: "Over 1.2 million published health email addresses (out of 3.1+ million trusted accounts across nearly 200,000 organizations), carrying nearly 1.9 billion secure messages per year."
       },
       {
         dimension: "Main Limitation Today",
@@ -1828,6 +1842,11 @@ window.INTEROP_BASIC = (function () {
               desc: "Plain-spoken overview from federal health technology leaders on why both approaches complement each other."
             },
             {
+              href: "https://healthit.gov/policy/tefca/tefca-by-the-numbers/",
+              title: "National Network Monthly Scorecard",
+              desc: "Monthly federal dashboard tracking live organizations, connected sites, and record-sharing volume nationwide."
+            },
+            {
               href: "https://rce.sequoiaproject.org/tefca-and-rce-resources/",
               title: "National Sharing Network Library (The Sequoia Project)",
               desc: "Official shared rulebook, patient access policies, and security standards for participating hubs."
@@ -1866,7 +1885,12 @@ window.INTEROP_BASIC = (function () {
             {
               href: "https://lantern.healthit.gov/",
               title: "Public Clinic Connection Tracker",
-              desc: "Government tracker monitoring public web doorways published by hospital and clinic software vendors."
+              desc: "Federal tracker checking over 80,500 public clinic web doorways from 201 certified software companies every 24 hours."
+            },
+            {
+              href: "https://chpl.healthit.gov/",
+              title: "Certified Medical Software Directory",
+              desc: "Official government list of certified hospital and clinic record systems and their published connection lists."
             }
           ]
         },
@@ -1878,6 +1902,11 @@ window.INTEROP_BASIC = (function () {
               href: "https://directtrust.org/",
               title: "Accredited Secure Health Mail Community",
               desc: "The independent group that accredits secure healthcare mail providers and runs the shared clinic address book."
+            },
+            {
+              href: "https://directorysearch.directtrust.org/",
+              title: "Public Secure Health Email Lookup",
+              desc: "Search published clinic addresses by provider identifier or check local area coverage across the shared directory."
             },
             {
               href: "https://pacioproject.org/",
