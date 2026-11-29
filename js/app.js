@@ -787,14 +787,20 @@
     // Step Rail
     renderStepRail(steps);
 
-    // Step Details Panel
+    // Step Details Panel (apply FROM-actor-tailored Step 1 for Data Movement)
+    const step1Override =
+      !patientFlow && state.lens === "data" && state.stepIndex === 0 && ctx.scenario && ctx.scenario.step1
+        ? ctx.scenario.step1[network.id]
+        : null;
+    const displayStep = step1Override ? { ...step, ...step1Override } : step;
+
     stepCounter.textContent = `Step ${state.stepIndex + 1} of ${steps.length}`;
-    stepProtocolTag.textContent = step.protocol;
-    stepTitle.innerHTML = formatInlineRichText(interpolate(step.title, ctx));
-    stepDescription.innerHTML = formatInlineRichText(interpolate(step.description, ctx));
+    stepProtocolTag.textContent = displayStep.protocol;
+    stepTitle.innerHTML = formatInlineRichText(interpolate(displayStep.title, ctx));
+    stepDescription.innerHTML = formatInlineRichText(interpolate(displayStep.description, ctx));
 
     stepFacts.innerHTML = "";
-    (step.facts || []).forEach((fact) => {
+    (displayStep.facts || []).forEach((fact) => {
       const box = document.createElement("div");
       box.className = "fact-box";
       box.innerHTML = `<span>${fact.label}</span><strong>${interpolate(fact.value, ctx)}</strong>`;

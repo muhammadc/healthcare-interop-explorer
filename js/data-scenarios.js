@@ -308,8 +308,338 @@ window.INTEROP_SCENARIOS = (function () {
       directNote: "Some utilization-management and chart-retrieval vendors use accredited Direct inboxes to exchange clinical attachments with payers when FHIR APIs are unavailable.",
       tefcaNote: "Consumer apps may act as TEFCA IAS Providers, whereas automated payer prior-auth workflows run over CMS-0057-F FHIR APIs and X12 278 rather than TEFCA.",
       fhirNote: "3rd-party prior-auth apps connect to CMS-0057-F Da Vinci CRD/DTR/PAS gateways to automate coverage checks, while consumer health apps connect to CMS-9115-F Patient Access APIs via OAuth 2.0 + PKCE to pull CARIN Blue Button EOBs and claims."
+    },
+    "ambulatory->payer": {
+      badge: "Prior Auth & HEDIS",
+      title: "Outpatient Prior Auth & Quality Chart Submission → Payer",
+      trigger: "Imaging / Specialty Drug Prior Auth Order or HEDIS Chart Request",
+      payloads: "Da Vinci DTR QuestionnaireResponse / PAS Bundle, C-CDA Visit Note, X12 278/275",
+      directNote: "The Ambulatory clinic pushes signed office visit notes and lab PDFs via Direct to the Payer's clinical review inbox to clear prior authorization or close HEDIS quality gaps without faxing.",
+      tefcaNote: "On TEFCA, Payment (T-PYMT) and Health Care Operations (T-HCO) are optional Exchange Purposes—clinics are not required to answer payer queries under TEFCA today (unlike vetted T-TRTMNT).",
+      fhirNote: "Under CMS-0057-F (Jan 2027), an ambulatory clinic's cloud EHR or embedded prior-auth SMART app queries the Payer's Da Vinci CRD/DTR/PAS FHIR APIs at order entry to check coverage rules and submit structured documentation."
+    },
+    "payer->ambulatory": {
+      badge: "Care Gaps & Auth Status",
+      title: "Payer Care-Gap Roster, Claims & Auth Determination → Clinic",
+      trigger: "Value-Based Care Attribution Sync / Prior Auth Determination",
+      payloads: "FHIR ExplanationOfBenefit, ClaimResponse, Care-Gap MeasureReport, Coverage",
+      directNote: "The Health Plan pushes prior-authorization determinations or high-risk member care alerts via Direct to the Primary Care clinic's intake inbox.",
+      tefcaNote: "TEFCA Payment (T-PYMT) and Health Care Operations (T-HCO) remain optional and nascent, so payer-to-clinic rosters and determinations flow mainly via CMS-0057-F FHIR APIs or payer portals today.",
+      fhirNote: "CMS-0057-F mandates a Provider Access FHIR API (Jan 2027) so attributed primary care practices (via their cloud EHR or population-health app) can pull claims, outside encounters, and prior-auth status."
+    },
+    "ltpac->payer": {
+      badge: "Continued-Stay Auth",
+      title: "SNF / Home Health Continued-Stay Clinical Update → Payer",
+      trigger: "Medicare Advantage SNF / Home Health Continued-Stay Review",
+      payloads: "C-CDA Progress & Therapy Notes, Active MAR, PACIO Functional Status, X12 275",
+      directNote: "SNF and home-health nurses regularly push therapy progress notes, vitals, and discharge-readiness summaries via Direct to the Medicare Advantage plan's utilization-management inbox—replacing high-volume weekly faxing.",
+      tefcaNote: "Payment (T-PYMT) and Operations (T-HCO) are optional on TEFCA today; LTPAC facilities generally use TEFCA (as Subparticipants) for T-TRTMNT clinical history rather than payer reviews.",
+      fhirNote: "Because LTPAC lacks a federal §170.315(g)(10) mandate, most SNFs submit prior-auth updates via payer portals, Direct, or a 3rd-party post-acute prior-auth app calling the payer's CMS-0057-F Da Vinci PAS API."
+    },
+    "payer->ltpac": {
+      badge: "Auth & Case Mgmt",
+      title: "Payer Benefit Authorization & Case-Management Notice → LTPAC",
+      trigger: "SNF Admission Authorization / Benefit Coverage Determination",
+      payloads: "Prior Auth Determination PDF/C-CDA, FHIR ClaimResponse & Coverage",
+      directNote: "The Health Plan sends approved SNF/home-health benefit days, case-manager contacts, and coverage notices via Direct to the LTPAC admissions inbox.",
+      tefcaNote: "TEFCA does not mandate payer-pushed authorizations today; payer-to-LTPAC notices rely primarily on Direct messaging, payer portals, and X12 278 responses.",
+      fhirNote: "Under CMS-0057-F (Jan 2027), CMS-regulated payers expose prior-auth status and Provider Access FHIR APIs—though most LTPAC facilities consume them through a 3rd-party intake or billing app rather than a native EHR FHIR client."
+    },
+    "health_system->third_party_app": {
+      badge: "Marketplace / Hooks",
+      title: "Health System EHR Launches or Feeds a 3rd-Party Clinical App",
+      trigger: "Clinician SMART App Launch / CDS Hook / Bulk $export Schedule",
+      payloads: "US Core FHIR R4 Resources, SMART Launch Context, Bulk NDJSON, C-CDA",
+      directNote: "When a hospital feeds an external care-management or registry vendor without an EHR API connector, its interface engine pushes C-CDA summaries via Direct through an accredited HISP.",
+      tefcaNote: "When a health system authorizes a 3rd-party vendor to query TEFCA on its behalf, the vendor onboards as a Business Associate / Subparticipant delegate tied to the hospital's vetted T-TRTMNT status.",
+      fhirNote: "Health systems routinely embed 3rd-party clinical apps (ambient AI scribes, CDS, prior auth, care coordination) inside the EHR via SMART App Launch v2 (EHR Launch) or grant scheduled Backend Services Bulk $export access through the EHR vendor's marketplace."
+    },
+    "ambulatory->third_party_app": {
+      badge: "Cloud Add-On",
+      title: "Ambulatory Clinic Connects Cloud EHR to a 3rd-Party App",
+      trigger: "Exam-Room SMART Launch / Referral Tool / Population-Health Sync",
+      payloads: "US Core FHIR R4 JSON, Bulk $export NDJSON, C-CDA via HISP",
+      directNote: "Outpatient practices frequently connect e-referral or care-coordination tools via accredited HISP Direct addresses when their cloud EHR restricts API write-back.",
+      tefcaNote: "Any 3rd-party platform querying TEFCA for the clinic must connect as an authorized Subparticipant/delegate under the clinic's vetted treatment relationship.",
+      fhirNote: "Clinics enable 3rd-party apps through their cloud EHR vendor's app marketplace (e.g., athenahealth Marketplace, eClinicalWorks), authorizing SMART v2 or Backend Services scopes against the vendor-hosted FHIR R4 gateway."
+    },
+    "ltpac->third_party_app": {
+      badge: "Post-Acute Partner",
+      title: "LTPAC Facility Shares Resident Data with a 3rd-Party App",
+      trigger: "Admissions Intake / Care-Transition Monitoring / Pharmacy Sync",
+      payloads: "C-CDA Transfer Packet, Active MAR, Optional Cloud LTPAC FHIR / PACIO",
+      directNote: "Because most LTPAC EHRs do not expose standardized §170.315(g)(10) APIs, care-coordination and transition apps rely heavily on Direct messaging via accredited HISPs (or proprietary vendor APIs) to receive SNF data.",
+      tefcaNote: "A post-acute platform can connect LTPAC facilities as TEFCA Subparticipants through a post-acute QHIN (e.g., Kno2, Netsmart) to bridge clinical history across hospitals.",
+      fhirNote: "LTPAC has no federal §170.315(g)(10) mandate; only select cloud post-acute vendors expose FHIR R4 endpoints (some piloting HL7 PACIO profiles), so 3rd-party apps often rely on proprietary partner APIs or Direct."
+    },
+    "third_party_app->ltpac": {
+      badge: "Post-Acute Intake",
+      title: "3rd-Party Care-Coordination App ↔ LTPAC Facility",
+      trigger: "Hospital Discharge Referral / Automated Admission Intake",
+      payloads: "C-CDA / PDF Discharge Packet via HISP, Select Cloud LTPAC FHIR",
+      directNote: "3rd-party transition-management apps commonly push discharge packets and medication lists via an accredited HISP straight into the SNF's Direct admissions inbox.",
+      tefcaNote: "A 3rd-party app acting as a Subparticipant delegate can query TEFCA for prior hospital records on behalf of a vetted LTPAC organization.",
+      fhirNote: "Because LTPAC has no federal §170.315(g)(10) FHIR mandate, 3rd-party apps can rarely rely on universal FHIR endpoints at SNFs—falling back to Direct messaging, TEFCA Subparticipant gateways, or select vendor-specific APIs."
+    },
+    "payer->third_party_app": {
+      badge: "CMS Payer APIs",
+      title: "Payer Exposes Claims & Prior-Auth APIs to a 3rd-Party App",
+      trigger: "Member OAuth App Link (CMS-9115-F) or Prior-Auth App Registration (CMS-0057-F)",
+      payloads: "CARIN Blue Button EOBs, Coverage, Da Vinci Prior Auth (CRD/DTR/PAS)",
+      directNote: "Health plans rarely use Direct messaging to feed consumer or prior-auth software apps—CMS-mandated FHIR R4 APIs are the primary integration channel.",
+      tefcaNote: "Consumer apps may separately act as TEFCA IAS Providers for clinical records, while payer claims and automated prior-auth traffic runs over CMS-9115-F and CMS-0057-F FHIR APIs.",
+      fhirNote: "Under CMS-9115-F & CMS-0057-F, CMS-regulated payers publish developer portals and FHIR R4 gateways allowing registered 3rd-party consumer apps (CARIN Blue Button EOBs) and provider prior-auth apps (Da Vinci PAS) to connect via OAuth 2.0."
+    },
+    "health_system->health_system": {
+      badge: "Inter-Hospital Transfer",
+      title: "Community Hospital → Tertiary / Academic Health System Transfer",
+      trigger: "Acute Inter-Facility Transfer or Specialty Consult Order",
+      payloads: "C-CDA Transfer Summary, Imaging Reports, Labs, Active Med List",
+      directNote: "The transferring hospital pushes a C-CDA transfer packet and diagnostic PDFs via Direct straight to the receiving hospital's transfer center inbox.",
+      tefcaNote: "Upon transfer arrival, the receiving hospital's EHR queries TEFCA (T-TRTMNT) across Designated QHINs (or Carequality) to pull longitudinal inpatient notes, labs, and imaging history.",
+      fhirNote: "Even between two large hospitals, direct org-to-org EHR-to-EHR FHIR remains rare today—most cross-hospital record retrieval runs on TEFCA/Carequality (XCPD/XCA), Direct, or a shared 3rd-party care app until TEFCA Facilitated FHIR matures."
+    },
+    "ambulatory->ambulatory": {
+      badge: "PCP ↔ Specialist",
+      title: "Primary Care Clinic → Specialty Practice Consult & Co-Management",
+      trigger: "Outpatient Specialist Referral / Shared Chronic-Care Visit",
+      payloads: "C-CDA Referral & Consult Note, Recent Labs, Medication List",
+      directNote: "Primary care and specialty clinics rely heavily on Direct Secure Messaging to exchange signed referral orders and consult notes back and forth without faxing.",
+      tefcaNote: "When both outpatient clinics participate as TEFCA Subparticipants (via their cloud EHR vendor QHINs or regional HIE), either clinic can query prior visit summaries under T-TRTMNT.",
+      fhirNote: "Direct clinic-to-clinic EHR FHIR queries are rare today; where FHIR is used, a 3rd-party referral-management or care-coordination app bridges the two cloud EHR marketplaces."
+    },
+    "ltpac->ltpac": {
+      badge: "SNF → Home Health",
+      title: "Skilled Nursing Facility → Home Health Agency Handoff",
+      trigger: "SNF Discharge to Home with Home Health Services",
+      payloads: "C-CDA Discharge Summary, Active Med List, Therapy Plan, PACIO Functional Baseline",
+      directNote: "As the resident discharges home from rehab, the SNF pushes the discharge packet, reconciled medications, and therapy plan via Direct to the Home Health agency's intake inbox.",
+      tefcaNote: "If both post-acute organizations are onboarded as TEFCA Subparticipants (via post-acute QHINs or a state HIE), the home health agency can query prior summaries under T-TRTMNT.",
+      fhirNote: "Because LTPAC has no federal §170.315(g)(10) mandate, direct SNF-to-Home-Health FHIR exchange is rare outside early HL7 PACIO pilot deployments."
+    },
+    "third_party_app->third_party_app": {
+      badge: "App-to-App / Middleware",
+      title: "3rd-Party Digital Health App → Partner Care Platform",
+      trigger: "RPM Alert / Ambient Scribe Note / Integration Hub Event",
+      payloads: "FHIR R4 JSON Resources, Webhooks / Subscriptions, C-CDA via HISP",
+      directNote: "When two digital health platforms need a standardized, accredited clinical document handoff without building a custom webhook, they can route C-CDAs via accredited HISP Direct addresses.",
+      tefcaNote: "Two standalone 3rd-party vendors cannot exchange data over TEFCA independently unless acting as authorized TEFCA Nodes/delegates under an approved Exchange Purpose.",
+      fhirNote: "App-to-app integration typically uses bilateral RESTful FHIR R4 APIs or webhooks over HTTPS + OAuth 2.0 (outside ONC §170.315(g)(10) EHR certification rules)."
     }
   };
+
+  function buildStep1(senderId, receiverId, scenario) {
+    const s = CARE_SETTINGS[senderId];
+    const r = CARE_SETTINGS[receiverId];
+    if (!s || !r || senderId === "patient" || receiverId === "patient") return null;
+
+    const toPayer = receiverId === "payer";
+    const toApp = receiverId === "third_party_app";
+
+    const bySender = {
+      health_system: {
+        direct: {
+          title: "Hospital Clinical Event Triggers Direct Payload Assembly",
+          protocol: "Hospital EHR -> C-CDA R2.1 / XDM",
+          description: `Inside ${s.label}'s EHR (${s.edgeSystem}), a care or administrative event (${scenario.trigger}) triggers assembly of a clinical document packet addressed to ${r.label}'s Direct inbox.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Payloads", value: scenario.payloads },
+            { label: "Pattern", value: "Asynchronous Addressed Push" },
+            { label: "Sender System", value: s.edgeSystem }
+          ]
+        },
+        tefca: {
+          title: toPayer
+            ? "Hospital Checks TEFCA Scope (Treatment vs. Optional Payer XPs)"
+            : "Hospital Admission / Check-In Initiates Longitudinal Query",
+          protocol: toPayer ? "TEFCA XP Scope (T-TRTMNT vs. T-PYMT)" : "Hospital ADT Check-In / Chart Open",
+          description: toPayer
+            ? `Inside ${s.label}'s EHR, staff need documentation or coverage coordination with ${r.label}. Under TEFCA Common Agreement v2.1, hospitals initiate vetted \`T-TRTMNT\` queries for clinical care across providers, whereas Payment (\`T-PYMT\`) and Operations (\`T-HCO\`) with payers remain optional Exchange Purposes.`
+            : `When a patient arrives in the ED, is admitted, or checks in for pre-op at ${s.label}, the hospital's Participant EHR triggers a vetted \`T-TRTMNT\` query using patient demographics to locate outside records at ${r.label} and peer nodes.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Initiator Role", value: s.tefcaRole },
+            { label: "Exchange Purpose", value: toPayer ? "T-PYMT / T-HCO optional (not mandatory)" : "T-TRTMNT (vetted; required response)" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        },
+        fhir: {
+          title: toPayer
+            ? "Hospital Order Fires Da Vinci Prior-Auth or Payer API Call"
+            : toApp
+              ? "Hospital EHR Launches Embedded SMART App or Bulk Export"
+              : "Hospital Workflow Fires 3rd-Party App / SMART FHIR Request",
+          protocol: toPayer ? "Da Vinci CRD / DTR / PAS (CMS-0057-F)" : "SMART App Launch v2 / Bulk $export",
+          description: toPayer
+            ? `During order entry or admission at ${s.label} (${scenario.trigger}), an EHR-integrated prior-auth or revenue-cycle app initiates a FHIR R4 call to ${r.label}'s CMS-0057-F gateway (Da Vinci CRD/DTR/PAS or Provider Access API).`
+            : toApp
+              ? `Inside ${s.label}'s EHR, a clinician launches an embedded SMART App Launch v2 point solution (or a scheduled Backend Services job runs Bulk \`$export\`), granting ${r.label} scoped FHIR R4 access to discrete US Core resources.`
+              : `A clinical event at ${s.label} (${scenario.trigger}) triggers an embedded SMART app or 3rd-party care-coordination point solution to request targeted US Core FHIR R4 resources rather than a monolithic document.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Exchange Pattern", value: toPayer ? "Prior Auth / Provider Access API" : "App-to-EHR Pull / Bulk $export" },
+            { label: "Standards Stack", value: toPayer ? "FHIR R4 + Da Vinci PAS / US Core" : "FHIR R4 + US Core (USCDI) + SMART v2" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        }
+      },
+      ambulatory: {
+        direct: {
+          title: "Ambulatory Clinic Order or Referral Triggers Direct Push",
+          protocol: "Cloud Ambulatory EHR -> C-CDA R2.1",
+          description: `Inside ${s.label}'s cloud EHR, a clinician signs a referral, home-health order, or clinical attachment (${scenario.trigger}), packaging a C-CDA summary and PDFs addressed to ${r.label}'s Direct inbox.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Payloads", value: scenario.payloads },
+            { label: "Pattern", value: "Asynchronous Addressed Push" },
+            { label: "Sender System", value: s.edgeSystem }
+          ]
+        },
+        tefca: {
+          title: "Outpatient Check-In / Chart Prep Initiates Subparticipant Query",
+          protocol: "Clinic Check-In -> Vendor QHIN Query",
+          description: `Before or during an outpatient visit at ${s.label} (${scenario.trigger}), the clinic—connected as a TEFCA Subparticipant through its cloud EHR vendor or regional HIE—triggers a demographic query to locate recent outside records.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Initiator Role", value: s.tefcaRole },
+            { label: "Exchange Purpose", value: toPayer ? "T-PYMT / T-HCO optional (not mandatory)" : "T-TRTMNT (via EHR/HIE Subparticipant)" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        },
+        fhir: {
+          title: toPayer
+            ? "Clinic Order Fires Prior-Auth Check Against Payer API"
+            : "Cloud Clinic EHR Workflow Triggers Marketplace App FHIR Call",
+          protocol: toPayer ? "SMART App -> Da Vinci CRD/DTR/PAS" : "Cloud EHR Marketplace / SMART v2",
+          description: toPayer
+            ? `When a clinician at ${s.label} orders imaging or specialty therapy (${scenario.trigger}), an integrated prior-auth SMART app calls ${r.label}'s CMS-0057-F FHIR APIs to check coverage rules and submit clinical answers.`
+            : `During outpatient care at ${s.label} (${scenario.trigger}), a 3rd-party app enabled through the clinic's cloud EHR marketplace initiates a RESTful FHIR R4 call to pull discrete US Core meds, labs, and allergies.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Exchange Pattern", value: toPayer ? "Da Vinci Prior Auth / Coverage Check" : "Cloud EHR App-to-EHR Pull" },
+            { label: "Standards Stack", value: toPayer ? "FHIR R4 + Da Vinci PAS / US Core" : "FHIR R4 + US Core (USCDI) + SMART v2" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        }
+      },
+      ltpac: {
+        direct: {
+          title: "Post-Acute Care Event Triggers Direct Transfer or Update Packet",
+          protocol: "Post-Acute EHR / HISP Portal -> C-CDA",
+          description: `At ${s.label} (${s.edgeSystem}), nursing or admissions staff initiate a Direct push (${scenario.trigger}), packaging a transfer summary, active MAR, therapy notes, or advance directives for ${r.label}'s inbox.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Payloads", value: scenario.payloads },
+            { label: "Pattern", value: "Asynchronous Push (Fax Replacement)" },
+            { label: "Sender System", value: s.edgeSystem }
+          ]
+        },
+        tefca: {
+          title: "SNF / Rehab Intake Initiates Subparticipant History Query",
+          protocol: "Post-Acute Intake -> Post-Acute QHIN",
+          description: `During resident intake or care-plan review at ${s.label} (${scenario.trigger}), the facility—onboarded as a TEFCA Subparticipant via a post-acute QHIN or state HIE—runs a vetted \`T-TRTMNT\` query to pull missing hospital labs and specialist notes.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Initiator Role", value: s.tefcaRole },
+            { label: "Exchange Purpose", value: toPayer ? "T-PYMT / T-HCO optional (not mandatory)" : "T-TRTMNT (via Post-Acute QHIN / HIE)" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        },
+        fhir: {
+          title: "Post-Acute Transition App Fires FHIR R4 Request",
+          protocol: "3rd-Party Post-Acute App -> FHIR R4",
+          description: `Because LTPAC facilities have no federal \`§170.315(g)(10)\` FHIR mandate, ${s.label} typically relies on a 3rd-party care-coordination or prior-auth app (${scenario.trigger}) to pull discrete US Core / optional PACIO FHIR resources from ${r.label}.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "LTPAC Reality", value: "No federal g(10) mandate; app-mediated" },
+            { label: "Standards Stack", value: "FHIR R4 + US Core + optional PACIO" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        }
+      },
+      payer: {
+        direct: {
+          title: "Health Plan Review or Care-Management Event Triggers Direct Push",
+          protocol: "Payer Core Admin -> Clinical Notice / Attachment",
+          description: `Inside ${s.label}'s utilization-management or care-management system (${scenario.trigger}), staff generate a benefit determination, care-gap alert, or chart request addressed to ${r.label}'s accredited Direct inbox.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Payloads", value: scenario.payloads },
+            { label: "Pattern", value: "Targeted Direct Push (Alongside X12 EDI)" },
+            { label: "Sender System", value: s.edgeSystem }
+          ]
+        },
+        tefca: {
+          title: "Health Plan Initiates Optional Payment or Operations Query",
+          protocol: "Optional TEFCA XP: T-PYMT / T-HCO",
+          description: `Triggered by ${scenario.trigger}, a TEFCA-participating ${s.label} prepares an optional \`T-PYMT\` (Payment) or \`T-HCO\` (Health Care Operations) query. Key governance rule: unlike vetted \`T-TRTMNT\`, responders are NOT contractually required to answer payer queries today, and payers cannot assert \`T-TRTMNT\`.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Initiator Role", value: s.tefcaRole },
+            { label: "Mandatory Response?", value: "No — T-PYMT & T-HCO are optional XPs" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        },
+        fhir: {
+          title: toPayer
+            ? "Member Opt-In Triggers CMS-0057-F Payer-to-Payer FHIR Exchange"
+            : "Health Plan Workflow Fires CMS-0057-F Payer FHIR Exchange",
+          protocol: toPayer ? "CMS-0057-F Payer-to-Payer Bulk FHIR" : "CMS-0057-F Provider Access / Da Vinci API",
+          description: toPayer
+            ? `When a member switches plans and opts in (${scenario.trigger}), the new ${s.label} initiates a CMS-0057-F Payer-to-Payer FHIR R4 request to retrieve up to 5 years of claims, clinical data, and active prior authorizations from the prior health plan.`
+            : `Triggered by ${scenario.trigger}, ${s.label}'s CMS-0057-F / CMS-9115-F FHIR gateway prepares structured claims, coverage, or prior-authorization resources (CARIN Blue Button / Da Vinci PAS / Bulk \`$export\`) for ${r.label}.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Regulatory Driver", value: "CMS-9115-F & CMS-0057-F (Jan 2027; ERISA exempt)" },
+            { label: "Standards Stack", value: "FHIR R4 + CARIN BB / Da Vinci PAS / Bulk" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        }
+      },
+      third_party_app: {
+        direct: {
+          title: "3rd-Party App Workflow Assembles Packet for Accredited HISP Push",
+          protocol: "App Cloud Backend -> HISP API -> C-CDA",
+          description: `When ${scenario.trigger} fires inside ${s.label}, the app packages a structured C-CDA summary or referral PDF and hands it to an accredited HISP API—a common bridge into ${r.label} when EHR FHIR write-back is unavailable.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Payloads", value: scenario.payloads },
+            { label: "Pattern", value: "App-to-HISP Push (Bypasses Read-Only APIs)" },
+            { label: "Sender System", value: s.edgeSystem }
+          ]
+        },
+        tefca: {
+          title: "3rd-Party App Initiates Delegated Provider or Consumer IAS Query",
+          protocol: "TEFCA Subparticipant (Delegate / IAS)",
+          description: `Triggered by ${scenario.trigger}, ${s.label} initiates a TEFCA query through its QHIN as a Subparticipant—either acting as a HIPAA Business Associate/delegate for a vetted provider (\`T-TRTMNT\`) or as a vetted consumer IAS Provider (\`T-IAS\`). Standalone vendors cannot assert \`T-TRTMNT\` on their own under Vetting SOP v2.0.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Initiator Role", value: s.tefcaRole },
+            { label: "Vetting Rule", value: "Must be provider BA/delegate or vetted IAS" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        },
+        fhir: {
+          title: toPayer
+            ? "3rd-Party App Fires Da Vinci Prior-Auth or Member Claims Call"
+            : "3rd-Party App Fires SMART Launch or Backend Services FHIR Call",
+          protocol: toPayer ? "Da Vinci PAS / CARIN Blue Button OAuth" : "SMART App Launch v2 / Backend Services",
+          description: toPayer
+            ? `Triggered by ${scenario.trigger}, ${s.label} prepares a RESTful FHIR R4 call against ${r.label}'s CMS-regulated gateway—either automating Da Vinci Prior Authorization (CRD/DTR/PAS) or pulling CARIN Blue Button EOBs with member consent.`
+            : `This is FHIR's core production workflow: triggered by ${scenario.trigger}, ${s.label} initiates a SMART App Launch v2 or Backend Services call directly against ${r.label}'s FHIR R4 endpoint to pull discrete US Core resources.`,
+          facts: [
+            { label: "Originating Event", value: scenario.trigger },
+            { label: "Exchange Pattern", value: toPayer ? "App -> Payer CMS FHIR API" : "App-to-EHR Pull / Bulk $export" },
+            { label: "Trust Hurdle", value: "EHR marketplace approval (N×M) or UDAP" },
+            { label: "Payloads", value: scenario.payloads }
+          ]
+        }
+      }
+    };
+
+    return bySender[senderId] || null;
+  }
 
   function buildFallbackScenario(senderId, receiverId) {
     const s = CARE_SETTINGS[senderId];
@@ -354,37 +684,6 @@ window.INTEROP_SCENARIOS = (function () {
     }
 
     const involvesLtpac = senderId === "ltpac" || receiverId === "ltpac";
-    const involvesPayer = senderId === "payer" || receiverId === "payer";
-    const involvesApp = senderId === "third_party_app" || receiverId === "third_party_app";
-
-    if (involvesPayer) {
-      return {
-        badge: "Payer Exchange",
-        title: `${s.shortLabel} ↔ ${r.shortLabel}: Prior Auth, Claims & Clinical Documentation`,
-        trigger: "Prior Authorization / HEDIS Quality Audit / Provider Access Sync",
-        payloads: "Da Vinci Prior Auth (CRD/DTR/PAS) FHIR Bundles, CARIN EOBs, C-CDA Attachments",
-        directNote: `${s.label} exchanges supporting C-CDA medical records or review notices with ${r.label} via Direct messaging to replace manual chart faxing alongside legacy X12 EDI.`,
-        tefcaNote: `On TEFCA, Payment (T-PYMT) and Health Care Operations (T-HCO) are optional Exchange Purposes (responders are not mandated to answer them, and payers cannot assert vetted T-TRTMNT).`,
-        fhirNote: `CMS-0057-F (Jan 2027) drives payer-provider FHIR adoption via Provider Access APIs, Payer-to-Payer exchange, and Da Vinci Prior Auth (CRD/DTR/PAS) for CMS-regulated plans (Medicare Advantage, Medicaid, CHIP, QHP; commercial ERISA plans exempt).`
-      };
-    }
-
-    if (involvesApp) {
-      return {
-        badge: "App Integration",
-        title: `${s.shortLabel} ↔ ${r.shortLabel}: Point-Solution & Marketplace Integration`,
-        trigger: "SMART App Launch / Backend Services Sync / Automated Intake",
-        payloads: involvesLtpac
-          ? "US Core & PACIO FHIR R4 Resources, C-CDA via HISP API"
-          : "US Core FHIR R4 Resources, Bulk $export NDJSON, C-CDA via HISP API",
-        directNote: `${s.label} and ${r.label} exchange clinical summaries or referral packets via an accredited HISP API when structured EHR write-back APIs are unavailable.`,
-        tefcaNote: `A 3rd-party app participates in TEFCA as a Subparticipant via a QHIN—either as a vetted consumer IAS Provider (T-IAS) or as a Business Associate/delegate acting for a vetted clinical provider (cannot independently assert T-TRTMNT).`,
-        fhirNote: involvesLtpac
-          ? `3rd-party apps are the dominant consumers of FHIR APIs today, though LTPAC has no federal §170.315(g)(10) mandate so live LTPAC FHIR endpoints remain uneven outside select cloud vendors.`
-          : `App-to-EHR is FHIR's core production workflow: 3rd-party apps connect via EHR developer marketplaces using SMART App Launch v2 or Backend Services (subject to bilateral N×M registration until HL7 FAST UDAP scales; write-back remains rare).`
-      };
-    }
-
     return {
       badge: "Peer Exchange",
       title: `${s.shortLabel} ↔ ${r.shortLabel}: Longitudinal Chart & Care Handoff`,
@@ -402,7 +701,9 @@ window.INTEROP_SCENARIOS = (function () {
 
   function getScenario(senderId, receiverId) {
     const key = `${senderId}->${receiverId}`;
-    return PAIR_SCENARIOS[key] || buildFallbackScenario(senderId, receiverId);
+    const base = PAIR_SCENARIOS[key] || buildFallbackScenario(senderId, receiverId);
+    const step1 = buildStep1(senderId, receiverId, base);
+    return step1 ? { ...base, step1 } : base;
   }
 
   return {

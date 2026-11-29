@@ -268,66 +268,324 @@ window.INTEROP_BASIC = (function () {
       directNote: "Some chart-review and care-management tools still use Secure Health Email to send supporting records to health insurance plans when digital doorways are unavailable.",
       tefcaNote: "Consumer phone apps can join the National Network for patient requests, whereas automated prior-approval checks run directly against insurance plan doorways rather than the National Network.",
       fhirNote: "Prior-approval helper apps connect to insurance plan doorways to check coverage rules automatically, while consumer phone apps let you sign in and pull your claims and benefit statements."
+    },
+    "ambulatory->payer": {
+      title: "Doctor's Office Prior Approval & Visit Notes → Health Insurance Plan",
+      directNote: "Your doctor's office sends signed visit notes and test results through Secure Health Email to your health plan's review inbox to clear prior approvals or quality checks without faxing.",
+      tefcaNote: "On the National Network, insurance payment and plan operations are optional — doctor's offices do not have to answer insurance queries the way they answer active medical treatment searches.",
+      fhirNote: "Under new federal rules, your doctor's office software or a prior-approval helper app can check your health plan's coverage rules right when your doctor orders a scan or specialty medicine."
+    },
+    "payer->ambulatory": {
+      title: "Insurance Care-Gap List & Approval Decisions → Doctor's Office",
+      directNote: "Your health insurance plan sends approval notices or care-coordination alerts through Secure Health Email straight to your doctor's office inbox.",
+      tefcaNote: "Insurance payment sharing on the National Network is still optional and very early, so plans mainly share rosters and decisions through dedicated doorways or portals.",
+      fhirNote: "Federal rules require government-regulated health plans to offer a provider doorway so your regular doctor's office can see outside claims, missed screenings, and prior-approval status."
+    },
+    "ltpac->payer": {
+      title: "Rehab or Nursing Home Progress Updates → Health Insurance Plan",
+      directNote: "Rehab and nursing home nurses regularly send therapy progress notes and care updates through Secure Health Email to health plans to request continued-stay approval instead of weekly paper faxes.",
+      tefcaNote: "Insurance payment requests are optional on the National Network today; care homes mainly use the National Network to look up past hospital records for active care.",
+      fhirNote: "Because nursing homes are not covered by federal app-doorway rules, most submit approval updates through health-plan websites, secure health email, or an outside prior-approval helper app."
+    },
+    "payer->ltpac": {
+      title: "Insurance Coverage & Stay Approval → Rehab or Nursing Home",
+      directNote: "The health plan sends approved rehab days, coverage details, and case-manager contact info through Secure Health Email to the nursing home's admissions inbox.",
+      tefcaNote: "The National Network does not require insurance plans to push approvals today — those notices mostly travel via secure health email or insurance portals.",
+      fhirNote: "Government-regulated health plans must expose prior-approval status through digital doorways, though most nursing homes view those updates via a billing or intake partner app."
+    },
+    "health_system->third_party_app": {
+      title: "Hospital Record System Connects to a 3rd-Party Health App",
+      directNote: "When a hospital needs to send a summary to an outside care tracker without an app connection, it pushes a locked packet through Secure Health Email.",
+      tefcaNote: "When a hospital authorizes an outside software partner to search the National Network on its behalf, that partner connects officially under the hospital's verified approval.",
+      fhirNote: "Hospitals routinely plug outside clinical tools (visit-note assistants, care trackers, prior-approval helpers) into their main record system through their software vendor's app store."
+    },
+    "ambulatory->third_party_app": {
+      title: "Doctor's Office Connects Software to a 3rd-Party Health App",
+      directNote: "Doctor's offices often connect referral or care-coordination tools through an accredited health mail inbox when direct chart updates are not available.",
+      tefcaNote: "Any outside tool searching the National Network for a doctor's office must connect as an approved partner bound to that clinic's sharing rules.",
+      fhirNote: "Doctor's offices turn on outside helper apps through their office software vendor's app store so approved tools can safely read medicines, labs, and allergies."
+    },
+    "ltpac->third_party_app": {
+      title: "Rehab or Nursing Home Shares Care Details with a 3rd-Party App",
+      directNote: "Because most nursing home software does not offer standard app doorways, care-transition apps rely heavily on Secure Health Email to receive resident transfer summaries.",
+      tefcaNote: "A post-hospital software partner can connect rehab and nursing homes to the National Network through a specialized regional hub.",
+      fhirNote: "Nursing homes are not required by federal rules to support health app doorways, so outside apps usually rely on custom vendor partnerships or secure health email."
+    },
+    "third_party_app->ltpac": {
+      title: "3rd-Party Care-Transition App ↔ Rehab or Nursing Home",
+      directNote: "Hospital-to-rehab transition apps commonly send discharge summaries and medicine lists through an accredited health mail provider straight to the nursing home's admissions inbox.",
+      tefcaNote: "Acting as an approved partner for a verified care home, an outside app can search the National Network for prior hospital records.",
+      fhirNote: "Because most nursing homes do not have standard app doorways yet, outside care apps rarely connect directly via web doorways here — falling back to secure health email or specialized hubs."
+    },
+    "payer->third_party_app": {
+      title: "Health Insurance Plan Opens Claims & Approval Doorways to Apps",
+      directNote: "Health insurance plans rarely use secure health email to feed consumer or prior-approval software apps — digital web doorways are the main connection.",
+      tefcaNote: "Consumer phone apps can separately join the National Network for medical records, while insurance claims and prior-approval tools connect directly to health-plan doorways.",
+      fhirNote: "Federal rules require government-regulated health plans to let approved consumer phone apps pull your claims and benefit statements (with your login) and let prior-approval helper apps check coverage rules."
+    },
+    "health_system->health_system": {
+      title: "Transferring Between Two Hospitals",
+      directNote: "When a patient transfers from a community hospital to a specialty medical center, the sending hospital pushes a locked transfer summary straight to the receiving hospital's intake inbox.",
+      tefcaNote: "When you arrive at the new hospital, its care team searches across the National Network to pull earlier hospital notes, lab work, and imaging summaries.",
+      fhirNote: "Even between two large hospitals, direct hospital-to-hospital app connections are still rare today — most sharing runs through the National Network or Secure Health Email."
+    },
+    "ambulatory->ambulatory": {
+      title: "Primary Care Doctor ↔ Specialist Office",
+      directNote: "Primary care doctors and local specialists rely every day on Secure Health Email to send referrals and visit notes back and forth without fax machines.",
+      tefcaNote: "When both offices are connected to the National Network through their software companies, either doctor can pull recent visit summaries before your appointment.",
+      fhirNote: "Direct clinic-to-clinic app links are still rare today; where health apps are used, an outside referral or care-coordination tool sits in the middle."
+    },
+    "ltpac->ltpac": {
+      title: "Leaving a Rehab Center → Starting Home Health Care",
+      directNote: "As a patient finishes a rehab stay and goes home with visiting nurses, the rehab center sends the discharge summary, updated medicines, and therapy plan via Secure Health Email.",
+      tefcaNote: "When both post-hospital teams are connected through regional partners, the home health nurses can pull prior summaries from the National Network.",
+      fhirNote: "Because rehab centers and home health agencies are not covered by federal app-doorway rules, direct app links between them remain rare."
+    },
+    "third_party_app->third_party_app": {
+      title: "One Health App Shares Updates with Another Care Platform",
+      directNote: "When two health platforms want a standardized, locked medical summary handoff without building a custom bridge, they can send it through accredited health mail providers.",
+      tefcaNote: "Two outside software vendors cannot search the National Network on their own — they must operate under an approved patient or verified clinic relationship.",
+      fhirNote: "When two outside health apps share data directly, they typically set up a private web connection between their two companies."
     }
   };
 
-  function getScenario(senderId, receiverId) {
-    const key = `${senderId}->${receiverId}`;
-    if (PAIR_SCENARIOS[key]) return PAIR_SCENARIOS[key];
-
+  function buildBasicStep1(senderId, receiverId) {
     const s = ACTORS[senderId];
     const r = ACTORS[receiverId];
-    if (senderId === "patient" || receiverId === "patient") {
-      const org = senderId === "patient" ? r : s;
-      const isPatientSender = senderId === "patient";
-      return {
-        title: isPatientSender
-          ? `Patient Gets or Shares Records ↔ ${org.label}`
-          : `${org.label} Records → Patient`,
-        directNote: isPatientSender
-          ? `From a personal secure health inbox, a patient or family caregiver can forward a medical summary to the ${org.label.toLowerCase()}'s inbox — though very few everyday patients have personal health email accounts.`
-          : org.patientAccessNote.direct,
-        tefcaNote: isPatientSender
-          ? `On the National Network, you always start the request yourself: ${org.patientAccessNote.tefca}`
-          : `Good to know: on the National Network, patients pull their own records rather than having organizations push them unrequested. ${org.patientAccessNote.tefca}`,
-        fhirNote: isPatientSender
-          ? `With Health Apps, you choose which app to link: ${org.patientAccessNote.fhir}`
-          : `Good to know: Health Apps always wait for your permission before pulling records. ${org.patientAccessNote.fhir}`
-      };
-    }
+    if (!s || !r || senderId === "patient" || receiverId === "patient") return null;
 
-    const involvesCareHome = senderId === "ltpac" || receiverId === "ltpac";
-    const involvesPayer = senderId === "payer" || receiverId === "payer";
-    const involvesApp = senderId === "third_party_app" || receiverId === "third_party_app";
+    const toPayer = receiverId === "payer";
+    const toApp = receiverId === "third_party_app";
 
-    if (involvesPayer) {
-      return {
-        title: `${s.shortLabel} ↔ ${r.shortLabel}: Prior Approval, Claims & Notes`,
-        directNote: `${s.label} and ${r.label} exchange supporting clinical notes or care updates through Secure Health Email to replace paper faxing.`,
-        tefcaNote: `On the National Network, insurance payment and plan operations are optional reasons — hospitals and clinics are not required to answer insurance queries the way they answer active medical treatment searches.`,
-        fhirNote: `Federal rules require Medicare, Medicaid, and marketplace health insurance plans to offer digital doorways for claims, faster prior approvals, and plan-to-plan transfers (many employer-run plans are not covered by these rules).`
-      };
-    }
-
-    if (involvesApp) {
-      return {
-        title: `${s.shortLabel} ↔ ${r.shortLabel}: Connecting an Outside Health App`,
-        directNote: `${s.label} and ${r.label} can send locked summaries through an accredited health mail provider when direct chart updates are not supported.`,
-        tefcaNote: `Outside apps join the National Network either as an approved patient app or as a verified partner acting on behalf of a participating clinic — not independently as a medical provider.`,
-        fhirNote: involvesCareHome
-          ? `Outside health apps are the main users of clinic web doorways today, though most rehab and nursing homes are not yet required to offer app connections.`
-          : `Outside health apps plugging into a hospital or doctor's record system is the most common way Health Apps work today — though apps usually must register one software vendor at a time and mostly have read-only access.`
-      };
-    }
-
-    return {
-      title: `${s.shortLabel} ↔ ${r.shortLabel}: Sharing Care History`,
-      directNote: `The ${s.label.toLowerCase()} sends a locked care summary straight to the ${r.label.toLowerCase()}'s verified health inbox with a delivery confirmation.`,
-      tefcaNote: `A connected ${r.label.toLowerCase()} searches across the National Network to locate and pull your past records from a participating ${s.label.toLowerCase()} without setting up a special one-off contract.`,
-      fhirNote: involvesCareHome
-        ? `In real life, direct app connections involving rehab and nursing homes are still rare. Most health app sharing connects an outside app to a hospital or doctor's office.`
-        : `In real life, a ${s.label.toLowerCase()} and ${r.label.toLowerCase()} rarely link their record systems directly through app doorways. Most health app sharing happens when an outside care tool plugs into one record system.`
+    const bySender = {
+      health_system: {
+        tefca: {
+          protocol: "Starting Point",
+          title: toPayer
+            ? "Hospital Checks What Can Be Shared on the National Network"
+            : "A Hospital Visit Prompts a Search for Past Records",
+          description: toPayer
+            ? `A care or review team at the ${s.label} needs to coordinate with the ${r.label}. On the National Network, hospitals routinely search across other clinics for active patient treatment — while insurance payment and plan operations remain optional.`
+            : `When you arrive at the ${s.label} emergency room or hospital ward, your care team may not know every clinic you visited before. They start a search across the National Network to pull earlier records from places like ${r.label}.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} care team` },
+            { label: "Sharing Reason", value: toPayer ? "Insurance sharing is optional today" : "Active medical treatment (required response)" },
+            { label: "Pattern", value: "Search and pull" }
+          ]
+        },
+        fhir: {
+          protocol: "Starting Point",
+          title: toPayer
+            ? "A Hospital Order Checks Insurance Approval Rules"
+            : toApp
+              ? "Hospital Staff Open an Approved Outside Health Tool"
+              : "A Hospital Care Tool Needs Specific Chart Details",
+          description: toPayer
+            ? `When a doctor at the ${s.label} orders a procedure or hospital stay, an integrated approval helper tool connects to the ${r.label}'s digital doorway to check coverage rules and send clinical answers faster.`
+            : toApp
+              ? `Inside the ${s.label}'s main record system, a clinician launches an approved ${r.label} (like a visit-note assistant or care tracker) so it can read neat, up-to-date medicines and labs.`
+              : `When a care team at the ${s.label} uses an outside health tool — like a care-coordination app or medicine checker — the app requests specific up-to-date facts from ${r.label} rather than a giant scanned packet.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} care team` },
+            { label: "Typical Setup", value: toPayer ? "Approval helper app → health plan doorway" : "Outside health app → record system" },
+            { label: "Why Use Apps", value: "Pulls exact items cleanly" }
+          ]
+        },
+        direct: {
+          protocol: "Starting Point",
+          title: "A Hospital Handoff Triggers a Medical Summary Packet",
+          description: `When a patient is discharged, referred, or needs documentation sent from the ${s.label} to ${r.label}, hospital staff create a digital summary packet (stay notes, active medicines, and lab attachments) addressed straight to ${r.label}'s inbox.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} discharge or care team` },
+            { label: "Best Used When", value: "You know the exact receiving inbox" },
+            { label: "Replaces", value: "Paper faxes and couriered folders" }
+          ]
+        }
+      },
+      ambulatory: {
+        tefca: {
+          protocol: "Starting Point",
+          title: "A Doctor's Office Visit Prompts a Search for Outside Records",
+          description: `Before or during your appointment at the ${s.label}, the office — connected through its software partner or regional health group — searches the National Network to pull recent hospital stays, specialist notes, or test results.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} (via software partner)` },
+            { label: "Goal", value: "See outside visits before your checkup" },
+            { label: "Pattern", value: "Search and pull" }
+          ]
+        },
+        fhir: {
+          protocol: "Starting Point",
+          title: toPayer
+            ? "A Doctor's Order Checks Insurance Prior-Approval Rules"
+            : "A Clinic Helper App Needs Specific Patient Details",
+          description: toPayer
+            ? `When your doctor at the ${s.label} orders a scan or specialty medicine, an approval helper app connects to the ${r.label}'s digital doorway to check coverage requirements automatically.`
+            : `During an outpatient visit at the ${s.label}, an outside care or referral tool turned on through the clinic's office software requests neat pieces like active prescriptions, allergies, or recent labs.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} via office software` },
+            { label: "Typical Setup", value: toPayer ? "Clinic helper app → health plan doorway" : "Outside clinic tool → record doorway" },
+            { label: "Benefit", value: "Clean, organized health details" }
+          ]
+        },
+        direct: {
+          protocol: "Starting Point",
+          title: "A Doctor's Referral or Order Triggers a Locked Health Packet",
+          description: `Your doctor at the ${s.label} signs a specialist referral, home-health order, or supporting visit note and packages it for ${r.label}'s verified health inbox — replacing paper faxing with trackable digital delivery.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} clinician or staff` },
+            { label: "Best Used When", value: "Sending to a known clinic or plan" },
+            { label: "Pattern", value: "Direct push (like certified mail)" }
+          ]
+        }
+      },
+      ltpac: {
+        tefca: {
+          protocol: "Starting Point",
+          title: "A Care Home Intake Prompts a Search for Past Hospital Records",
+          description: `When a new resident arrives at the ${s.label}, the admissions nurse — connected through a post-hospital software partner — searches the National Network to pull missing hospital labs, imaging, and specialist history.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} admissions or nursing team` },
+            { label: "How They Join", value: "Usually through a software partner" },
+            { label: "Goal", value: "Fill in missing hospital history" }
+          ]
+        },
+        fhir: {
+          protocol: "Starting Point",
+          title: "A Post-Hospital Transition App Requests Clean Care Details",
+          description: `Because most nursing homes and rehab centers do not have built-in app doorways yet, the ${s.label} typically relies on an outside care-transition or prior-approval app to pull neat medicine lists and coverage details from ${r.label}.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} via transition app` },
+            { label: "Real-World Note", value: "Care homes are not covered by federal app rules" },
+            { label: "Goal", value: "Avoid re-typing scanned medication lists" }
+          ]
+        },
+        direct: {
+          protocol: "Starting Point",
+          title: "A Resident Transfer or Progress Update Triggers a Locked Packet",
+          description: `Nurses at the ${s.label} assemble a transfer summary, active medicine list, therapy progress notes, or care wishes to send straight to ${r.label}'s verified inbox — the main digital replacement for nursing-station faxes.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} nursing or admissions staff` },
+            { label: "Everyday Use", value: "Transfers, discharges & insurance reviews" },
+            { label: "Pattern", value: "Direct push (like certified mail)" }
+          ]
+        }
+      },
+      payer: {
+        tefca: {
+          protocol: "Starting Point",
+          title: "A Health Insurance Plan Starts an Optional Network Search",
+          description: `A care-management or review team at the ${s.label} starts a search for quality or payment review. Importantly, insurance payment and plan operations are optional on the National Network today — hospitals do not have to answer insurance requests the way they answer active treatment searches.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} review or care team` },
+            { label: "Important Rule", value: "Optional reason — hospitals do not have to answer" },
+            { label: "Today's Reality", value: "Still very early for insurance plans" }
+          ]
+        },
+        fhir: {
+          protocol: "Starting Point",
+          title: toPayer
+            ? "Switching Health Plans Starts a Digital History Transfer"
+            : "A Health Insurance Workflow Connects Through a Plan Doorway",
+          description: toPayer
+            ? `When you switch between covered Medicare, Medicaid, or marketplace insurance plans and give permission, your new ${s.label} asks your previous plan's digital doorway for up to five years of claims, clinical records, and active prior approvals.`
+            : `Triggered by a coverage review, care-gap check, or member request, the ${s.label}'s government-regulated digital doorway prepares organized claims, coverage details, or prior-approval decisions for ${r.label}.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} system` },
+            { label: "Federal Rules", value: "Covers Medicare, Medicaid & marketplace plans" },
+            { label: "Note", value: "Many employer-run plans are not covered" }
+          ]
+        },
+        direct: {
+          protocol: "Starting Point",
+          title: "A Health Plan Review Triggers a Locked Notice or Record Request",
+          description: `Case managers or review staff at the ${s.label} assemble an approval decision, coverage update, or medical-record request to send straight to ${r.label}'s verified health inbox instead of mailing or faxing paper forms.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} care or review team` },
+            { label: "Best Used When", value: "Sending notes or decisions to a known inbox" },
+            { label: "Pattern", value: "Direct push (like certified mail)" }
+          ]
+        }
+      },
+      third_party_app: {
+        tefca: {
+          protocol: "Starting Point",
+          title: "An Outside Health App Starts a Partner or Patient Request",
+          description: `The ${s.label} cannot search the National Network on its own as if it were a doctor. To start a search, it must either pass strict consumer-app approval for a patient request or connect officially on behalf of a verified clinic.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} (with verified approval)` },
+            { label: "Strict Rule", value: "Must act for a verified clinic or approved patient" },
+            { label: "Safeguard", value: "Blocks unauthorized outside companies" }
+          ]
+        },
+        fhir: {
+          protocol: "Starting Point",
+          title: toPayer
+            ? "A 3rd-Party App Checks Health Plan Coverage or Claims"
+            : "A 3rd-Party Health App Requests Neat Chart Pieces Directly",
+          description: toPayer
+            ? `Triggered inside the ${s.label} — such as a prior-approval helper or consumer phone wallet — the app connects directly to the ${r.label}'s digital doorway to check coverage rules or pull claims and benefit statements.`
+            : `This is the #1 everyday way Health Apps work: the ${s.label} (such as a visit-note assistant, care tracker, or referral tool) connects directly to ${r.label}'s web doorway to request clean medicines, labs, and allergies.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} directly` },
+            { label: "Most Common Pattern", value: toPayer ? "App → health plan doorway" : "Outside app → clinic record doorway" },
+            { label: "Real-World Limit", value: "Usually read-only; must register per vendor" }
+          ]
+        },
+        direct: {
+          protocol: "Starting Point",
+          title: "An Outside Health App Packages a Summary for Health Mail",
+          description: `When the ${s.label} needs to deliver a referral, visit summary, or intake packet into ${r.label} — especially when direct chart editing is not allowed — it packages the file and hands it to an accredited health mail provider.`,
+          facts: [
+            { label: "Who Starts It", value: `${s.shortLabel} workflow` },
+            { label: "Why Use Health Mail", value: "Works even when clinics block direct app edits" },
+            { label: "Pattern", value: "Locked push to a verified clinic inbox" }
+          ]
+        }
+      }
     };
+
+    return bySender[senderId] || null;
+  }
+
+  function getScenario(senderId, receiverId) {
+    const key = `${senderId}->${receiverId}`;
+    const s = ACTORS[senderId];
+    const r = ACTORS[receiverId];
+
+    let base = PAIR_SCENARIOS[key];
+    if (!base) {
+      if (senderId === "patient" || receiverId === "patient") {
+        const org = senderId === "patient" ? r : s;
+        const isPatientSender = senderId === "patient";
+        base = {
+          title: isPatientSender
+            ? `Patient Gets or Shares Records ↔ ${org.label}`
+            : `${org.label} Records → Patient`,
+          directNote: isPatientSender
+            ? `From a personal secure health inbox, a patient or family caregiver can forward a medical summary to the ${org.label.toLowerCase()}'s inbox — though very few everyday patients have personal health email accounts.`
+            : org.patientAccessNote.direct,
+          tefcaNote: isPatientSender
+            ? `On the National Network, you always start the request yourself: ${org.patientAccessNote.tefca}`
+            : `Good to know: on the National Network, patients pull their own records rather than having organizations push them unrequested. ${org.patientAccessNote.tefca}`,
+          fhirNote: isPatientSender
+            ? `With Health Apps, you choose which app to link: ${org.patientAccessNote.fhir}`
+            : `Good to know: Health Apps always wait for your permission before pulling records. ${org.patientAccessNote.fhir}`
+        };
+      } else {
+        const involvesCareHome = senderId === "ltpac" || receiverId === "ltpac";
+        base = {
+          title: `${s.shortLabel} ↔ ${r.shortLabel}: Sharing Care History`,
+          directNote: `The ${s.label.toLowerCase()} sends a locked care summary straight to the ${r.label.toLowerCase()}'s verified health inbox with a delivery confirmation.`,
+          tefcaNote: `A connected ${r.label.toLowerCase()} searches across the National Network to locate and pull your past records from a participating ${s.label.toLowerCase()} without setting up a special one-off contract.`,
+          fhirNote: involvesCareHome
+            ? `In real life, direct app connections involving rehab and nursing homes are still rare. Most health app sharing connects an outside app to a hospital or doctor's office.`
+            : `In real life, a ${s.label.toLowerCase()} and ${r.label.toLowerCase()} rarely link their record systems directly through app doorways. Most health app sharing happens when an outside care tool plugs into one record system.`
+        };
+      }
+    }
+
+    const step1 = buildBasicStep1(senderId, receiverId);
+    return step1 ? { ...base, step1 } : base;
   }
 
   /* ========================================================================
