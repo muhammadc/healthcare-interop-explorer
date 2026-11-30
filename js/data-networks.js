@@ -14,7 +14,7 @@ window.INTEROP_NETWORKS = (function () {
       chip: "Direct • DirectTrust Community",
       headline: "Direct Secure Messaging via HISP Infrastructure",
       summaries: {
-        data: "Asynchronous push transport built on SMTP + wrapped S/MIME. Moves clinical documents (C-CDA, PDF, XDM zips, eICR, lab payloads) point-to-point with optional two-stage transport MDN notices (processed & dispatched).",
+        data: "Asynchronous push transport built on SMTP + wrapped S/MIME. Moves clinical documents (C-CDA, PDF, XDM zips, eICR, lab payloads) point-to-point with two-stage transport MDN notices (processed & dispatched) and optional IHE 360X closed-loop referral accept/reject status updates.",
         trust: "PKI trust community anchored by DirectTrust Accredited CAs and the production Accredited Trust Anchor Bundle (ATAB). Messages use RFC 5751 message wrapping and Sign-then-Encrypt S/MIME with X.509 certificates.",
         directory: "Separates address discovery (DirectTrust Aggregated Directory of accredited HISP entries), certificate discovery (DNS CERT or LDAP depending on profile), and SMTP MX transport routing.",
         patient: "Supported via ONC View/Download/Transmit (VDT) from a patient portal to an accredited personal Direct address (anchored in ATAB; legacy NATE NBB4C retired). Real-world consumer Direct adoption is near zero as patient pull moved to FHIR and TEFCA."
@@ -406,6 +406,41 @@ window.INTEROP_NETWORKS = (function () {
               format: "RFC 3464 Delivery Status Notification (DSN)",
               artifact: `MIME-Version: 1.0\nContent-Type: multipart/report; report-type=delivery-status; boundary="dsn-timeout-8841"\n\n--dsn-timeout-8841\nContent-Type: message/delivery-status\n\nReporting-MTA: dns; mx1.sender-hisp.example\nArrival-Date: Fri, 27 Nov 2026 22:45:12 +0000\n\nFinal-Recipient: rfc822;{{receiver.directAddress}}\nAction: failed\nStatus: 5.4.7\nDiagnostic-Code: X-Direct; Timed out awaiting dispatched MDN after processed MDN\n--dsn-timeout-8841--`,
               remediation: "Sender HISP must surface the `5.4.7` timeout failure back to the clinical sender (never assume `processed` equals EHR delivery); Receiver HISP investigates its edge XDR/IMAP connector queue."
+            }
+          },
+          {
+            shortLabel: "360X Status",
+            title: "360X Closed-Loop Referral: Receiver Accepts or Rejects & Updates Sender",
+            protocol: "IHE PCC 360X (HL7 v2 OSU^O51 over Direct)",
+            description:
+              "To go beyond transport-only MDNs, *IHE PCC 360X* (360 Exchange Closed-Loop Referral, extended by *360XL* for post-acute transfers) sends structured clinical workflow status back over Direct Secure Messaging. Tied to the referral's persistent unique ID (`ORC-2`), {{receiver.label}} can formally Accept or Reject/Decline the referral (with a reason code), pushing an HL7 v2 `OSU^O51` status update back through both HISPs so {{sender.label}}'s EHR referral tracker updates automatically—followed later by appointment scheduling (`SIU^S12`) and a closing consult note.",
+            facts: [
+              { label: "Profile Standard", value: "IHE PCC 360X / 360XL over Direct" },
+              { label: "Receiver Action", value: "Accept (IP) or Reject / Decline (CA)" },
+              { label: "Correlation Key", value: "Persistent Referral ID (ORC-2 Placer #)" },
+              { label: "Sender Update", value: "Auto-updates EHR referral status & loop" }
+            ],
+            activeNodes: ["receiver_org", "receiver_hisp", "sender_hisp", "sender_org"],
+            nodeStamps: { receiver_org: "ACCEPT / REJECT", sender_org: "STATUS UPDATED" },
+            activeEdges: [
+              { from: "receiver_org", to: "receiver_hisp", flowType: "ack", label: "360X Accept / Reject", packetType: "check" },
+              { from: "receiver_hisp", to: "sender_hisp", flowType: "ack", label: "OSU^O51 (S/MIME)", packetType: "lock" },
+              { from: "sender_hisp", to: "sender_org", flowType: "ack", label: "Update Referral Status", packetType: "check" }
+            ],
+            wire: {
+              label: "IHE PCC 360X Referral Status Update (HL7 v2.5.1 OSU^O51)",
+              format: "HL7 v2.5.1 OSU^O51 (urn:ihe:pcc:360x:hl7:OSU:O51:2017)",
+              badge: "Illustrative (Redacted)",
+              code: `# Carried inside RFC 5751 S/MIME Direct message (IHE XDM / XDR)\n# From: {{receiver.directAddress}}  ->  To: {{sender.directAddress}}\n# XDS FormatCode: urn:ihe:pcc:360x:hl7:OSU:O51:2017\n\nMSH|^~\\&|RECEIVER_EHR|{{receiver.shortLabel}}|SENDER_EHR|{{sender.shortLabel}}|20261127231000+0000||OSU^O51^OSU_O51|MSG-360X-8841-02|P|2.5.1\nPID|1||MRN-8841209^^^&{{sender.oid}}&ISO||DOE^ELEANOR||19480614|F\nORC|SC|REF-20261127-8841^{{sender.oid}}^ISO|FILL-99201^{{receiver.oid}}^ISO||IP||||20261127231000+0000||||||||||^^^Referral Accepted — Intake Confirmed\n\n# --- If Receiver Rejects / Declines instead (same Referral ID in ORC-2) ---\n# ORC|SC|REF-20261127-8841^{{sender.oid}}^ISO|FILL-99201^{{receiver.oid}}^ISO||CA||||20261127231000+0000||||||20261127231000+0000|NO_CAP^No Capacity / Out of Scope^L`,
+              caption: "Unlike transport-only MDNs, IHE PCC 360X carries structured clinical workflow states (`OSU^O51` accept/decline, `SIU^S12` scheduling, and final consult note) correlated by the persistent Referral ID (`ORC-2`)."
+            },
+            failureMode: {
+              title: "Asymmetric 360X Support — Closed-Loop Referral Falls Back to One-Way Direct",
+              symptom: "{{sender.label}}'s EHR transmits a 360X referral expecting an automated Accept or Reject status update, but {{receiver.label}}'s EHR or HISP webmail does not support IHE PCC 360X—the C-CDA arrives and an MDN fires, yet no `OSU^O51` reply ever returns, leaving the sender's referral queue stuck in 'Sent / Pending' indefinitely.",
+              owner: "EHR Vendors & Care Coordination Ops (Both Sending & Receiving Orgs)",
+              format: "Referral Tracker State (Missing 360X OSU^O51)",
+              artifact: `Referral-ID:   REF-20261127-8841\nFrom:          {{sender.directAddress}}\nTo:            {{receiver.directAddress}}\nDirect MDN:    dispatched (2026-11-27T22:45:19Z)  [Transport OK]\n360X Status:   NONE RECEIVED after 72h             [Loop Still Open]\nFallback:      Manual phone/fax follow-up required to confirm acceptance or rejection`,
+              remediation: "Confirm 360X partner readiness before relying on automated status updates, configure SLA aging alerts for unanswered referrals, and maintain a clear manual escalation path for non-360X recipients."
             }
           }
         ],

@@ -1720,6 +1720,20 @@ window.INTEROP_BASIC = (function () {
               { label: "If No Receipt", value: "Sender gets alerted to follow up" }
             ],
             edgeLabels: ["Send Delivery Receipt", "Confirm Delivered to Sender"]
+          },
+          {
+            shortLabel: "360X Reply",
+            protocol: "360X Closed-Loop Referral",
+            title: "360X Closed-Loop Referral: Receiver Accepts or Rejects & Updates Sender",
+            description: "Delivery receipts only prove mail arrived — not what happened next. With 360X closed-loop referrals (a workflow built on Secure Health Email), each referral carries a shared tracking number so {{receiver.label}} can formally Accept or Reject the referral (with a reason) right from their system. That reply travels back securely and automatically updates the referral status at {{sender.label}}, closing the loop without phone tag or faxes.",
+            facts: [
+              { label: "Receiver Choice", value: "Accept the referral or Reject with a reason" },
+              { label: "Sender Update", value: "Referral status updates automatically" },
+              { label: "How It Matches", value: "Shared tracking ID links request & reply" },
+              { label: "Next Milestones", value: "Appointment scheduled & visit note returned" }
+            ],
+            edgeLabels: ["Accept or Reject Referral", "Send Locked 360X Status", "Update Sender Status"],
+            nodeStamps: { receiver_org: "ACCEPT / REJECT", sender_org: "STATUS UPDATED" }
           }
         ],
         trust: [
