@@ -2137,7 +2137,35 @@ summary {
 
 @media (max-width: 1140px) {
   .workspace-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .stage-card {
+    display: contents;
+  }
+  .stage-card .playback-bar {
+    order: 1;
+    min-width: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .detail-column {
+    order: 2;
+    min-width: 0;
+  }
+  .stage-visual {
+    order: 3;
+    min-width: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .stage-card.is-updating > .stage-visual {
+    animation: pulseUpdate 0.45s ease-out;
   }
   .together-grid,
   .care-fit-grid,
@@ -2315,7 +2343,13 @@ summary {
   }
 
   /* Stage Header & Pannable SVG Diagram */
+  .workspace-grid {
+    gap: 10px;
+  }
+
   .stage-card,
+  .stage-visual,
+  .stage-card .playback-bar,
   .panel-card {
     border-radius: var(--radius-md);
   }

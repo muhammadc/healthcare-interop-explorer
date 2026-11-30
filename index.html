@@ -235,45 +235,47 @@
       <section class="workspace-grid">
         <!-- Left: Visual Topology Stage + Playback -->
         <div class="stage-card" id="stageCard">
-          <div class="stage-header">
-            <div class="stage-meta-row">
-              <span class="network-chip" id="networkChip">DirectTrust &bull; Push</span>
-              <span class="scenario-inline" id="scenarioTitle">Inpatient Discharge &rarr; SNF Admission Transfer Packet</span>
-            </div>
+          <div class="stage-visual">
+            <div class="stage-header">
+              <div class="stage-meta-row">
+                <span class="network-chip" id="networkChip">DirectTrust &bull; Push</span>
+                <span class="scenario-inline" id="scenarioTitle">Inpatient Discharge &rarr; SNF Admission Transfer Packet</span>
+              </div>
 
-            <div class="stage-header-right">
-              <button class="patient-support-pill" id="patientSupportPill" title="Toggle Patient as an active participant">
-                <span class="support-dot"></span>
-                <span id="patientSupportText">Patient Access: Portal VDT</span>
-                <span class="support-cta" id="patientSupportCta">Try Patient &rarr;</span>
-              </button>
-              <div class="stage-legend" aria-hidden="true">
-                <span class="legend-item"><i class="swatch swatch--data"></i><span id="legendData">Data</span></span>
-                <span class="legend-item"><i class="swatch swatch--trust"></i><span id="legendTrust">Trust</span></span>
-                <span class="legend-item"><i class="swatch swatch--dir"></i><span id="legendDir">Directory</span></span>
+              <div class="stage-header-right">
+                <button class="patient-support-pill" id="patientSupportPill" title="Toggle Patient as an active participant">
+                  <span class="support-dot"></span>
+                  <span id="patientSupportText">Patient Access: Portal VDT</span>
+                  <span class="support-cta" id="patientSupportCta">Try Patient &rarr;</span>
+                </button>
+                <div class="stage-legend" aria-hidden="true">
+                  <span class="legend-item"><i class="swatch swatch--data"></i><span id="legendData">Data</span></span>
+                  <span class="legend-item"><i class="swatch swatch--trust"></i><span id="legendTrust">Trust</span></span>
+                  <span class="legend-item"><i class="swatch swatch--dir"></i><span id="legendDir">Directory</span></span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Compact Single-Line Patient Identity Pill Strip (only shown when Patient is active) -->
-          <div class="patient-spec-strip is-hidden" id="patientSpecStrip">
-            <span class="pspec-pill"><strong id="pSpecModel">Individual Access Services</strong></span>
-            <span class="pspec-pill"><span id="pSpecIdentityLabel">Identity:</span> <strong id="pSpecIdentity">NIST 800-63-3 IAL2 + AAL2</strong></span>
-            <span class="pspec-pill"><span id="pSpecCredentialLabel">Credential:</span> <strong id="pSpecCredential">CSP OIDC Token + JWKS</strong></span>
-          </div>
+            <!-- Compact Single-Line Patient Identity Pill Strip (only shown when Patient is active) -->
+            <div class="patient-spec-strip is-hidden" id="patientSpecStrip">
+              <span class="pspec-pill"><strong id="pSpecModel">Individual Access Services</strong></span>
+              <span class="pspec-pill"><span id="pSpecIdentityLabel">Identity:</span> <strong id="pSpecIdentity">NIST 800-63-3 IAL2 + AAL2</strong></span>
+              <span class="pspec-pill"><span id="pSpecCredentialLabel">Credential:</span> <strong id="pSpecCredential">CSP OIDC Token + JWKS</strong></span>
+            </div>
 
-          <!-- Compact Single-Line FHIR Reality Strip (only shown on FHIR tab in Org-to-Org mode) -->
-          <div class="fhir-reality-strip is-hidden" id="fhirRealityStrip">
-            <span class="freal-pill freal-pill--primary" id="fhirRealityPrimary"><strong>Real-World FHIR:</strong> 3rd-Party Apps &amp; Point Solutions &rarr; EHR</span>
-            <span class="freal-pill" id="fhirOrgCaveat"><strong>Direct EHR-to-EHR:</strong> Rare today (usually mediated via a 3rd-party app / marketplace or future TEFCA Facilitated FHIR)</span>
-          </div>
+            <!-- Compact Single-Line FHIR Reality Strip (only shown on FHIR tab in Org-to-Org mode) -->
+            <div class="fhir-reality-strip is-hidden" id="fhirRealityStrip">
+              <span class="freal-pill freal-pill--primary" id="fhirRealityPrimary"><strong>Real-World FHIR:</strong> 3rd-Party Apps &amp; Point Solutions &rarr; EHR</span>
+              <span class="freal-pill" id="fhirOrgCaveat"><strong>Direct EHR-to-EHR:</strong> Rare today (usually mediated via a 3rd-party app / marketplace or future TEFCA Facilitated FHIR)</span>
+            </div>
 
-          <!-- SVG Architecture Stage -->
-          <div class="diagram-container" id="diagramContainer">
-            <svg id="interopSvg" viewBox="0 0 980 526" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Healthcare Interoperability Architecture Diagram"></svg>
-            <div class="stage-hint">
-              <span class="stage-hint-desktop" id="stageHintDesktop">Click any actor node to inspect its role &amp; real-world examples</span>
-              <span class="stage-hint-mobile" id="stageHintMobile">Swipe diagram to pan &bull; Tap any actor node to inspect</span>
+            <!-- SVG Architecture Stage -->
+            <div class="diagram-container" id="diagramContainer">
+              <svg id="interopSvg" viewBox="0 0 980 526" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Healthcare Interoperability Architecture Diagram"></svg>
+              <div class="stage-hint">
+                <span class="stage-hint-desktop" id="stageHintDesktop">Click any actor node to inspect its role &amp; real-world examples</span>
+                <span class="stage-hint-mobile" id="stageHintMobile">Swipe diagram to pan &bull; Tap any actor node to inspect</span>
+              </div>
             </div>
           </div>
 
