@@ -1722,18 +1722,31 @@ window.INTEROP_BASIC = (function () {
             edgeLabels: ["Send Delivery Receipt", "Confirm Delivered to Sender"]
           },
           {
-            shortLabel: "360X Reply",
-            protocol: "360X Closed-Loop Referral",
-            title: "360X Closed-Loop Referral: Receiver Accepts or Rejects & Updates Sender",
-            description: "Delivery receipts only prove mail arrived — not what happened next. With 360X closed-loop referrals (a workflow built on Secure Health Email), each referral carries a shared tracking number so {{receiver.label}} can formally Accept or Reject the referral (with a reason) right from their system. That reply travels back securely and automatically updates the referral status at {{sender.label}}, closing the loop without phone tag or faxes.",
+            shortLabel: "360X Accept",
+            protocol: "360X Reply 1 of 2",
+            title: "360X Closed-Loop Referral: Receiver Must Accept or Decline",
+            description: "Delivery receipts only prove mail arrived — not what happened next. With 360X closed-loop referrals, an outbound referral requires {{receiver.label}} to formally **Accept** or **Decline** (with a reason) using a shared tracking number. Declining ends the request cleanly; accepting creates a commitment to send a final update later.",
             facts: [
-              { label: "Receiver Choice", value: "Accept the referral or Reject with a reason" },
-              { label: "Sender Update", value: "Referral status updates automatically" },
-              { label: "How It Matches", value: "Shared tracking ID links request & reply" },
-              { label: "Next Milestones", value: "Appointment scheduled & visit note returned" }
+              { label: "Required First Reply", value: "Accept or Decline with a reason" },
+              { label: "If Declined", value: "Ends cleanly so sender can re-route" },
+              { label: "If Accepted", value: "Commits receiver to send a final update" },
+              { label: "How It Matches", value: "Shared tracking ID links request & reply" }
             ],
-            edgeLabels: ["Accept or Reject Referral", "Send Locked 360X Status", "Update Sender Status"],
-            nodeStamps: { receiver_org: "ACCEPT / REJECT", sender_org: "STATUS UPDATED" }
+            edgeLabels: ["Accept or Decline Referral", "Send Locked Accept / Decline", "Update Status: Accepted"],
+            nodeStamps: { receiver_org: "ACCEPT / DECLINE", sender_org: "ACCEPTED" }
+          },
+          {
+            shortLabel: "360X Update",
+            protocol: "360X Reply 2 of 2",
+            title: "360X Closed-Loop Referral: Optional Check-In & Final Status Update",
+            description: "Once {{receiver.label}} accepts, they are committed to sending a **final status update** (and visit summary) back to {{sender.label}} when care is finished — closing the loop automatically. Before that final update, they can also send an **optional interim status** (such as an appointment date or a no-show notice).",
+            facts: [
+              { label: "Optional Interim", value: "Appointment date, in-progress, or no-show" },
+              { label: "Required Final Reply", value: "Care completed + summary note returned" },
+              { label: "Sender Result", value: "Referral loop closes without phone tag" }
+            ],
+            edgeLabels: ["Send Final Update & Note", "Send Locked Final Update", "Close Referral Loop"],
+            nodeStamps: { receiver_org: "FINAL UPDATE", sender_org: "LOOP CLOSED" }
           }
         ],
         trust: [

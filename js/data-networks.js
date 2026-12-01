@@ -409,38 +409,73 @@ window.INTEROP_NETWORKS = (function () {
             }
           },
           {
-            shortLabel: "360X Status",
-            title: "360X Closed-Loop Referral: Receiver Accepts or Rejects & Updates Sender",
-            protocol: "IHE PCC 360X (HL7 v2 OSU^O51 over Direct)",
+            shortLabel: "360X Accept",
+            title: "360X Response 1: Receiver Must Accept or Decline Referral",
+            protocol: "IHE PCC 360X (OSU^O51 Accept / Decline)",
             description:
-              "To go beyond transport-only MDNs, *IHE PCC 360X* (360 Exchange Closed-Loop Referral, extended by *360XL* for post-acute transfers) sends structured clinical workflow status back over Direct Secure Messaging. Tied to the referral's persistent unique ID (`ORC-2`), {{receiver.label}} can formally Accept or Reject/Decline the referral (with a reason code), pushing an HL7 v2 `OSU^O51` status update back through both HISPs so {{sender.label}}'s EHR referral tracker updates automatically—followed later by appointment scheduling (`SIU^S12`) and a closing consult note.",
+              "To go beyond transport-only MDNs, *IHE PCC 360X* (and *360XL* for post-acute transfers) requires {{receiver.label}} to respond to an outbound referral with an explicit **Accept** or **Decline** (`OSU^O51` tied to persistent Referral ID `ORC-2`). Declining ends the referral cleanly with a reason code; accepting triggers an obligation to send a final status update later (with an optional interim status beforehand).",
             facts: [
-              { label: "Profile Standard", value: "IHE PCC 360X / 360XL over Direct" },
-              { label: "Receiver Action", value: "Accept (IP) or Reject / Decline (CA)" },
-              { label: "Correlation Key", value: "Persistent Referral ID (ORC-2 Placer #)" },
-              { label: "Sender Update", value: "Auto-updates EHR referral status & loop" }
+              { label: "Response 1 (Required)", value: "Accept (IP) or Decline (CA) w/ reason" },
+              { label: "If Declined", value: "Loop ends cleanly; sender can re-route" },
+              { label: "If Accepted", value: "Obligates receiver to send final update" },
+              { label: "Correlation Key", value: "Persistent Referral ID (ORC-2 Placer #)" }
             ],
             activeNodes: ["receiver_org", "receiver_hisp", "sender_hisp", "sender_org"],
-            nodeStamps: { receiver_org: "ACCEPT / REJECT", sender_org: "STATUS UPDATED" },
+            nodeStamps: { receiver_org: "ACCEPT / DECLINE", sender_org: "ACCEPTED" },
             activeEdges: [
-              { from: "receiver_org", to: "receiver_hisp", flowType: "ack", label: "360X Accept / Reject", packetType: "check" },
+              { from: "receiver_org", to: "receiver_hisp", flowType: "ack", label: "360X Accept / Decline", packetType: "check" },
               { from: "receiver_hisp", to: "sender_hisp", flowType: "ack", label: "OSU^O51 (S/MIME)", packetType: "lock" },
-              { from: "sender_hisp", to: "sender_org", flowType: "ack", label: "Update Referral Status", packetType: "check" }
+              { from: "sender_hisp", to: "sender_org", flowType: "ack", label: "Update Status: Accepted", packetType: "check" }
             ],
             wire: {
-              label: "IHE PCC 360X Referral Status Update (HL7 v2.5.1 OSU^O51)",
+              label: "IHE PCC 360X Response 1 — Accept or Decline (HL7 v2.5.1 OSU^O51)",
               format: "HL7 v2.5.1 OSU^O51 (urn:ihe:pcc:360x:hl7:OSU:O51:2017)",
               badge: "Illustrative (Redacted)",
-              code: `# Carried inside RFC 5751 S/MIME Direct message (IHE XDM / XDR)\n# From: {{receiver.directAddress}}  ->  To: {{sender.directAddress}}\n# XDS FormatCode: urn:ihe:pcc:360x:hl7:OSU:O51:2017\n\nMSH|^~\\&|RECEIVER_EHR|{{receiver.shortLabel}}|SENDER_EHR|{{sender.shortLabel}}|20261127231000+0000||OSU^O51^OSU_O51|MSG-360X-8841-02|P|2.5.1\nPID|1||MRN-8841209^^^&{{sender.oid}}&ISO||DOE^ELEANOR||19480614|F\nORC|SC|REF-20261127-8841^{{sender.oid}}^ISO|FILL-99201^{{receiver.oid}}^ISO||IP||||20261127231000+0000||||||||||^^^Referral Accepted — Intake Confirmed\n\n# --- If Receiver Rejects / Declines instead (same Referral ID in ORC-2) ---\n# ORC|SC|REF-20261127-8841^{{sender.oid}}^ISO|FILL-99201^{{receiver.oid}}^ISO||CA||||20261127231000+0000||||||20261127231000+0000|NO_CAP^No Capacity / Out of Scope^L`,
-              caption: "Unlike transport-only MDNs, IHE PCC 360X carries structured clinical workflow states (`OSU^O51` accept/decline, `SIU^S12` scheduling, and final consult note) correlated by the persistent Referral ID (`ORC-2`)."
+              code: `# Carried inside RFC 5751 S/MIME Direct message (IHE XDM / XDR)\n# From: {{receiver.directAddress}}  ->  To: {{sender.directAddress}}\n# XDS FormatCode: urn:ihe:pcc:360x:hl7:OSU:O51:2017\n\nMSH|^~\\&|RECEIVER_EHR|{{receiver.shortLabel}}|SENDER_EHR|{{sender.shortLabel}}|20261127231000+0000||OSU^O51^OSU_O51|MSG-360X-8841-02|P|2.5.1\nPID|1||MRN-8841209^^^&{{sender.oid}}&ISO||DOE^ELEANOR||19480614|F\nORC|SC|REF-20261127-8841^{{sender.oid}}^ISO|FILL-99201^{{receiver.oid}}^ISO||IP||||20261127231000+0000||||||||||^^^Referral Accepted — Final Update Obligated\n\n# --- Or if Receiver Declines instead (ends referral loop cleanly) ---\n# ORC|SC|REF-20261127-8841^{{sender.oid}}^ISO|FILL-99201^{{receiver.oid}}^ISO||CA||||20261127231000+0000||||||20261127231000+0000|NO_CAP^No Capacity / Out of Scope^L`,
+              caption: "Response 1 (`OSU^O51`) fulfills the mandatory accept/decline step. Only an acceptance obligates a subsequent final status update."
             },
             failureMode: {
               title: "Asymmetric 360X Support — Closed-Loop Referral Falls Back to One-Way Direct",
-              symptom: "{{sender.label}}'s EHR transmits a 360X referral expecting an automated Accept or Reject status update, but {{receiver.label}}'s EHR or HISP webmail does not support IHE PCC 360X—the C-CDA arrives and an MDN fires, yet no `OSU^O51` reply ever returns, leaving the sender's referral queue stuck in 'Sent / Pending' indefinitely.",
+              symptom: "{{sender.label}}'s EHR transmits a 360X referral expecting an automated Accept or Decline response, but {{receiver.label}}'s EHR or HISP webmail does not support IHE PCC 360X—the C-CDA arrives and an MDN fires, yet no `OSU^O51` reply ever returns, leaving the sender's referral queue stuck in 'Sent / Pending' indefinitely.",
               owner: "EHR Vendors & Care Coordination Ops (Both Sending & Receiving Orgs)",
               format: "Referral Tracker State (Missing 360X OSU^O51)",
-              artifact: `Referral-ID:   REF-20261127-8841\nFrom:          {{sender.directAddress}}\nTo:            {{receiver.directAddress}}\nDirect MDN:    dispatched (2026-11-27T22:45:19Z)  [Transport OK]\n360X Status:   NONE RECEIVED after 72h             [Loop Still Open]\nFallback:      Manual phone/fax follow-up required to confirm acceptance or rejection`,
+              artifact: `Referral-ID:   REF-20261127-8841\nFrom:          {{sender.directAddress}}\nTo:            {{receiver.directAddress}}\nDirect MDN:    dispatched (2026-11-27T22:45:19Z)  [Transport OK]\n360X Status:   NONE RECEIVED after 72h             [No Accept/Decline]\nFallback:      Manual phone/fax follow-up required to confirm acceptance or decline`,
               remediation: "Confirm 360X partner readiness before relying on automated status updates, configure SLA aging alerts for unanswered referrals, and maintain a clear manual escalation path for non-360X recipients."
+            }
+          },
+          {
+            shortLabel: "360X Update",
+            title: "360X Response 2: Optional Interim & Final Status Update",
+            protocol: "IHE PCC 360X (Optional Interim + Final Outcome)",
+            description:
+              "Because {{receiver.label}} accepted the referral, 360X triggers an obligation to send a **final status update** (`OSU^O51` completed + closing consult/outcome summary via `PCC-57`) back over Direct to close the loop. Before that final update, {{receiver.label}} may also send **optional interim status** messages—such as appointment scheduled (`SIU^S12`), in-progress notes, or no-show/cancellation notices.",
+            facts: [
+              { label: "Optional Interim", value: "Scheduled (SIU^S12), in-progress, no-show" },
+              { label: "Required Final Update", value: "Completed (CM) + consult outcome note" },
+              { label: "Triggered By", value: "Prior Accept response on ORC-2 ID" },
+              { label: "Sender Result", value: "Referral loop closed in sender EHR" }
+            ],
+            activeNodes: ["receiver_org", "receiver_hisp", "sender_hisp", "sender_org"],
+            nodeStamps: { receiver_org: "FINAL UPDATE", sender_org: "LOOP CLOSED" },
+            activeEdges: [
+              { from: "receiver_org", to: "receiver_hisp", flowType: "ack", label: "Final Status + Outcome", packetType: "check" },
+              { from: "receiver_hisp", to: "sender_hisp", flowType: "ack", label: "360X Final (S/MIME)", packetType: "lock" },
+              { from: "sender_hisp", to: "sender_org", flowType: "ack", label: "Close Referral Loop", packetType: "check" }
+            ],
+            wire: {
+              label: "IHE PCC 360X Response 2 — Final Status Update & Outcome (OSU^O51 CM)",
+              format: "HL7 v2.5.1 OSU^O51 + Consult Summary (PCC-57)",
+              badge: "Illustrative (Redacted)",
+              code: `# Carried inside RFC 5751 S/MIME Direct message (IHE XDM / XDR)\n# From: {{receiver.directAddress}}  ->  To: {{sender.directAddress}}\n# Preceded optionally by SIU^S12 (scheduled) or interim OSU^O51 status\n\nMSH|^~\\&|RECEIVER_EHR|{{receiver.shortLabel}}|SENDER_EHR|{{sender.shortLabel}}|20261204163000+0000||OSU^O51^OSU_O51|MSG-360X-8841-04|P|2.5.1\nPID|1||MRN-8841209^^^&{{sender.oid}}&ISO||DOE^ELEANOR||19480614|F\nORC|SC|REF-20261127-8841^{{sender.oid}}^ISO|FILL-99201^{{receiver.oid}}^ISO||CM||||20261204163000+0000||||||||||^^^Referral Completed — Consult Summary Attached\n\n# Attached in same XDM/XDR package: C-CDA Consultation Note (XDS-MS / XPHR)`,
+              caption: "Response 2 closes the referral loop (`ORC-5=CM` Completed + consult summary), fulfilling the obligation created when the receiver accepted."
+            },
+            failureMode: {
+              title: "Accepted Referral Never Receives Final Outcome Update (Orphaned Loop)",
+              symptom: "{{receiver.label}} returns an `OSU^O51` Accept (and even an interim appointment update), but after the visit or stay concludes, no final `CM` status update or consult summary is sent back—leaving {{sender.label}}'s referral marked 'Accepted / Open' with no clinical closure.",
+              owner: "Receiving Org Clinical Workflow & EHR Referral Closure Config",
+              format: "Referral Tracker State (Missing Final 360X Outcome)",
+              artifact: `Referral-ID:   REF-20261127-8841\nAccept Sent:   2026-11-27T23:10:00Z  [OSU^O51 IP]\nInterim Appt:  2026-11-29T14:00:00Z  [SIU^S12 Scheduled]\nFinal Update:  MISSING after visit   [Obligation Unfulfilled]`,
+              remediation: "Bind clinician sign-off of the consult or discharge note to automatically emit the final 360X `CM` status update + C-CDA summary back to `ORC-2`."
             }
           }
         ],
