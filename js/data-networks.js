@@ -260,54 +260,31 @@ window.INTEROP_NETWORKS = (function () {
             }
           },
           {
-            shortLabel: "Edge -> HISP",
-            title: "Edge System Submits Message to Sender HISP",
-            protocol: "IHE ITI-41 XDR / Edge SMTP (Port 587)",
+            shortLabel: "Submit & Seal",
+            title: "Edge Submits to HISP, Verifies Cert & Wraps S/MIME",
+            protocol: "XDR / Port 587 + DNS CERT + RFC 5751 S/MIME",
             description:
-              "The Sender's Edge EHR submits the clinical payload over a locally trusted, TLS-secured edge connection—commonly IHE ITI-41 XDR (with the Direct *XDR & XDM for Direct Messaging* `<direct:addressBlock>` SOAP header in `urn:direct:addressing`) or authenticated SMTP submission (Port 587)—to its contracted Sender HISP.",
+              "The Sender's Edge EHR submits the payload over a locally trusted TLS edge connection (`IHE ITI-41 XDR` with `<direct:addressBlock>` or SMTP Port 587) to its Sender HISP. Before relay, the STA fetches the Receiver's X.509 cert via DNS CERT or LDAP, validates it against the DirectTrust ATAB, wraps the inner `message/rfc822` (hiding `Subject` PHI per Direct AS v1.2+), signs, and encrypts S/MIME.",
             facts: [
-              { label: "Hop", value: "Sender Edge -> Sender HISP" },
-              { label: "Edge Protocol", value: "IHE ITI-41 XDR or SMTP Submission (Port 587)" },
-              { label: "Direct Header", value: "urn:direct:addressing (direct:addressBlock)" },
-              { label: "Actor Role", value: "HISP takes custody as STA" }
+              { label: "Edge Submission", value: "IHE ITI-41 XDR or SMTP (Port 587)" },
+              { label: "Cert Discovery", value: "DNS CERT (RFC 4398) or LDAP + ATAB" },
+              { label: "Message Wrap", value: "RFC 5751 hides outer Subject PHI" },
+              { label: "Encryption", value: "AES-128/256-CBC + Receiver RSA pubkey" }
             ],
-            activeNodes: ["sender_org", "sender_hisp"],
-            activeEdges: [
-              { from: "sender_org", to: "sender_hisp", flowType: "data", label: "Edge XDR / SMTP 587", packetType: "envelope" }
-            ],
-            wire: {
-              label: "IHE ITI-41 XDR SOAP Envelope w/ Direct Address Block",
-              format: "SOAP 1.2 + urn:direct:addressing XML",
-              badge: "Schema-Valid (Redacted)",
-              code: `<?xml version="1.0" encoding="UTF-8"?>\n<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope"\n               xmlns:wsa="http://www.w3.org/2005/08/addressing"\n               xmlns:direct="urn:direct:addressing"\n               xmlns:xdsb="urn:ihe:iti:xds-b:2007"\n               xmlns:lcm="urn:oasis:names:tc:ebxml-regrep:xsd:lcm:3.0">\n  <soap:Header>\n    <wsa:Action soap:mustUnderstand="1">urn:ihe:iti:2007:ProvideAndRegisterDocumentSet-b</wsa:Action>\n    <wsa:MessageID>urn:uuid:7a8f2c10-91b4-4e2d-a611-002611270001</wsa:MessageID>\n    <wsa:To>https://sta.sender-hisp.example/xdr/provideAndRegister</wsa:To>\n    <direct:addressBlock soap:role="urn:direct:addressing:destination" soap:relay="true">\n      <direct:from>{{sender.directAddress}}</direct:from>\n      <direct:to>{{receiver.directAddress}}</direct:to>\n    </direct:addressBlock>\n  </soap:Header>\n  <soap:Body>\n    <xdsb:ProvideAndRegisterDocumentSetRequest>\n      <lcm:SubmitObjectsRequest/>\n      <xdsb:Document id="urn:uuid:550e8400-e29b-41d4-a716-446655448841">PD94bWwgdmVyc2lvbj0iMS4wIj8+... [Base64 C-CDA]</xdsb:Document>\n    </xdsb:ProvideAndRegisterDocumentSetRequest>\n  </soap:Body>\n</soap:Envelope>`,
-              caption: "Under XDR & XDM for Direct Messaging (45 CFR §170.315(h)(2) Edge Protocol), addressing rides in the `urn:direct:addressing` SOAP header; S/MIME wrapping occurs inside the Sender HISP STA."
-            }
-          },
-          {
-            shortLabel: "Cert & Wrap",
-            title: "Certificate Discovery, Message Wrapping & S/MIME Encryption",
-            protocol: "DNS CERT / LDAP + RFC 5751 S/MIME",
-            description:
-              "Before leaving the Sender HISP, the STA obtains the Receiver's X.509 certificate (via DNS CERT or LDAP), validates it against the DirectTrust ATAB, wraps the inner `message/rfc822` (so `Subject` headers cannot leak PHI per Direct Applicability Statement v1.2+), signs with the sender key, encrypts content with an approved symmetric cipher (AES-128/256-CBC), and wraps the session key with the receiver's RSA public key.",
-            facts: [
-              { label: "Cert Discovery", value: "DNS CERT (RFC 4398) or LDAP" },
-              { label: "Message Wrap", value: "RFC 5751 message/rfc822 hides Subject PHI" },
-              { label: "Content Cipher", value: "AES-128-CBC / AES-256-CBC (CMS)" },
-              { label: "Key Wrapping", value: "Session key encrypted w/ Receiver RSA pubkey" }
-            ],
-            activeNodes: ["sender_hisp", "dns_cert", "dt_ca"],
+            activeNodes: ["sender_org", "sender_hisp", "dns_cert", "dt_ca"],
             radarNodes: ["dns_cert"],
             nodeStamps: { sender_hisp: "S/MIME SEAL", dt_ca: "VERIFIED" },
             activeEdges: [
+              { from: "sender_org", to: "sender_hisp", flowType: "data", label: "Edge XDR / SMTP 587", packetType: "envelope" },
               { from: "sender_hisp", to: "dns_cert", flowType: "dir", label: "Cert Lookup", packetType: "search" },
               { from: "dt_ca", to: "sender_hisp", flowType: "trust", label: "Verify ATAB Anchor", packetType: "cert" }
             ],
             wire: {
-              label: "RFC 5751 Wrapped S/MIME Outer + Inner MIME Structure",
-              format: "RFC 5322 + RFC 5751 S/MIME",
+              label: "RFC 5751 Wrapped S/MIME + Edge XDR Addressing",
+              format: "RFC 5322 + RFC 5751 S/MIME (via ITI-41 XDR)",
               badge: "Illustrative (Abbreviated)",
               code: `MIME-Version: 1.0\nDate: Fri, 27 Nov 2026 22:45:12 +0000\nMessage-ID: <20261127224512.8841@metrohealth.direct.org>\nFrom: {{sender.directAddress}}\nTo: {{receiver.directAddress}}\nContent-Type: application/pkcs7-mime; smime-type=enveloped-data; name="smime.p7m"\nContent-Disposition: attachment; filename="smime.p7m"\nContent-Transfer-Encoding: base64\n\nMIAGCSqGSIb3DQEHA6CAMIACAQAxggGQMIIBjAIBADCB... [Abbreviated CMS EnvelopedData]\n\n# --- Inner Decrypted & Verified message/rfc822 (RFC 5751 §3.1) ---\n# MIME-Version: 1.0\n# From: {{sender.directAddress}}\n# To: {{receiver.directAddress}}\n# Subject: Transition of Care Summary (Protected Inside S/MIME Wrapper)\n# Disposition-Notification-To: {{sender.directAddress}}\n# Disposition-Notification-Options: X-DIRECT-FINAL-DESTINATION-DELIVERY=optional,true\n# Content-Type: multipart/mixed; boundary="direct-part-8841"`,
-              caption: "Direct Applicability Statement v1.2+ mandates RFC 5751 message wrapping so `Subject` and inner headers are never exposed in outer SMTP cleartext."
+              caption: "Edge submission uses `IHE ITI-41 XDR` (`urn:direct:addressing`) or Port 587; the Sender HISP STA then applies RFC 5751 `message/rfc822` wrapping so `Subject` headers never leak PHI."
             },
             failureMode: {
               title: "Unwrapped MIME Header Leak or Strict AS v1.2+ STA Rejection",
@@ -319,52 +296,29 @@ window.INTEROP_NETWORKS = (function () {
             }
           },
           {
-            shortLabel: "HISP -> HISP",
-            title: "Server-to-Server Relay Over SMTP (Port 25 + STARTTLS)",
-            protocol: "SMTP Port 25 + STARTTLS + S/MIME",
+            shortLabel: "Relay & Deliver",
+            title: "HISP-to-HISP SMTP Relay, Decrypt & Edge Delivery",
+            protocol: "SMTP Port 25 + STARTTLS -> Edge Delivery",
             description:
-              "The Sender HISP connects server-to-server over SMTP Port 25 (upgraded with STARTTLS) directly to the Receiver HISP's MX mail exchanger and transmits the encrypted S/MIME envelope.",
+              "The Sender HISP connects server-to-server over SMTP Port 25 (+ STARTTLS) directly to the Receiver HISP's MX exchanger—with no central routing hub. The Receiver HISP verifies the Sender's signature against the DirectTrust ATAB, decrypts S/MIME, and delivers the clinical document into {{receiver.label}}'s EHR intake queue or secure portal for local patient matching and review.",
             facts: [
-              { label: "Hop", value: "Sender HISP -> Receiver HISP" },
-              { label: "MX Transport", value: "SMTP Port 25 + STARTTLS (server relay)" },
-              { label: "Intermediaries", value: "No central message-routing hub" },
-              { label: "Delivery Model", value: "Asynchronous Store & Forward" }
-            ],
-            activeNodes: ["sender_hisp", "receiver_hisp"],
-            activeEdges: [
-              { from: "sender_hisp", to: "receiver_hisp", flowType: "data", label: "SMTP 25 + S/MIME", packetType: "lock" }
-            ],
-            wire: {
-              label: "ESMTP Port 25 + STARTTLS Transcript",
-              format: "RFC 5321 ESMTP + RFC 3207 STARTTLS",
-              badge: "Illustrative (Abbreviated)",
-              code: `S: 220 mx1.receiver-hisp.example ESMTP DirectSTA\nC: EHLO mx1.sender-hisp.example\nS: 250-mx1.receiver-hisp.example\nS: 250-SIZE 52428800\nS: 250-STARTTLS\nS: 250 ENHANCEDSTATUSCODES\nC: STARTTLS\nS: 220 2.0.0 Ready to start TLS\n# [TLS 1.3 handshake completed: TLS_AES_256_GCM_SHA384]\nC: EHLO mx1.sender-hisp.example\nS: 250 mx1.receiver-hisp.example\nC: MAIL FROM:<{{sender.directAddress}}>\nS: 250 2.1.0 Ok\nC: RCPT TO:<{{receiver.directAddress}}>\nS: 250 2.1.5 Ok\nC: DATA\nS: 354 End data with <CR><LF>.<CR><LF>\nC: [RFC 5751 application/pkcs7-mime payload]\nC: .\nS: 250 2.0.0 Ok: queued as 9F4C21A084`,
-              caption: "Port 25 (+ STARTTLS) is used for HISP-to-HISP MX relay, whereas Port 587 is reserved for authenticated client/edge submission."
-            }
-          },
-          {
-            shortLabel: "Decrypt & Deliver",
-            title: "Receiver HISP Validates, Decrypts & Hands Off to Edge",
-            protocol: "S/MIME Decrypt -> Edge Delivery",
-            description:
-              "The Receiver HISP verifies the Sender's digital signature against the DirectTrust ATAB, unwraps and decrypts the S/MIME envelope, and delivers the clinical document into the Receiver's EHR intake queue or secure portal—where local patient matching and clinical reconciliation still happen.",
-            facts: [
-              { label: "Verification", value: "Signature + ATAB Anchor + Revocation" },
+              { label: "MX Transport", value: "SMTP Port 25 + STARTTLS (no central hub)" },
+              { label: "Trust Check", value: "Signature + ATAB Anchor + Revocation" },
               { label: "Receiver Edge", value: "{{receiver.edgeSystem}}" },
-              { label: "Delivery Mode", value: "EHR Intake Queue or Secure Webmail" },
-              { label: "Workflow Step", value: "Local patient match, dedupe & clinician review" }
+              { label: "Workflow Step", value: "Local patient match, dedupe & review" }
             ],
-            activeNodes: ["receiver_hisp", "receiver_org", "dt_ca"],
+            activeNodes: ["sender_hisp", "receiver_hisp", "receiver_org", "dt_ca"],
             activeEdges: [
+              { from: "sender_hisp", to: "receiver_hisp", flowType: "data", label: "SMTP 25 + S/MIME", packetType: "lock" },
               { from: "dt_ca", to: "receiver_hisp", flowType: "trust", label: "Anchor Check", packetType: "cert" },
               { from: "receiver_hisp", to: "receiver_org", flowType: "data", label: "Decrypted C-CDA", packetType: "envelope" }
             ],
             wire: {
-              label: "Inbound Edge XDR Delivery Confirmation (IHE ITI-41 Response)",
-              format: "ebXML RegistryResponse (urn:oasis:names:tc:ebxml-regrep:xsd:rs:3.0)",
-              badge: "Schema-Valid (Redacted)",
-              code: `<?xml version="1.0" encoding="UTF-8"?>\n<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope"\n               xmlns:wsa="http://www.w3.org/2005/08/addressing"\n               xmlns:rs="urn:oasis:names:tc:ebxml-regrep:xsd:rs:3.0">\n  <soap:Header>\n    <wsa:Action>urn:ihe:iti:2007:ProvideAndRegisterDocumentSet-bResponse</wsa:Action>\n    <wsa:RelatesTo>urn:uuid:7a8f2c10-91b4-4e2d-a611-002611270001</wsa:RelatesTo>\n  </soap:Header>\n  <soap:Body>\n    <rs:RegistryResponse status="urn:oasis:names:tc:ebxml-regrep:ResponseStatusType:Success"/>\n  </soap:Body>\n</soap:Envelope>`,
-              caption: "Transporting a document is only step one—receiving EHRs still match the patient locally, deduplicate allergies/meds, and route to a clinician review queue."
+              label: "ESMTP Port 25 + STARTTLS Relay & Inbound Edge Confirmation",
+              format: "RFC 5321 ESMTP + RFC 3207 STARTTLS",
+              badge: "Illustrative (Abbreviated)",
+              code: `S: 220 mx1.receiver-hisp.example ESMTP DirectSTA\nC: EHLO mx1.sender-hisp.example\nS: 250-mx1.receiver-hisp.example\nS: 250-SIZE 52428800\nS: 250-STARTTLS\nS: 250 ENHANCEDSTATUSCODES\nC: STARTTLS\nS: 220 2.0.0 Ready to start TLS\n# [TLS 1.3 handshake completed: TLS_AES_256_GCM_SHA384]\nC: EHLO mx1.sender-hisp.example\nS: 250 mx1.receiver-hisp.example\nC: MAIL FROM:<{{sender.directAddress}}>\nS: 250 2.1.0 Ok\nC: RCPT TO:<{{receiver.directAddress}}>\nS: 250 2.1.5 Ok\nC: DATA\nS: 354 End data with <CR><LF>.<CR><LF>\nC: [RFC 5751 application/pkcs7-mime payload]\nC: .\nS: 250 2.0.0 Ok: queued as 9F4C21A084`,
+              caption: "Port 25 (+ STARTTLS) handles HISP-to-HISP MX relay; the Receiver HISP then decrypts and delivers via IHE XDR/IMAP into the receiving EHR intake queue."
             },
             failureMode: {
               title: "Ghost Direct Address — Live Inbox & Valid MDN, Nobody Checking",

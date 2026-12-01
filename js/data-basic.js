@@ -1664,50 +1664,29 @@ window.INTEROP_BASIC = (function () {
             ]
           },
           {
-            shortLabel: "Hand to Post",
-            protocol: "Sending Out",
-            title: "The Record System Hands the Packet to Its Health Post Office",
-            description: "{{sender.label}}'s software hands the medical packet — addressed to {{receiver.label}}'s verified health inbox — over to its specialized Health Post Office to lock and mail.",
-            facts: [
-              { label: "Destination", value: "Known verified health address" },
-              { label: "Why a Post Office", value: "Handles locking and trust automatically" }
-            ],
-            edgeLabels: ["Hand Off Packet to Post Office"]
-          },
-          {
-            shortLabel: "Lock & Seal",
-            protocol: "Digital Envelope",
-            title: "Verify the Recipient and Lock the Packet Inside a Sealed Envelope",
-            description: "The Sender's Health Post Office looks up {{receiver.label}}'s public digital padlock, confirms it is accredited by the Trusted Stamp Office, signs the packet with its own seal, and locks everything inside a tamper-proof digital envelope.",
+            shortLabel: "Submit & Seal",
+            protocol: "Lock & Seal",
+            title: "Hand Off to Post Office, Verify Recipient & Lock the Envelope",
+            description: "{{sender.label}}'s software hands the medical packet — addressed to {{receiver.label}}'s verified health inbox — to its Health Post Office. The post office grabs {{receiver.label}}'s public digital padlock, confirms its trusted stamp, signs the packet, and locks everything inside a tamper-proof digital envelope.",
             facts: [
               { label: "Two Protections", value: "Signed by sender + locked for recipient" },
-              { label: "Even Header Hidden", value: "Subject line is wrapped inside the lock" },
+              { label: "Even Header Hidden", value: "Subject line stays locked inside" },
               { label: "If Not Trusted", value: "Refuses to send rather than risk a leak" }
             ],
-            edgeLabels: ["Fetch Recipient Padlock", "Verify Trusted Seal"],
+            edgeLabels: ["Hand Off Packet to Post Office", "Fetch Recipient Padlock", "Verify Trusted Seal"],
             nodeStamps: { sender_hisp: "SEALED", dt_ca: "VERIFIED" }
           },
           {
-            shortLabel: "Deliver Mail",
-            protocol: "In Transit",
-            title: "Post Office Sends the Locked Envelope Straight to the Other Post Office",
-            description: "There is no giant central mailbox in the middle. The Sender's Health Post Office connects straight to {{receiver.label}}'s Health Post Office and delivers the locked envelope.",
+            shortLabel: "Relay & Deliver",
+            protocol: "Transit & Arrival",
+            title: "Post Office Sends Straight Across, Unlocks & Delivers",
+            description: "With no central mailbox in the middle, the Sender's Health Post Office connects straight to {{receiver.label}}'s Health Post Office. The receiving post office checks the sender's seal, unlocks the envelope with its private key, and drops the summary into {{receiver.label}}'s clinical inbox.",
             facts: [
               { label: "Route", value: "Post office directly to post office" },
-              { label: "Privacy", value: "Locked inside an envelope AND a locked pipe" }
-            ],
-            edgeLabels: ["Send Locked Health Envelope"]
-          },
-          {
-            shortLabel: "Unlock & File",
-            protocol: "Arrival",
-            title: "The Receiver's Post Office Checks the Seal, Unlocks & Delivers",
-            description: "The Receiver's Health Post Office confirms the sender is trusted, unlocks the envelope with its private key, and drops the medical summary into {{receiver.label}}'s clinical inbox.",
-            facts: [
               { label: "Who Can Open It", value: "Only the intended destination" },
               { label: "Next Step", value: "Appears in the clinic's intake queue" }
             ],
-            edgeLabels: ["Verify Sender Seal", "Deliver Unlocked Summary"]
+            edgeLabels: ["Send Locked Health Envelope", "Verify Sender Seal", "Deliver Unlocked Summary"]
           },
           {
             shortLabel: "Receipt",
