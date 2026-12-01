@@ -412,9 +412,9 @@ window.INTEROP_NETWORKS = (function () {
             activeNodes: ["receiver_org", "receiver_hisp", "sender_hisp", "sender_org"],
             nodeStamps: { receiver_org: "FINAL UPDATE", sender_org: "LOOP CLOSED" },
             activeEdges: [
-              { from: "receiver_org", to: "receiver_hisp", flowType: "ack", label: "Final Status + Outcome", packetType: "check" },
-              { from: "receiver_hisp", to: "sender_hisp", flowType: "ack", label: "360X Final (S/MIME)", packetType: "lock" },
-              { from: "sender_hisp", to: "sender_org", flowType: "ack", label: "Close Referral Loop", packetType: "check" }
+              { from: "receiver_org", to: "receiver_hisp", flowType: "data", label: "Final Status + Outcome", packetType: "envelope" },
+              { from: "receiver_hisp", to: "sender_hisp", flowType: "data", label: "360X Outcome (S/MIME)", packetType: "lock" },
+              { from: "sender_hisp", to: "sender_org", flowType: "data", label: "Close Referral Loop", packetType: "envelope" }
             ],
             wire: {
               label: "IHE PCC 360X Response 2 — Final Status Update & Outcome (OSU^O51 CM)",
