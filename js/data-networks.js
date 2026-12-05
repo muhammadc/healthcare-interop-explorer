@@ -332,9 +332,9 @@ window.INTEROP_NETWORKS = (function () {
           {
             shortLabel: "MDN Notices",
             title: "Two-Stage Transport MDNs: `processed` vs. `dispatched`",
-            protocol: "RFC 3798 Signed MDN (§170.315(h)(2))",
+            protocol: "RFC 3798 Signed MDN (Direct Delivery Notification IG v1.0)",
             description:
-              "Under *Implementation Guide for Delivery Notification in Direct v1.0* (`45 CFR §170.315(h)(2)`), the Receiver HISP emits a `processed` MDN upon accepting custody—and, when requested via `Disposition-Notification-Options`, emits a `dispatched` MDN upon delivery to the downstream EHR or mailbox. MDNs are technical disposition evidence, not proof a clinician read or acted on the message.",
+              "Under *Implementation Guide for Delivery Notification in Direct v1.0* (historically certified under `45 CFR §170.315(h)(2)`, sunset by HTI-5 in Dec 2026 while `§170.315(b)(1)` transitions & DirectTrust accreditation continue), the Receiver HISP emits a `processed` MDN upon accepting custody—and, when requested via `Disposition-Notification-Options`, emits a `dispatched` MDN upon delivery to the downstream EHR or mailbox. MDNs are technical disposition evidence, not proof a clinician read or acted on the message.",
             facts: [
               { label: "Processed MDN", value: "Custody accepted by Receiver HISP/STA" },
               { label: "Dispatched MDN", value: "Delivered to downstream EHR/mailbox" },
@@ -1275,7 +1275,7 @@ window.INTEROP_NETWORKS = (function () {
             title: "QHINs Maintain Participant & Subparticipant Node Entries",
             protocol: "QHIN -> RCE Directory Updates",
             description:
-              "Each QHIN onboards and maintains required directory entries for its connected Participants and Subparticipants (linking child nodes via `Organization.partOf` and declaring vetted Exchange Purposes). As of Nov 2026, RCE & ASTP/ONC report 24,500+ live organizations (including 5 federal agencies such as VA and DoW) spanning 107,000+ unique connections across hospitals, clinics, LTPAC facilities, and public health authorities—tracked publicly via the TEFCA Map and ONC's monthly TEFCA by the Numbers dashboard.",
+              "Each QHIN onboards and maintains required directory entries for its connected Participants and Subparticipants (linking child nodes via `Organization.partOf` and declaring vetted Exchange Purposes). As of Nov 2026, RCE & ASTP/ONC report 24,500+ live organizations (including 5 federal agencies such as VA and DoD / FEHRM) spanning 107,000+ unique connections across hospitals, clinics, LTPAC facilities, and public health authorities—tracked publicly via the TEFCA Map and ONC's monthly TEFCA by the Numbers dashboard.",
             facts: [
               { label: "Live Footprint", value: "24,500+ orgs (incl. 5 federal agencies)" },
               { label: "Unique Connections", value: "107,000+ sites (acute, amb., LTPAC, PH)" },
@@ -2088,7 +2088,7 @@ window.INTEROP_NETWORKS = (function () {
       },
       {
         dimension: "Trust, Legal & Governance",
-        direct: "DirectTrust ATAB PKI (Voluntary Community + §170.315(h)(2) Cert): Accredited CAs/HISPs + X.509 certs (<code>dNSName</code>/<code>rfc822Name</code>) + wrapped S/MIME + RFC 3798 MDNs (<code>processed</code>/<code>dispatched</code>; not proof of clinical review).",
+        direct: "DirectTrust ATAB PKI (Voluntary Community + §170.315(b)(1) Transitions; standalone (h)(1)/(h)(2) sunset by HTI-5 Dec 2026): Accredited CAs/HISPs + X.509 certs (<code>dNSName</code>/<code>rfc822Name</code>) + wrapped S/MIME + RFC 3798 MDNs + optional IHE 360X closed-loop status.",
         tefca: "45 CFR Part 172 + Voluntary Common Agreement v2.1: HITRUST CSF r2 QHINs + flow-down terms + mTLS + SAML XPs. Contractual duty for vetted <code>T-TRTMNT</code> &amp; <code>T-IAS</code> (subject to SOP §4.5 exceptions). 45 CFR §171.403(c) bars diverting <code>§170.215</code> FHIR requests into TEFCA.",
         fhir: "45 CFR §170.315(g)(10) + SMART v2 / HL7 FAST UDAP: PKCE (user/patient) or <code>private_key_jwt</code> (certified for Bulk <code>$export</code>). Cross-org single-patient B2B APIs require bilateral registration (N×M wall) or HL7 FAST UDAP trust."
       },
