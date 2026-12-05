@@ -2105,6 +2105,24 @@
     replayTourBtn.addEventListener("click", () => startOverGuided());
   }
 
+  const aboutSourcesLink = document.getElementById("aboutSourcesLink");
+  if (aboutSourcesLink) {
+    aboutSourcesLink.addEventListener("click", () => {
+      closeAboutModal();
+      setViewMode("advanced", true, false);
+      setNetwork("compare", false);
+      setExperienceMode("all");
+      requestAnimationFrame(() => {
+        const res = document.getElementById("resourcesSection");
+        if (res) {
+          res.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+        }
+      });
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
     if (state.tourActive) {
       if (e.key === "Escape") { e.preventDefault(); closeTour(true); return; }
