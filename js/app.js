@@ -844,6 +844,7 @@
           : `${isDirectFhirClient ? ctx.sender.shortLabel : `${ctx.sender.shortLabel} (via 3rd-Party App)`} → ${ctx.receiver.shortLabel}${isPayerReceiver ? " API" : " EHR"}`)
       : `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel}`;
     settingCalloutBody.textContent = ctx.scenario[noteKey];
+    if (typeof renderMobileFlowStrip === "function") renderMobileFlowStrip(network, step, ctx);
     if (typeof updateGuidedFocusBar === "function") updateGuidedFocusBar();
 
     // Collapsible Under-the-Hood Wire Preview (Advanced mode only)
@@ -2120,6 +2121,132 @@
           window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
         }
       });
+    });
+  }
+
+  /* ---------- Mobile-Only Compact Active Flow Strip & Collapsible Full Map ---------- */
+  const mobileFlowStrip = document.getElementById("mobileFlowStrip");
+  const stageVisual = document.getElementById("stageVisual");
+  const mobileMapToggle = document.getElementById("mobileMapToggle");
+  const mobileMapToggleSub = document.getElementById("mobileMapToggleSub");
+
+  function resolveMobileNodeLabel(nodeId, network, ctx) {
+    const node = (network.nodes || []).find((n) => n.id === nodeId);
+    if (!node) return nodeId;
+    const patientFlow = isPatientInvolved();
+    const overrides = patientFlow && network.patientAccess ? network.patientAccess.nodeOverrides || {} : {};
+    const ov = overrides[node.id] || {};
+    if (patientFlow && node.dynamicRole === "receiver") {
+      return ctx.careOrg ? ctx.careOrg.shortLabel : (ov.title || node.title);
+    }
+    if (!patientFlow && node.dynamicRole === "sender") {
+      return ctx.sender ? ctx.sender.shortLabel : node.title;
+    }
+    if (!patientFlow && node.dynamicRole === "receiver") {
+      return ctx.receiver ? ctx.receiver.shortLabel : node.title;
+    }
+    return ov.title || node.title;
+  }
+
+  function renderMobileFlowStrip(network, step, ctx) {
+    if (!mobileFlowStrip) return;
+    mobileFlowStrip.innerHTML = "";
+
+    const edges = step.activeEdges || [];
+    const stamps = step.nodeStamps || {};
+
+    if (edges.length > 0) {
+      edges.forEach((ae) => {
+        const flowType = ae.flowType || "data";
+        const row = document.createElement("div");
+        row.className = `mflow-row mflow--${flowType}`;
+
+        const endpoints = document.createElement("div");
+        endpoints.className = "mflow-endpoints";
+
+        const srcBtn = document.createElement("button");
+        srcBtn.type = "button";
+        srcBtn.className = "mflow-node mflow-node--src";
+        srcBtn.textContent = resolveMobileNodeLabel(ae.from, network, ctx);
+        srcBtn.addEventListener("click", () => handleNodeSelect(ae.from));
+
+        const arrowWrap = document.createElement("div");
+        arrowWrap.className = "mflow-arrow-wrap";
+        arrowWrap.setAttribute("aria-hidden", "true");
+        arrowWrap.innerHTML = `<div class="mflow-track"></div><span class="mflow-arrowhead">&rarr;</span>`;
+
+        const dstBtn = document.createElement("button");
+        dstBtn.type = "button";
+        dstBtn.className = "mflow-node";
+        dstBtn.textContent = resolveMobileNodeLabel(ae.to, network, ctx);
+        dstBtn.addEventListener("click", () => handleNodeSelect(ae.to));
+
+        endpoints.appendChild(srcBtn);
+        endpoints.appendChild(arrowWrap);
+        endpoints.appendChild(dstBtn);
+        row.appendChild(endpoints);
+
+        if (ae.label) {
+          const lbl = document.createElement("span");
+          lbl.className = "mflow-label";
+          lbl.textContent = interpolate(ae.label, ctx);
+          row.appendChild(lbl);
+        }
+
+        mobileFlowStrip.appendChild(row);
+      });
+    } else {
+      const activeIds = step.activeNodes || [];
+      const primaryId = activeIds[0];
+      const single = document.createElement("div");
+      single.className = "mflow-single";
+
+      const left = document.createElement("div");
+      left.className = "mflow-single-left";
+      left.innerHTML = `<span class="mflow-pulse-dot" aria-hidden="true"></span>`;
+
+      if (primaryId) {
+        const nodeBtn = document.createElement("button");
+        nodeBtn.type = "button";
+        nodeBtn.className = "mflow-node mflow-node--src";
+        nodeBtn.textContent = resolveMobileNodeLabel(primaryId, network, ctx);
+        nodeBtn.addEventListener("click", () => handleNodeSelect(primaryId));
+        left.appendChild(nodeBtn);
+      }
+
+      const meta = document.createElement("span");
+      meta.className = "mflow-single-meta";
+      meta.textContent = (primaryId && stamps[primaryId]) || (isBasicMode() ? "Starting point" : "Active actor");
+
+      single.appendChild(left);
+      single.appendChild(meta);
+      mobileFlowStrip.appendChild(single);
+    }
+
+    if (mobileMapToggleSub && stageVisual) {
+      const expanded = !stageVisual.classList.contains("is-mobile-collapsed");
+      mobileMapToggleSub.textContent = expanded
+        ? "Tap to collapse full diagram"
+        : `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel} • Tap to expand`;
+    }
+  }
+
+  if (mobileMapToggle && stageVisual) {
+    mobileMapToggle.addEventListener("click", () => {
+      const collapsed = stageVisual.classList.toggle("is-mobile-collapsed");
+      mobileMapToggle.setAttribute("aria-expanded", String(!collapsed));
+      if (mobileMapToggleSub) {
+        const s = getActorProfile(state.senderId);
+        const r = getActorProfile(state.receiverId);
+        mobileMapToggleSub.textContent = collapsed
+          ? `${s.shortLabel} → ${r.shortLabel} • Tap to expand`
+          : "Tap to collapse full diagram";
+      }
+      if (!collapsed) {
+        const steps = getCurrentSteps();
+        const step = steps[state.stepIndex];
+        if (step) panDiagramToActiveStep(step);
+      }
     });
   }
 

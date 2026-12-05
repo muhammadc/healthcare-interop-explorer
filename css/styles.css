@@ -3646,4 +3646,255 @@ html[data-theme="dark"] .guided-bar-btn--primary:hover {
   }
 }
 
+/* ==========================================================================
+   Mobile-Only Compact Active Flow Strip & Collapsible Full Architecture Map
+   ========================================================================== */
+.mobile-flow-strip,
+.mobile-map-toggle {
+  display: none;
+}
+
+.mobile-map-body {
+  display: contents;
+}
+
+@media (max-width: 720px) {
+  /* Calm Active Flow Strip inside #stepCard (simultaneous with explanation) */
+  .mobile-flow-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 11px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .mflow-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .mflow-row + .mflow-row {
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .mflow-endpoints {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mflow-node {
+    appearance: none;
+    font-family: inherit;
+    font-size: 11.2px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 5px 6px;
+    text-align: center;
+    cursor: pointer;
+    overflow-wrap: break-word;
+  }
+
+  .mflow-node:active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .mflow-node--src {
+    border-color: var(--mflow-color, var(--accent));
+  }
+
+  .mflow-arrow-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    gap: 2px;
+  }
+
+  .mflow-track {
+    position: relative;
+    width: 32px;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    overflow: hidden;
+  }
+
+  .mflow-track::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 55%;
+    border-radius: 99px;
+    background: var(--mflow-color, var(--accent));
+    animation: mflowGlide 2.2s ease-in-out infinite;
+  }
+
+  .mflow-arrowhead {
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--mflow-color, var(--accent));
+  }
+
+  @keyframes mflowGlide {
+    0% { transform: translateX(-100%); opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { transform: translateX(190%); opacity: 0.4; }
+  }
+
+  .mflow-label {
+    align-self: center;
+    font-size: 10.8px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--mflow-color, var(--accent));
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 2px 9px;
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mflow-single {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mflow-single-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .mflow-pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 4px var(--accent-tint);
+  }
+
+  .mflow-single-meta {
+    font-size: 10.8px;
+    font-weight: 650;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Flow color tokens */
+  .mflow--data  { --mflow-color: var(--flow-data); }
+  .mflow--trust { --mflow-color: var(--flow-trust); }
+  .mflow--dir   { --mflow-color: var(--flow-dir); }
+  .mflow--ack   { --mflow-color: #16a34a; }
+  .mflow--error { --mflow-color: var(--error-color); }
+  html[data-theme="dark"] .mflow--ack { --mflow-color: #4ade80; }
+
+  /* Collapsible Full Architecture Map Drawer on Mobile */
+  .mobile-map-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 11px 13px;
+    border: none;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    gap: 10px;
+  }
+
+  .mobile-map-toggle-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .mobile-map-toggle-left svg {
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .mobile-map-toggle-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .mobile-map-toggle-text strong {
+    font-size: 12.6px;
+    font-weight: 750;
+    color: var(--ink-primary);
+  }
+
+  .mobile-map-toggle-text small {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-map-chevron {
+    font-size: 14px;
+    color: var(--ink-muted);
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+  }
+
+  .stage-visual:not(.is-mobile-collapsed) .mobile-map-toggle {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .stage-visual:not(.is-mobile-collapsed) .mobile-map-chevron {
+    transform: rotate(180deg);
+  }
+
+  .stage-visual.is-mobile-collapsed .mobile-map-body {
+    display: none;
+  }
+
+  /* Calmer SVG when expanded on mobile (no pulsing rings / radar pings) */
+  .actor-node.is-active .actor-pulse,
+  .radar-ring {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mflow-track::after {
+    animation: none;
+    width: 100%;
+    transform: none;
+  }
+}
+
+
 
