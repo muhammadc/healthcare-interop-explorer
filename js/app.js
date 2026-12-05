@@ -1939,14 +1939,56 @@
     return (copy.lenses[lensId] && copy.lenses[lensId].title) || "Data Movement";
   }
 
+  const guided2Sender = document.getElementById("guided2Sender");
+  const guided2Receiver = document.getElementById("guided2Receiver");
+  const guided2Swap = document.getElementById("guided2Swap");
+  const guided3Sender = document.getElementById("guided3Sender");
+  const guided3Receiver = document.getElementById("guided3Receiver");
+  const guided3Swap = document.getElementById("guided3Swap");
+
+  function syncGuidedActorSelects() {
+    const basic = isBasicMode();
+    const actorLabels = basic && BASIC && BASIC.UI ? BASIC.UI.actors : ADV_UI.actors;
+    [guided2Sender, guided2Receiver, guided3Sender, guided3Receiver].forEach((sel) => {
+      if (!sel) return;
+      Array.from(sel.options).forEach((opt) => {
+        if (actorLabels && actorLabels[opt.value]) opt.textContent = actorLabels[opt.value];
+      });
+    });
+    if (guided2Sender) guided2Sender.value = state.senderId;
+    if (guided2Receiver) guided2Receiver.value = state.receiverId;
+    if (guided3Sender) guided3Sender.value = state.senderId;
+    if (guided3Receiver) guided3Receiver.value = state.receiverId;
+  }
+
+  function applyGuidedActorChange(nextSender, nextReceiver, liveRerender) {
+    let s = CARE_SETTINGS[nextSender] ? nextSender : state.senderId;
+    let r = CARE_SETTINGS[nextReceiver] ? nextReceiver : state.receiverId;
+    if (s === "patient" && r === "patient") {
+      r = state.senderId === "patient" ? "health_system" : (state.senderId || "health_system");
+    }
+    state.senderId = s;
+    state.receiverId = r;
+    senderSelect.value = s;
+    receiverSelect.value = r;
+    syncGuidedActorSelects();
+    if (liveRerender && state.networkId !== "compare") {
+      state.stepIndex = 0;
+      state.selectedNodeId = null;
+      state.userTookControl = false;
+      renderExplorer();
+      flashContentUpdate();
+      if (shouldAutoPlayOnStep1()) startPlayback();
+    }
+  }
+
   function updateGuidedFocusBar() {
-    if (!guidedCrumbNet || !guidedCrumbLens || !guidedActorSummary) return;
-    const netId = state.networkId === "compare" ? "tefca" : state.networkId;
-    guidedCrumbNet.textContent = getGuidedNetLabel(netId);
-    guidedCrumbLens.textContent = getGuidedLensLabel(state.lens);
-    const s = getActorProfile(state.senderId);
-    const r = getActorProfile(state.receiverId);
-    guidedActorSummary.textContent = `${s.shortLabel} → ${r.shortLabel}`;
+    if (guidedCrumbNet && guidedCrumbLens) {
+      const netId = state.networkId === "compare" ? "tefca" : state.networkId;
+      guidedCrumbNet.textContent = getGuidedNetLabel(netId);
+      guidedCrumbLens.textContent = getGuidedLensLabel(state.lens);
+    }
+    syncGuidedActorSelects();
   }
 
   function renderGuidedCopy() {
@@ -1978,12 +2020,6 @@
     setText("gLensTrustDesc", copy.lenses.trust.desc);
     setText("gLensDirTitle", copy.lenses.directory.title);
     setText("gLensDirDesc", copy.lenses.directory.desc);
-    setText("guidedPatientToggleLabel", copy.patientLabel);
-
-    if (guidedPatientToggle) {
-      guidedPatientToggle.classList.toggle("is-active", state.guidedPatient);
-      guidedPatientToggle.setAttribute("aria-pressed", String(state.guidedPatient));
-    }
 
     updateGuidedFocusBar();
   }
@@ -2025,7 +2061,6 @@
     closeAboutModal();
     closeFaxModal();
     state.userTookControl = false;
-    state.guidedPatient = false;
     setExperienceMode("guided-1", { scrollTop: true });
   }
 
@@ -2048,11 +2083,23 @@
     guidedBackTo1Btn.addEventListener("click", () => setExperienceMode("guided-1"));
   }
 
-  if (guidedPatientToggle) {
-    guidedPatientToggle.addEventListener("click", () => {
-      state.guidedPatient = !state.guidedPatient;
-      renderGuidedCopy();
-    });
+  if (guided2Sender) {
+    guided2Sender.addEventListener("change", () => applyGuidedActorChange(guided2Sender.value, state.receiverId, false));
+  }
+  if (guided2Receiver) {
+    guided2Receiver.addEventListener("change", () => applyGuidedActorChange(state.senderId, guided2Receiver.value, false));
+  }
+  if (guided2Swap) {
+    guided2Swap.addEventListener("click", () => applyGuidedActorChange(state.receiverId, state.senderId, false));
+  }
+  if (guided3Sender) {
+    guided3Sender.addEventListener("change", () => applyGuidedActorChange(guided3Sender.value, state.receiverId, true));
+  }
+  if (guided3Receiver) {
+    guided3Receiver.addEventListener("change", () => applyGuidedActorChange(state.senderId, guided3Receiver.value, true));
+  }
+  if (guided3Swap) {
+    guided3Swap.addEventListener("click", () => applyGuidedActorChange(state.receiverId, state.senderId, true));
   }
 
   guidedLensBtns.forEach((btn) => {
@@ -2064,15 +2111,9 @@
       state.selectedNodeId = null;
       state.userTookControl = false;
 
-      if (state.guidedPatient) {
-        state.senderId = "patient";
-        state.receiverId = "health_system";
-      } else if (state.senderId === "patient" || state.receiverId === "patient") {
-        state.senderId = "health_system";
-        state.receiverId = "ltpac";
-      }
       senderSelect.value = state.senderId;
       receiverSelect.value = state.receiverId;
+      syncGuidedActorSelects();
 
       lensBtns.forEach((lb) => {
         const active = lb.dataset.lens === lensId;

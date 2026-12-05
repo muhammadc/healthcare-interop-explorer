@@ -279,11 +279,27 @@
             </button>
           </div>
 
-          <div class="guided-footer-actions">
-            <button type="button" class="guided-patient-chip" id="guidedPatientToggle" aria-pressed="false">
-              <span class="support-dot"></span>
-              <span id="guidedPatientToggleLabel">Explore as a Patient requesting their own records</span>
-            </button>
+          <div class="guided-footer-actions guided-footer-actions--step2">
+            <div class="guided-actor-picker" aria-label="Choose exchange participants">
+              <span class="guided-actor-prefix">Between</span>
+              <select id="guided2Sender" class="guided-actor-select" aria-label="From Actor">
+                <option value="health_system" selected>Hospital / Health System</option>
+                <option value="ambulatory">Clinic / Doctor's Office</option>
+                <option value="ltpac">Rehab / Nursing Home</option>
+                <option value="payer">Health Plan / Payer</option>
+                <option value="third_party_app">3rd-Party Health App</option>
+                <option value="patient">Patient</option>
+              </select>
+              <button type="button" id="guided2Swap" class="guided-swap-btn" title="Swap actors" aria-label="Swap From and To actors">&harr;</button>
+              <select id="guided2Receiver" class="guided-actor-select" aria-label="To Actor">
+                <option value="health_system">Hospital / Health System</option>
+                <option value="ambulatory">Clinic / Doctor's Office</option>
+                <option value="ltpac" selected>Rehab / Nursing Home</option>
+                <option value="payer">Health Plan / Payer</option>
+                <option value="third_party_app">3rd-Party Health App</option>
+                <option value="patient">Patient</option>
+              </select>
+            </div>
             <button type="button" class="guided-btn guided-btn--ghost" id="guidedShowAllBtn2">Show me everything &rarr;</button>
           </div>
         </div>
@@ -295,10 +311,30 @@
       <!-- Slim Guided Focus Bar (shown only during Guided Step 3) -->
       <section id="guidedFocusBar" class="guided-focus-bar" aria-label="Guided Walkthrough Controls">
         <div class="guided-focus-left">
-          <button type="button" class="guided-crumb" id="guidedCrumbNet">National Network</button>
-          <span class="guided-crumb-sep" aria-hidden="true">&rsaquo;</span>
-          <button type="button" class="guided-crumb" id="guidedCrumbLens">How Records Travel</button>
-          <span class="guided-actor-badge" id="guidedActorSummary">Hospital &rarr; Rehab or Nursing Home</span>
+          <div class="guided-crumbs-row">
+            <button type="button" class="guided-crumb" id="guidedCrumbNet">TEFCA Network</button>
+            <span class="guided-crumb-sep" aria-hidden="true">&rsaquo;</span>
+            <button type="button" class="guided-crumb" id="guidedCrumbLens">How Data Moves</button>
+          </div>
+          <div class="guided-focus-actors" aria-label="Switch exchange participants">
+            <select id="guided3Sender" class="guided-actor-select guided-actor-select--sm" aria-label="From Actor">
+              <option value="health_system" selected>Hospital / Health System</option>
+              <option value="ambulatory">Clinic / Doctor's Office</option>
+              <option value="ltpac">Rehab / Nursing Home</option>
+              <option value="payer">Health Plan / Payer</option>
+              <option value="third_party_app">3rd-Party Health App</option>
+              <option value="patient">Patient</option>
+            </select>
+            <button type="button" id="guided3Swap" class="guided-swap-btn guided-swap-btn--sm" title="Swap actors" aria-label="Swap From and To actors">&harr;</button>
+            <select id="guided3Receiver" class="guided-actor-select guided-actor-select--sm" aria-label="To Actor">
+              <option value="health_system">Hospital / Health System</option>
+              <option value="ambulatory">Clinic / Doctor's Office</option>
+              <option value="ltpac" selected>Rehab / Nursing Home</option>
+              <option value="payer">Health Plan / Payer</option>
+              <option value="third_party_app">3rd-Party Health App</option>
+              <option value="patient">Patient</option>
+            </select>
+          </div>
         </div>
         <div class="guided-focus-actions">
           <button type="button" class="guided-bar-btn" id="guidedStartOverBtn">
