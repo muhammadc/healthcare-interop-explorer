@@ -542,6 +542,11 @@
   function startPlayback() {
     if (state.networkId === "compare") return;
     stopPlayback();
+    const initialSteps = getCurrentSteps();
+    if (state.stepIndex >= initialSteps.length - 1) {
+      state.stepIndex = 0;
+      renderExplorer();
+    }
     state.isPlaying = true;
     state.selectedNodeId = null;
     updatePlaybackUI();
@@ -549,8 +554,15 @@
     state.playTimer = setInterval(() => {
       if (document.hidden) return;
       const steps = getCurrentSteps();
-      state.stepIndex = (state.stepIndex + 1) % steps.length;
+      if (state.stepIndex >= steps.length - 1) {
+        stopPlayback();
+        return;
+      }
+      state.stepIndex += 1;
       renderExplorer();
+      if (state.stepIndex >= steps.length - 1) {
+        stopPlayback();
+      }
     }, intervalMs);
   }
 
@@ -564,9 +576,11 @@
   }
 
   function updatePlaybackUI() {
+    const steps = state.networkId !== "compare" ? getCurrentSteps() : [];
+    const atEnd = steps.length > 0 && state.stepIndex >= steps.length - 1;
     playIcon.classList.toggle("is-hidden", state.isPlaying);
     pauseIcon.classList.toggle("is-hidden", !state.isPlaying);
-    playPauseLabel.textContent = state.isPlaying ? "Pause" : "Play";
+    playPauseLabel.textContent = state.isPlaying ? "Pause" : (atEnd ? "Replay" : "Play");
     speedBtn.textContent = `${state.speed}x`;
   }
 
@@ -845,7 +859,9 @@
       : `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel}`;
     settingCalloutBody.textContent = ctx.scenario[noteKey];
     if (typeof renderMobileFlowStrip === "function") renderMobileFlowStrip(network, step, ctx);
+    if (typeof renderNextNudge === "function") renderNextNudge(network, steps);
     if (typeof updateGuidedFocusBar === "function") updateGuidedFocusBar();
+    updatePlaybackUI();
 
     // Collapsible Under-the-Hood Wire Preview (Advanced mode only)
     if (wireDrawer) {
@@ -2247,6 +2263,102 @@
         const step = steps[state.stepIndex];
         if (step) panDiagramToActiveStep(step);
       }
+    });
+  }
+
+  /* ---------- Final-Step Contextual "Up Next" Nudge ---------- */
+  const nextNudge = document.getElementById("nextNudge");
+  const nextNudgePrimary = document.getElementById("nextNudgePrimary");
+  const nextNudgeSecondary = document.getElementById("nextNudgeSecondary");
+  let nextNudgePrimaryAction = null;
+  let nextNudgeSecondaryAction = null;
+
+  function goToLensFromNudge(lensId) {
+    state.lens = lensId;
+    state.stepIndex = 0;
+    state.selectedNodeId = null;
+    state.userTookControl = false;
+    lensBtns.forEach((btn) => {
+      const active = btn.dataset.lens === lensId;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    renderExplorer();
+    flashContentUpdate();
+    if (shouldAutoPlayOnStep1()) startPlayback();
+  }
+
+  function goToNetworkFromNudge(netId) {
+    state.lens = "data";
+    state.stepIndex = 0;
+    state.selectedNodeId = null;
+    state.userTookControl = false;
+    lensBtns.forEach((btn) => {
+      const active = btn.dataset.lens === "data";
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    setNetwork(netId, true);
+    if (netId === "compare") {
+      setExperienceMode("all", { scrollTop: true });
+    } else if (shouldAutoPlayOnStep1()) {
+      startPlayback();
+    }
+  }
+
+  function renderNextNudge(network, steps) {
+    if (!nextNudge || !nextNudgePrimary || !nextNudgeSecondary) return;
+    const isLast = steps.length > 0 && state.stepIndex === steps.length - 1;
+    nextNudge.classList.toggle("is-hidden", !isLast);
+    if (!isLast) return;
+
+    const basic = isBasicMode();
+    if (state.lens === "data") {
+      nextNudgePrimary.textContent = `Next: ${getGuidedLensLabel("trust")} →`;
+      nextNudgePrimaryAction = () => goToLensFromNudge("trust");
+      nextNudgeSecondary.textContent = "Change mechanism";
+      nextNudgeSecondaryAction = () => startOverGuided();
+    } else if (state.lens === "trust") {
+      nextNudgePrimary.textContent = `Next: ${getGuidedLensLabel("directory")} →`;
+      nextNudgePrimaryAction = () => goToLensFromNudge("directory");
+      nextNudgeSecondary.textContent = "Change mechanism";
+      nextNudgeSecondaryAction = () => startOverGuided();
+    } else {
+      const nextNetMap = { tefca: "fhir", fhir: "direct", direct: "compare" };
+      const nextNet = nextNetMap[network.id] || "compare";
+      if (nextNet === "compare") {
+        nextNudgePrimary.textContent = "Compare All Three →";
+        nextNudgePrimaryAction = () => goToNetworkFromNudge("compare");
+      } else {
+        nextNudgePrimary.textContent = `Explore ${getGuidedNetLabel(nextNet)} →`;
+        nextNudgePrimaryAction = () => goToNetworkFromNudge(nextNet);
+      }
+
+      if (basic) {
+        nextNudgeSecondary.textContent = "Switch to Advanced →";
+        nextNudgeSecondaryAction = () => {
+          setViewMode("advanced", true, true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      } else if (nextNet !== "compare") {
+        nextNudgeSecondary.textContent = "Compare all three";
+        nextNudgeSecondaryAction = () => goToNetworkFromNudge("compare");
+      } else {
+        nextNudgeSecondary.textContent = "Start Over";
+        nextNudgeSecondaryAction = () => startOverGuided();
+      }
+    }
+  }
+
+  if (nextNudgePrimary) {
+    nextNudgePrimary.addEventListener("click", () => {
+      if (typeof nextNudgePrimaryAction === "function") nextNudgePrimaryAction();
+    });
+  }
+
+  if (nextNudgeSecondary) {
+    nextNudgeSecondary.addEventListener("click", () => {
+      if (typeof nextNudgeSecondaryAction === "function") nextNudgeSecondaryAction();
     });
   }
 

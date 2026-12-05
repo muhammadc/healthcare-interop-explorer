@@ -511,6 +511,15 @@
                 <p class="wire-caption" id="failureRemediation"></p>
               </div>
             </details>
+
+            <!-- Final-Step Contextual "Up Next" Nudge (shown only on the last step) -->
+            <div class="next-nudge is-hidden" id="nextNudge" aria-label="Suggested next step">
+              <span class="next-nudge-kicker" id="nextNudgeKicker">Up Next</span>
+              <div class="next-nudge-actions">
+                <button type="button" class="next-nudge-primary" id="nextNudgePrimary">Next: Trust &amp; Security &rarr;</button>
+                <button type="button" class="next-nudge-secondary" id="nextNudgeSecondary">Change mechanism</button>
+              </div>
+            </div>
           </section>
 
           <!-- Mode B: In-Place Actor Inspector (shown only when user clicks an actor node) -->
