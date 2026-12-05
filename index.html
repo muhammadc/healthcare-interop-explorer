@@ -121,7 +121,7 @@
       <p>Enable JavaScript to use the interactive diagrams, Basic/Advanced view slider, and step-by-step walkthroughs explaining how Hospitals (Health Systems), Doctor's Offices (Ambulatory Clinics), Rehab/Nursing Homes (LTPAC), and Patients exchange medical records across TEFCA/QHIN, HL7 FHIR R4 APIs, and DirectTrust.</p>
     </div>
   </noscript>
-  <div class="app-shell" data-network="tefca">
+  <div class="app-shell" data-network="tefca" data-experience="guided-1">
     <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
@@ -157,6 +157,11 @@
       </nav>
 
       <div class="utility-actions">
+        <button type="button" id="topbarStartOverBtn" class="topbar-guide-btn" title="Return to the guided experience">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9M4.5 10V6.5m0 3.5H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Start Over</span>
+        </button>
+
         <div class="mode-slider" id="modeSlider" role="group" aria-label="Explanation Level" data-mode="basic" title="Switch between Basic (plain English) and Advanced (technical) view">
           <span class="mode-slider-thumb" aria-hidden="true"></span>
           <button type="button" class="mode-slider-btn is-active" id="modeBasicBtn" data-mode="basic" aria-pressed="true">Basic</button>
@@ -177,8 +182,133 @@
       </div>
     </header>
 
+    <!-- Guided First-Load Experience (Steps 1 & 2) -->
+    <section id="guidedView" class="guided-view" aria-label="Guided Interoperability Experience">
+      <div class="guided-shell">
+        <div class="guided-progress" aria-label="Guided Steps">
+          <span class="guided-step-pill is-active" data-gstep="1"><em>1</em> Mechanism</span>
+          <span class="guided-step-sep" aria-hidden="true">&rarr;</span>
+          <span class="guided-step-pill" data-gstep="2"><em>2</em> Focus</span>
+          <span class="guided-step-sep" aria-hidden="true">&rarr;</span>
+          <span class="guided-step-pill" data-gstep="3"><em>3</em> Walkthrough</span>
+        </div>
+
+        <!-- Guided Step 1: Pick Exchange Mechanism -->
+        <div id="guidedStep1" class="guided-stage">
+          <div class="guided-hero">
+            <h2 id="guidedStep1Title">Want to learn about healthcare data exchange?</h2>
+            <p id="guidedStep1Sub">Pick an exchange mechanism to see how medical records actually move between organizations and patients.</p>
+          </div>
+
+          <div class="guided-cards guided-cards--3">
+            <button type="button" class="guided-card guided-card--tefca" data-guided-net="tefca">
+              <div class="guided-card-top">
+                <span class="guided-dot guided-dot--tefca"></span>
+                <span class="guided-kicker" id="gCardTefcaKicker">Search &amp; Pull</span>
+              </div>
+              <h3 id="gCardTefcaTitle">National Network</h3>
+              <p id="gCardTefcaDesc">Find and pull past medical records from hospitals and clinics nationwide — even when you don't know where the patient went before.</p>
+              <span class="guided-card-cta">Explore &rarr;</span>
+            </button>
+
+            <button type="button" class="guided-card guided-card--fhir" data-guided-net="fhir">
+              <div class="guided-card-top">
+                <span class="guided-dot guided-dot--fhir"></span>
+                <span class="guided-kicker" id="gCardFhirKicker">App-to-Record Connection</span>
+              </div>
+              <h3 id="gCardFhirTitle">Health Apps</h3>
+              <p id="gCardFhirDesc">Connect patient apps, care-coordination tools, or insurers directly to specific record items like medications and labs in real time.</p>
+              <span class="guided-card-cta">Explore &rarr;</span>
+            </button>
+
+            <button type="button" class="guided-card guided-card--direct" data-guided-net="direct">
+              <div class="guided-card-top">
+                <span class="guided-dot guided-dot--direct"></span>
+                <span class="guided-kicker" id="gCardDirectKicker">Direct Push + 360X</span>
+              </div>
+              <h3 id="gCardDirectTitle">Secure Health Email</h3>
+              <p id="gCardDirectDesc">Send locked discharge packets and referrals straight to a known clinic or nursing home — with delivery receipts and 360X closed-loop updates.</p>
+              <span class="guided-card-cta">Explore &rarr;</span>
+            </button>
+          </div>
+
+          <div class="guided-footer-actions">
+            <button type="button" class="guided-btn guided-btn--subtle" id="guidedCompareBtn">Compare all three side-by-side</button>
+            <button type="button" class="guided-btn guided-btn--ghost" id="guidedShowAllBtn1">Show me everything &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Guided Step 2: Pick Focus Area (Existing 3 Lenses) -->
+        <div id="guidedStep2" class="guided-stage is-hidden">
+          <div class="guided-step2-nav">
+            <button type="button" class="guided-back-btn" id="guidedBackTo1Btn">&larr; Change mechanism</button>
+            <span class="guided-selected-chip" id="guidedSelectedNetChip">National Network</span>
+          </div>
+
+          <div class="guided-hero">
+            <h2 id="guidedStep2Title">What do you want to learn about National Network?</h2>
+            <p id="guidedStep2Sub">Choose a lens to step through the interactive animated diagram.</p>
+          </div>
+
+          <div class="guided-cards guided-cards--3">
+            <button type="button" class="guided-card guided-card--lens" data-guided-lens="data">
+              <div class="guided-card-icon">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M3 10h11m0 0-3.5-3.5M14 10l-3.5 3.5M17 5v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <h3 id="gLensDataTitle">How Records Travel</h3>
+              <p id="gLensDataDesc">Follow a clinical packet step by step from the starting care event through every relay and response.</p>
+              <span class="guided-card-cta">Start walkthrough &rarr;</span>
+            </button>
+
+            <button type="button" class="guided-card guided-card--lens" data-guided-lens="trust">
+              <div class="guided-card-icon">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5 4 5v4.8c0 3.7 2.5 6.8 6 7.7 3.5-.9 6-4 6-7.7V5l-6-2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 10.2 9.2 12l3.5-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <h3 id="gLensTrustTitle">Privacy &amp; Safety</h3>
+              <p id="gLensTrustDesc">See how both sides prove who they are, encrypt data in transit, and enforce healthcare privacy rules.</p>
+              <span class="guided-card-cta">Start walkthrough &rarr;</span>
+            </button>
+
+            <button type="button" class="guided-card guided-card--lens" data-guided-lens="directory">
+              <div class="guided-card-icon">
+                <svg viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.8"/><path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <h3 id="gLensDirTitle">Finding Where to Look</h3>
+              <p id="gLensDirDesc">Learn how systems look up verified endpoints, directories, and match the right patient across organizations.</p>
+              <span class="guided-card-cta">Start walkthrough &rarr;</span>
+            </button>
+          </div>
+
+          <div class="guided-footer-actions">
+            <button type="button" class="guided-patient-chip" id="guidedPatientToggle" aria-pressed="false">
+              <span class="support-dot"></span>
+              <span id="guidedPatientToggleLabel">Explore as a Patient requesting their own records</span>
+            </button>
+            <button type="button" class="guided-btn guided-btn--ghost" id="guidedShowAllBtn2">Show me everything &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Main Interactive Explorer View -->
     <main id="explorerView" class="explorer-view">
+      <!-- Slim Guided Focus Bar (shown only during Guided Step 3) -->
+      <section id="guidedFocusBar" class="guided-focus-bar" aria-label="Guided Walkthrough Controls">
+        <div class="guided-focus-left">
+          <button type="button" class="guided-crumb" id="guidedCrumbNet">National Network</button>
+          <span class="guided-crumb-sep" aria-hidden="true">&rsaquo;</span>
+          <button type="button" class="guided-crumb" id="guidedCrumbLens">How Records Travel</button>
+          <span class="guided-actor-badge" id="guidedActorSummary">Hospital &rarr; Rehab or Nursing Home</span>
+        </div>
+        <div class="guided-focus-actions">
+          <button type="button" class="guided-bar-btn" id="guidedStartOverBtn">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 10a5.5 5.5 0 1 1 1.6 3.9M4.5 10V6.5m0 3.5H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Start Over</span>
+          </button>
+          <button type="button" class="guided-bar-btn guided-bar-btn--primary" id="guidedShowAllBtn3">Show Me Everything</button>
+        </div>
+      </section>
+
       <!-- Single-Row Prominent Action Toolbar -->
       <section class="toolbar" aria-label="Exchange Participants and Inspection Lens">
         <div class="toolbar-participants">
@@ -665,11 +795,14 @@
       </div>
     </div>
 
-    <!-- Subtle Floating Bottom-Right Triggers ([fax] + [about]) -->
-    <div class="corner-fabs">
-      <button id="faxEasterEggBtn" class="corner-fab corner-fab--fax" title="Try Legacy Fax Exchange (14.4 kbps)" aria-label="Legacy Fax">[fax]</button>
-      <button id="aboutTriggerBtn" class="corner-fab" aria-label="About this project">[about]</button>
-    </div>
+    <!-- Clean Non-Overlapping Footer ([start over] + [fax] + [about]) -->
+    <footer class="app-footer">
+      <div class="corner-fabs">
+        <button id="footerStartOverBtn" class="corner-fab" title="Return to the guided experience" aria-label="Start Over">[start over]</button>
+        <button id="faxEasterEggBtn" class="corner-fab corner-fab--fax" title="Try Legacy Fax Exchange (14.4 kbps)" aria-label="Legacy Fax">[fax]</button>
+        <button id="aboutTriggerBtn" class="corner-fab" aria-label="About this project">[about]</button>
+      </div>
+    </footer>
 
     <!-- About Modal -->
     <div id="aboutModal" class="about-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
@@ -744,7 +877,7 @@ Key Iterative Edits (Summary):
           </div>
         </details>
         <div class="about-footer">
-          <button id="replayTourBtn" class="tour-replay-btn" type="button">Replay Quick Tour</button>
+          <button id="replayTourBtn" class="tour-replay-btn" type="button">Start Guided Experience</button>
         </div>
       </div>
     </div>

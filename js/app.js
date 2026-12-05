@@ -34,7 +34,9 @@
     faxAttempts: 0,
     faxMuted: false,
     tourActive: false,
-    tourIndex: 0
+    tourIndex: 0,
+    experienceMode: "guided-1", // "guided-1" | "guided-2" | "guided-3" | "all"
+    guidedPatient: false
   };
 
   /* ---------- DOM References ---------- */
@@ -373,6 +375,8 @@
       const lbl = ui.faxJump && ui.faxJump[btn.dataset.jump];
       if (lbl) btn.textContent = lbl;
     });
+
+    if (typeof renderGuidedCopy === "function") renderGuidedCopy();
   }
 
   function setViewMode(mode, persist = true, animate = true) {
@@ -518,6 +522,7 @@
   }
 
   function shouldAutoPlayOnStep1() {
+    if (state.experienceMode === "guided-1" || state.experienceMode === "guided-2") return false;
     if (state.userTookControl || state.autoPlayDisabledByUrl || prefersReducedMotion()) return false;
     if (state.networkId === "compare" || state.stepIndex !== 0 || state.tourActive || state.selectedNodeId) return false;
     if (faxModal && !faxModal.classList.contains("is-hidden")) return false;
@@ -839,6 +844,7 @@
           : `${isDirectFhirClient ? ctx.sender.shortLabel : `${ctx.sender.shortLabel} (via 3rd-Party App)`} → ${ctx.receiver.shortLabel}${isPayerReceiver ? " API" : " EHR"}`)
       : `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel}`;
     settingCalloutBody.textContent = ctx.scenario[noteKey];
+    if (typeof updateGuidedFocusBar === "function") updateGuidedFocusBar();
 
     // Collapsible Under-the-Hood Wire Preview (Advanced mode only)
     if (wireDrawer) {
@@ -1806,8 +1812,297 @@
     });
   }
 
+  /* ---------- Guided First-Load Experience (Steps 1 -> 2 -> 3 + Show Everything) ---------- */
+  const guidedStep1El = document.getElementById("guidedStep1");
+  const guidedStep2El = document.getElementById("guidedStep2");
+  const guidedStepPills = document.querySelectorAll(".guided-step-pill");
+  const guidedNetBtns = document.querySelectorAll("[data-guided-net]");
+  const guidedLensBtns = document.querySelectorAll("[data-guided-lens]");
+  const guidedBackTo1Btn = document.getElementById("guidedBackTo1Btn");
+  const guidedSelectedNetChip = document.getElementById("guidedSelectedNetChip");
+  const guidedStep2Title = document.getElementById("guidedStep2Title");
+  const guidedPatientToggle = document.getElementById("guidedPatientToggle");
+  const guidedCompareBtn = document.getElementById("guidedCompareBtn");
+  const guidedShowAllBtns = [
+    document.getElementById("guidedShowAllBtn1"),
+    document.getElementById("guidedShowAllBtn2"),
+    document.getElementById("guidedShowAllBtn3")
+  ].filter(Boolean);
+  const guidedStartOverBtns = [
+    document.getElementById("guidedStartOverBtn"),
+    document.getElementById("topbarStartOverBtn"),
+    document.getElementById("footerStartOverBtn")
+  ].filter(Boolean);
+  const guidedCrumbNet = document.getElementById("guidedCrumbNet");
+  const guidedCrumbLens = document.getElementById("guidedCrumbLens");
+  const guidedActorSummary = document.getElementById("guidedActorSummary");
+
+  const GUIDED_COPY = {
+    basic: {
+      step1Title: "Want to learn about healthcare data exchange?",
+      step1Sub: "Pick an exchange mechanism to see how medical records actually move between organizations and patients.",
+      nets: {
+        tefca: {
+          kicker: "Search & Pull",
+          title: "National Network",
+          desc: "Find and pull past medical records from hospitals and clinics nationwide — even when you don't know where the patient went before."
+        },
+        fhir: {
+          kicker: "App-to-Record Connection",
+          title: "Health Apps",
+          desc: "Connect patient apps, care-coordination tools, or insurers directly to specific record items like medications and labs in real time."
+        },
+        direct: {
+          kicker: "Direct Push + 360X",
+          title: "Secure Health Email",
+          desc: "Send locked discharge packets and referrals straight to a known clinic or nursing home — with delivery receipts and 360X closed-loop updates."
+        }
+      },
+      lenses: {
+        data: {
+          title: "How Records Travel",
+          desc: "Follow a clinical packet step by step from the starting care event through every relay and response."
+        },
+        trust: {
+          title: "Privacy & Safety",
+          desc: "See how both sides prove who they are, lock data in transit, and enforce healthcare privacy rules."
+        },
+        directory: {
+          title: "Finding Where to Look",
+          desc: "Learn how systems look up verified addresses, endpoints, and match the right patient across organizations."
+        }
+      },
+      patientLabel: "Explore as a Patient requesting their own records"
+    },
+    advanced: {
+      step1Title: "Want to learn about healthcare data exchange?",
+      step1Sub: "Pick an interoperability mechanism to step through its architecture, protocols, and wire-level payloads.",
+      nets: {
+        tefca: {
+          kicker: "Nationwide Query & Pull",
+          title: "TEFCA / QHIN",
+          desc: "Federated QHIN-to-QHIN network (IHE XCPD/XCA & Facilitated FHIR) under the Common Agreement for treatment and Individual Access Services."
+        },
+        fhir: {
+          kicker: "App-to-EHR REST API",
+          title: "FHIR APIs",
+          desc: "HL7 FHIR R4 + US Core with SMART on FHIR OAuth 2.0 and UDAP for 3rd-party point solutions, patient apps, and payer-to-payer exchange."
+        },
+        direct: {
+          kicker: "Addressed Push + 360X",
+          title: "DirectTrust",
+          desc: "HISP-to-HISP SMTP + RFC 5751 S/MIME push for referrals and transitions of care — with RFC 3798 MDNs and IHE 360X closed-loop status."
+        }
+      },
+      lenses: {
+        data: {
+          title: "Data Movement",
+          desc: "Trace clinical triggers, transport hops, schema-valid wire payloads, and real-world failure modes."
+        },
+        trust: {
+          title: "Trust & Security",
+          desc: "Inspect PKI/mTLS, OAuth 2.0 / SMART / UDAP tokens, S/MIME signing, and statutory vs. contractual trust."
+        },
+        directory: {
+          title: "Directories",
+          desc: "Explore the RCE Directory, CHPL/Lantern FHIR endpoint bundles, DirectTrust Aggregated Directory, and DNS CERT."
+        }
+      },
+      patientLabel: "Explore as a Patient (IAS / SMART g(10) / Portal VDT)"
+    }
+  };
+
+  function getGuidedNetLabel(netId) {
+    const copy = isBasicMode() ? GUIDED_COPY.basic : GUIDED_COPY.advanced;
+    return (copy.nets[netId] && copy.nets[netId].title) || "TEFCA / QHIN";
+  }
+
+  function getGuidedLensLabel(lensId) {
+    const copy = isBasicMode() ? GUIDED_COPY.basic : GUIDED_COPY.advanced;
+    return (copy.lenses[lensId] && copy.lenses[lensId].title) || "Data Movement";
+  }
+
+  function updateGuidedFocusBar() {
+    if (!guidedCrumbNet || !guidedCrumbLens || !guidedActorSummary) return;
+    const netId = state.networkId === "compare" ? "tefca" : state.networkId;
+    guidedCrumbNet.textContent = getGuidedNetLabel(netId);
+    guidedCrumbLens.textContent = getGuidedLensLabel(state.lens);
+    const s = getActorProfile(state.senderId);
+    const r = getActorProfile(state.receiverId);
+    guidedActorSummary.textContent = `${s.shortLabel} → ${r.shortLabel}`;
+  }
+
+  function renderGuidedCopy() {
+    const copy = isBasicMode() ? GUIDED_COPY.basic : GUIDED_COPY.advanced;
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setText("guidedStep1Title", copy.step1Title);
+    setText("guidedStep1Sub", copy.step1Sub);
+    setText("gCardTefcaKicker", copy.nets.tefca.kicker);
+    setText("gCardTefcaTitle", copy.nets.tefca.title);
+    setText("gCardTefcaDesc", copy.nets.tefca.desc);
+    setText("gCardFhirKicker", copy.nets.fhir.kicker);
+    setText("gCardFhirTitle", copy.nets.fhir.title);
+    setText("gCardFhirDesc", copy.nets.fhir.desc);
+    setText("gCardDirectKicker", copy.nets.direct.kicker);
+    setText("gCardDirectTitle", copy.nets.direct.title);
+    setText("gCardDirectDesc", copy.nets.direct.desc);
+
+    const netId = state.networkId === "compare" ? "tefca" : state.networkId;
+    const netTitle = getGuidedNetLabel(netId);
+    if (guidedSelectedNetChip) guidedSelectedNetChip.textContent = netTitle;
+    if (guidedStep2Title) guidedStep2Title.textContent = `What do you want to learn about ${netTitle}?`;
+
+    setText("gLensDataTitle", copy.lenses.data.title);
+    setText("gLensDataDesc", copy.lenses.data.desc);
+    setText("gLensTrustTitle", copy.lenses.trust.title);
+    setText("gLensTrustDesc", copy.lenses.trust.desc);
+    setText("gLensDirTitle", copy.lenses.directory.title);
+    setText("gLensDirDesc", copy.lenses.directory.desc);
+    setText("guidedPatientToggleLabel", copy.patientLabel);
+
+    if (guidedPatientToggle) {
+      guidedPatientToggle.classList.toggle("is-active", state.guidedPatient);
+      guidedPatientToggle.setAttribute("aria-pressed", String(state.guidedPatient));
+    }
+
+    updateGuidedFocusBar();
+  }
+
+  function setExperienceMode(mode, { scrollTop = false } = {}) {
+    state.experienceMode = mode;
+    if (appShell) appShell.setAttribute("data-experience", mode);
+
+    if (guidedStep1El && guidedStep2El) {
+      guidedStep1El.classList.toggle("is-hidden", mode !== "guided-1");
+      guidedStep2El.classList.toggle("is-hidden", mode !== "guided-2");
+    }
+
+    const activeStepNum = mode === "guided-1" ? 1 : mode === "guided-2" ? 2 : 3;
+    guidedStepPills.forEach((pill) => {
+      const n = parseInt(pill.dataset.gstep, 10);
+      pill.classList.toggle("is-active", n === activeStepNum);
+      pill.classList.toggle("is-done", n < activeStepNum);
+    });
+
+    if (mode === "guided-1" || mode === "guided-2") {
+      stopPlayback();
+      state.selectedNodeId = null;
+      renderGuidedCopy();
+    } else {
+      updateGuidedFocusBar();
+      if (state.networkId === "compare") {
+        renderCompareView();
+      } else {
+        renderExplorer();
+        if (shouldAutoPlayOnStep1()) startPlayback();
+      }
+    }
+
+    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function startOverGuided() {
+    closeAboutModal();
+    closeFaxModal();
+    state.userTookControl = false;
+    state.guidedPatient = false;
+    setExperienceMode("guided-1", { scrollTop: true });
+  }
+
+  guidedNetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const netId = btn.dataset.guidedNet;
+      if (!NETWORKS[netId]) return;
+      state.networkId = netId;
+      appShell.setAttribute("data-network", netId);
+      netTabs.forEach((tab) => {
+        const active = tab.dataset.net === netId;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+      setExperienceMode("guided-2", { scrollTop: true });
+    });
+  });
+
+  if (guidedBackTo1Btn) {
+    guidedBackTo1Btn.addEventListener("click", () => setExperienceMode("guided-1"));
+  }
+
+  if (guidedPatientToggle) {
+    guidedPatientToggle.addEventListener("click", () => {
+      state.guidedPatient = !state.guidedPatient;
+      renderGuidedCopy();
+    });
+  }
+
+  guidedLensBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const lensId = btn.dataset.guidedLens;
+      if (!["data", "trust", "directory"].includes(lensId)) return;
+      state.lens = lensId;
+      state.stepIndex = 0;
+      state.selectedNodeId = null;
+      state.userTookControl = false;
+
+      if (state.guidedPatient) {
+        state.senderId = "patient";
+        state.receiverId = "health_system";
+      } else if (state.senderId === "patient" || state.receiverId === "patient") {
+        state.senderId = "health_system";
+        state.receiverId = "ltpac";
+      }
+      senderSelect.value = state.senderId;
+      receiverSelect.value = state.receiverId;
+
+      lensBtns.forEach((lb) => {
+        const active = lb.dataset.lens === lensId;
+        lb.classList.toggle("is-active", active);
+        lb.setAttribute("aria-selected", String(active));
+      });
+
+      explorerView.classList.remove("is-hidden");
+      compareView.classList.add("is-hidden");
+      setExperienceMode("guided-3", { scrollTop: true });
+    });
+  });
+
+  if (guidedCompareBtn) {
+    guidedCompareBtn.addEventListener("click", () => {
+      setNetwork("compare", false);
+      setExperienceMode("all", { scrollTop: true });
+    });
+  }
+
+  guidedShowAllBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const fromIntro = state.experienceMode === "guided-1" || state.experienceMode === "guided-2";
+      if (state.networkId === "compare") {
+        setNetwork("compare", false);
+      } else {
+        explorerView.classList.remove("is-hidden");
+        compareView.classList.add("is-hidden");
+      }
+      setExperienceMode("all", { scrollTop: fromIntro });
+    });
+  });
+
+  guidedStartOverBtns.forEach((btn) => {
+    btn.addEventListener("click", () => startOverGuided());
+  });
+
+  if (guidedCrumbNet) {
+    guidedCrumbNet.addEventListener("click", () => setExperienceMode("guided-1", { scrollTop: true }));
+  }
+
+  if (guidedCrumbLens) {
+    guidedCrumbLens.addEventListener("click", () => setExperienceMode("guided-2", { scrollTop: true }));
+  }
+
   if (replayTourBtn) {
-    replayTourBtn.addEventListener("click", () => startTour());
+    replayTourBtn.addEventListener("click", () => startOverGuided());
   }
 
   document.addEventListener("keydown", (e) => {
@@ -1822,6 +2117,7 @@
       if (!faxModal.classList.contains("is-hidden")) { closeFaxModal(); return; }
       if (state.selectedNodeId) { state.selectedNodeId = null; renderExplorer(); return; }
     }
+    if (state.experienceMode === "guided-1" || state.experienceMode === "guided-2") return;
     if (state.networkId === "compare" || !faxModal.classList.contains("is-hidden") || !aboutModal.classList.contains("is-hidden")) return;
     if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
 
@@ -1858,6 +2154,7 @@
     const step = parseInt(params.get("step"), 10);
     const sender = params.get("sender");
     const receiver = params.get("receiver");
+    const viewParam = params.get("view");
     if (params.get("autoplay") === "0") state.autoPlayDisabledByUrl = true;
 
     if (modeParam === "basic" || modeParam === "advanced") {
@@ -1895,23 +2192,19 @@
     }
 
     const forceTour = params.get("tour") === "1";
-    const modalDeepLink = params.get("fax") === "1" || params.get("about") === "1";
-    if (forceTour) {
-      requestAnimationFrame(() => startTour());
-    } else if (!hasSeenTour() && !modalDeepLink && state.networkId !== "compare") {
-      setTimeout(() => {
-        if (
-          state.networkId !== "compare" &&
-          faxModal.classList.contains("is-hidden") &&
-          aboutModal.classList.contains("is-hidden")
-        ) {
-          startTour();
-        }
-      }, 450);
-    } else if (shouldAutoPlayOnStep1()) {
-      startPlayback();
+    const hasDeepLink = Boolean(
+      net || lens || !Number.isNaN(step) || sender || receiver ||
+      viewParam === "all" || params.get("fax") === "1" || params.get("about") === "1" || forceTour
+    );
+
+    if (hasDeepLink) {
+      setExperienceMode("all");
+      if (forceTour) requestAnimationFrame(() => startTour());
+    } else {
+      setExperienceMode("guided-1");
     }
   }
 
   initApp();
 })();
+

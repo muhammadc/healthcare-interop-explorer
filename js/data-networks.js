@@ -1523,8 +1523,8 @@ window.INTEROP_NETWORKS = (function () {
           layer: "RESTful API Plane",
           icon: "code",
           pill: "3rd-Party FHIR App",
-          title: "3rd-Party App / Point Solution",
-          subtitle: "SMART / Care-Coord / AI / Middleware",
+          title: "3rd-Party FHIR App",
+          subtitle: "SMART / Care-Coord / AI",
           desc: "In real-world production, most FHIR traffic originates from 3rd-party clinical apps and point solutions (care coordination, ambient AI, prior auth, CDS, population health, or embedded SMART apps registered in an EHR vendor marketplace like Epic Showroom, Oracle Code, or athenahealth Marketplace)—not direct EHR-to-EHR calls.",
           meta: {
             "Common Point Solutions": "Care-Coordination Platforms, Ambient AI Scribes, Prior Auth / CDS, Population Health & Embedded SMART Apps",
