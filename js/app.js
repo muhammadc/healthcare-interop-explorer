@@ -1857,36 +1857,36 @@
   const GUIDED_COPY = {
     basic: {
       step1Title: "Want to learn about healthcare data exchange?",
-      step1Sub: "Pick an exchange mechanism to see how medical records actually move between organizations and patients.",
+      step1Sub: "Pick an exchange mechanism to see how clinical records actually move between organizations and patients.",
       nets: {
         tefca: {
-          kicker: "Search & Pull",
-          title: "National Network",
-          desc: "Find and pull past medical records from hospitals and clinics nationwide — even when you don't know where the patient went before."
+          kicker: "Nationwide Query & Pull",
+          title: "TEFCA Network",
+          desc: "Search and pull past medical records across connected hospitals and clinics nationwide — even when you don't know where the patient was treated before."
         },
         fhir: {
-          kicker: "App-to-Record Connection",
-          title: "Health Apps",
-          desc: "Connect patient apps, care-coordination tools, or insurers directly to specific record items like medications and labs in real time."
+          kicker: "App-to-EHR APIs",
+          title: "FHIR APIs",
+          desc: "Connect patient apps, care-coordination tools, or health plans directly to specific clinical items like medications, labs, and claims in real time."
         },
         direct: {
-          kicker: "Direct Push + 360X",
-          title: "Secure Health Email",
-          desc: "Send locked discharge packets and referrals straight to a known clinic or nursing home — with delivery receipts and 360X closed-loop updates."
+          kicker: "Encrypted Push + 360X",
+          title: "Direct Messaging",
+          desc: "Push encrypted discharge summaries and referrals straight to a known clinic or nursing home — with delivery receipts and 360X closed-loop updates."
         }
       },
       lenses: {
         data: {
-          title: "How Records Travel",
-          desc: "Follow a clinical packet step by step from the starting care event through every relay and response."
+          title: "How Data Moves",
+          desc: "Follow a clinical exchange step by step from the triggering care event through each relay and response."
         },
         trust: {
-          title: "Privacy & Safety",
-          desc: "See how both sides prove who they are, lock data in transit, and enforce healthcare privacy rules."
+          title: "Trust & Privacy",
+          desc: "See how both sides verify identity, encrypt data in transit, and enforce healthcare privacy rules."
         },
         directory: {
-          title: "Finding Where to Look",
-          desc: "Learn how systems look up verified addresses, endpoints, and match the right patient across organizations."
+          title: "Directories & Matching",
+          desc: "Learn how systems look up verified endpoints, directories, and match the right patient across organizations."
         }
       },
       patientLabel: "Explore as a Patient requesting their own records"

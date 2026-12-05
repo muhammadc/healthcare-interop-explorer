@@ -7,41 +7,41 @@
 
 window.INTEROP_BASIC = (function () {
   const UI = {
-    brandTitle: "Health Record Sharing Explorer",
-    brandSubtitle: "How hospitals, clinics, care homes & patients share records",
+    brandTitle: "Healthcare Interop Explorer",
+    brandSubtitle: "How hospitals, clinics, care homes, payers & patients exchange health data",
     tabs: {
-      tefca: { title: "National Network", sub: "Search Across Sites" },
-      fhir: { title: "Health Apps", sub: "Connect Apps to Records" },
-      direct: { title: "Secure Health Email", sub: "Send Directly" },
+      tefca: { title: "TEFCA Network", sub: "Search Across Sites" },
+      fhir: { title: "FHIR APIs", sub: "Connect Apps to EHRs" },
+      direct: { title: "Direct Messaging", sub: "Send Directly" },
       compare: { title: "Compare", sub: "How They Fit" }
     },
     actors: {
-      health_system: "Hospital",
-      ambulatory: "Doctor's Office",
-      ltpac: "Rehab or Nursing Home",
-      payer: "Health Insurance Plan",
+      health_system: "Hospital / Health System",
+      ambulatory: "Clinic / Doctor's Office",
+      ltpac: "Rehab / Nursing Home",
+      payer: "Health Plan / Payer",
       third_party_app: "3rd-Party Health App",
       patient: "Patient"
     },
     lenses: {
-      data: "How Records Travel",
-      trust: "Privacy & Safety",
-      directory: "Finding Where to Look"
+      data: "How Data Moves",
+      trust: "Trust & Privacy",
+      directory: "Directories & Matching"
     },
     legend: {
-      data: "Records",
-      trust: "Safety",
-      directory: "Finding"
+      data: "Data",
+      trust: "Trust",
+      directory: "Directory"
     },
-    stageHintDesktop: "Click any box in the diagram to see what role it plays",
-    stageHintMobile: "Swipe to move around • Tap any box to see what role it plays",
-    fhirRealityPrimary: "How Health Apps Work: Outside health apps connect to a clinic or health plan's record system",
-    fhirCaveatDefault: "Hospital-to-Doctor App Links: Still rare today — most sharing uses an outside app or the National Network",
-    fhirCaveatLtpac: "Rehab & Nursing Homes: Rarely offer app connections yet — they mostly rely on Secure Health Email",
+    stageHintDesktop: "Click any box in the diagram to inspect its role",
+    stageHintMobile: "Swipe to pan • Tap any box to inspect its role",
+    fhirRealityPrimary: "How FHIR Works Today: Outside health apps & tools connect to a clinic or health plan's EHR",
+    fhirCaveatDefault: "Direct Hospital-to-Clinic FHIR: Still rare today — most FHIR traffic runs via 3rd-party apps or TEFCA",
+    fhirCaveatLtpac: "Rehab & Nursing Homes: Rarely expose FHIR APIs yet — they mostly rely on Direct Messaging",
     faxJump: {
-      tefca: "National Network",
-      fhir: "Health Apps",
-      direct: "Secure Health Email"
+      tefca: "TEFCA Network",
+      fhir: "FHIR APIs",
+      direct: "Direct Messaging"
     },
     tourSteps: [
       {
@@ -593,7 +593,7 @@ window.INTEROP_BASIC = (function () {
      ======================================================================== */
   const NETWORKS = {
     tefca: {
-      chip: "National Network • Search & Pull",
+      chip: "TEFCA Network • Query & Pull",
       peerMeshChips: ["Other Hubs", "+More Hubs"],
       baseEdgeLabels: {
         "init_qhin->resp_qhin": "Connected National Hubs"
@@ -641,7 +641,7 @@ window.INTEROP_BASIC = (function () {
       },
       nodes: {
         rce_gov: {
-          title: "National Rulebook",
+          title: "TEFCA Governance",
           subtitle: "Shared trust & safety",
           layer: "Rules & Trust",
           desc: "An independent national coordinator sets one common set of privacy, security, and participation rules so every hospital and clinic does not have to negotiate thousands of separate legal agreements.",
@@ -652,7 +652,7 @@ window.INTEROP_BASIC = (function () {
           }
         },
         rce_dir: {
-          title: "National Address Book",
+          title: "TEFCA Network Directory",
           subtitle: "Lists connected sites",
           layer: "Finding",
           desc: "A shared master phonebook listing every approved hub, hospital, clinic, and care home on the network — covering 11 approved hubs, over 24,500 participating organizations, and more than 107,000 care connections nationwide (with over 2 billion records shared since late 2023).",
@@ -663,7 +663,7 @@ window.INTEROP_BASIC = (function () {
           }
         },
         mpi_rls: {
-          title: "Patient Matcher",
+          title: "Patient Matching",
           subtitle: "Matches name & birth date",
           layer: "Patient Matching",
           desc: "Because there is no single national patient ID number, each hospital checks your name, birth date, address, and phone number to be sure it pulls the right person's chart.",
@@ -728,11 +728,11 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Ask Hub",
             protocol: "Sending the Search",
             title: "Your Care Team Sends the Request to Its Hub",
-            description: "{{sender.label}} passes the search — along with proof that it is for active medical treatment — to its regional connector hub. The hub checks the National Address Book to see which partner hubs to ask.",
+            description: "{{sender.label}} passes the search — along with proof that it is for active medical treatment — to its regional connector hub. The hub checks the TEFCA Network Directory to see which partner hubs to ask.",
             facts: [
               { label: "Reason Given", value: "Active patient care" },
               { label: "Next Hop", value: "Regional connector hub" },
-              { label: "Lookup", value: "Checks National Address Book" }
+              { label: "Lookup", value: "Checks TEFCA Network Directory" }
             ],
             edgeLabels: ["Search + Treatment Reason", "Check Partner Hubs"]
           },
@@ -791,7 +791,7 @@ window.INTEROP_BASIC = (function () {
           {
             shortLabel: "Shared Rules",
             protocol: "Legal Agreement",
-            title: "One Shared National Rulebook Replaces Thousands of Contracts",
+            title: "One Shared TEFCA Governance Replaces Thousands of Contracts",
             description: "Joining the National Network is voluntary, not a blanket requirement for every clinic. Organizations that join sign onto one shared legal agreement with federal oversight, agreeing to protect privacy and follow strict security standards.",
             facts: [
               { label: "Joining", value: "Voluntary participation" },
@@ -804,7 +804,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Locked Tunnels",
             protocol: "Connection Safety",
             title: "Both Hubs Prove Who They Are Before Talking",
-            description: "Before a single word of patient data moves, both hubs show digital identity badges issued by the National Rulebook Office and open a two-way locked tunnel. Outside impostors cannot listen in or pretend to be a hub.",
+            description: "Before a single word of patient data moves, both hubs show digital identity badges issued by the TEFCA Oversight Body and open a two-way locked tunnel. Outside impostors cannot listen in or pretend to be a hub.",
             facts: [
               { label: "Verification", value: "Both sides check digital badges" },
               { label: "In Transit", value: "Scrambled end to end" },
@@ -840,7 +840,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Audit Log",
             protocol: "Accountability",
             title: "Every Lookup Leaves a Permanent Paper Trail",
-            description: "Both hubs keep detailed logs of who asked for records, when they asked, and whether records were shared. The National Rulebook Office monitors compliance and can suspend any hub that breaks the rules.",
+            description: "Both hubs keep detailed logs of who asked for records, when they asked, and whether records were shared. The TEFCA Oversight Body monitors compliance and can suspend any hub that breaks the rules.",
             facts: [
               { label: "Tracked", value: "Who asked, when, and what happened" },
               { label: "Oversight", value: "National compliance monitoring" },
@@ -854,7 +854,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Approve Hubs",
             protocol: "Step 1 of Finding",
             title: "Approved National Hubs Are Listed First",
-            description: "Once a regional hub passes its security audits and signs the national rulebook, the National Rulebook Office adds it to the master National Address Book. There are 11 approved national hubs live today, and over 2 billion medical records have been shared across the network since late 2023.",
+            description: "Once a regional hub passes its security audits and signs the national rulebook, the TEFCA Oversight Body adds it to the master TEFCA Network Directory. There are 11 approved national hubs live today, and over 2 billion medical records have been shared across the network since late 2023.",
             facts: [
               { label: "Approved Hubs", value: "11 national hubs live today" },
               { label: "Records Shared", value: "Over 2 billion since late 2023" },
@@ -878,7 +878,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Sync Copies",
             protocol: "Step 3 of Finding",
             title: "Every Hub Keeps a Fresh Copy of the Address Book",
-            description: "The National Address Book shares updated copies with every hub so they do not have to wait on one central server every time a doctor runs a search.",
+            description: "The TEFCA Network Directory shares updated copies with every hub so they do not have to wait on one central server every time a doctor runs a search.",
             facts: [
               { label: "Speed", value: "Fast local routing at each hub" },
               { label: "Reliability", value: "No single traffic bottleneck" }
@@ -927,7 +927,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Ask Network",
             protocol: "Patient Request",
             title: "Your App Sends Your Request Across Connected Hubs",
-            description: "Your health app passes your verified request to its connector hub, which looks up participating hubs in the National Address Book to search for your care history.",
+            description: "Your health app passes your verified request to its connector hub, which looks up participating hubs in the TEFCA Network Directory to search for your care history.",
             facts: [
               { label: "Who Starts It", value: "Always started by you" },
               { label: "Fee", value: "Free for patients to request records" },
@@ -1021,8 +1021,8 @@ window.INTEROP_BASIC = (function () {
           {
             shortLabel: "Approved Apps",
             protocol: "App Listing",
-            title: "Approved Patient Apps Are Listed in the National Address Book",
-            description: "Before a health app can request records on your behalf, it must pass privacy and security reviews and be listed as an approved patient app in the National Address Book.",
+            title: "Approved Patient Apps Are Listed in the TEFCA Network Directory",
+            description: "Before a health app can request records on your behalf, it must pass privacy and security reviews and be listed as an approved patient app in the TEFCA Network Directory.",
             facts: [
               { label: "Purpose", value: "Hospitals can verify the app is legit" },
               { label: "Benefit", value: "Blocks unapproved knockoff apps" }
@@ -1033,7 +1033,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Route Request",
             protocol: "Finding Clinics",
             title: "Your App's Hub Routes Across Connected Regional Hubs",
-            description: "Using the National Address Book, your app's hub knows which of the 11 national hubs are live — reaching over 24,500 participating organizations and 107,000 care connections nationwide without making you sign in to every separate clinic website.",
+            description: "Using the TEFCA Network Directory, your app's hub knows which of the 11 national hubs are live — reaching over 24,500 participating organizations and 107,000 care connections nationwide without making you sign in to every separate clinic website.",
             facts: [
               { label: "Live Scale", value: "11 hubs · 24,500+ organizations · 107,000+ connections" },
               { label: "Coverage Note", value: "Still growing as more clinics turn on patient requests" }
@@ -1055,7 +1055,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Modern Links",
             protocol: "Growing Faster",
             title: "The Directory Also Lists Direct App Connections as They Roll Out",
-            description: "Over time, the National Address Book is also adding modern direct-connection addresses so approved hubs and apps can pull neatly organized details even faster.",
+            description: "Over time, the TEFCA Network Directory is also adding modern direct-connection addresses so approved hubs and apps can pull neatly organized details even faster.",
             facts: [
               { label: "Direction", value: "Moving from full documents to neat data pieces" },
               { label: "Today", value: "Early rollout alongside document sharing" }
@@ -1156,7 +1156,7 @@ window.INTEROP_BASIC = (function () {
         fhir_server: {
           title: "Record System Doorway",
           subtitle: "Shares neat chart pieces",
-          layer: "Record Doorway",
+          layer: "EHR Data API",
           desc: "Instead of sending one giant 40-page document, this modern web doorway lets an approved app ask for exact pieces — like just your current medicines, latest blood test, or allergy list.",
           meta: {
             "Big Advantage": "Neat individual items instead of bulky packets",
@@ -1528,13 +1528,13 @@ window.INTEROP_BASIC = (function () {
     },
 
     direct: {
-      chip: "Secure Health Email • Direct Send",
+      chip: "Direct Messaging • Encrypted Push",
       baseEdgeLabels: {
         "sender_hisp->receiver_hisp": "Locked Health Mail Delivery"
       },
       lanes: [
-        "Trusted Stamp Office & Verified Health Address Book",
-        "Secure Health Post Offices (Lock, Send & Deliver Mail)",
+        "DirectTrust Accreditation & Verified Direct Directory",
+        "Accredited Mail Providers / HISPs (Encrypt, Sign & Relay)",
         "Hospitals, Clinics, Care Homes & Patients"
       ],
       patientAccess: {
@@ -1553,7 +1553,7 @@ window.INTEROP_BASIC = (function () {
             }
           },
           dt_ca: {
-            title: "Trusted Stamp Office",
+            title: "DirectTrust Accreditation",
             subtitle: "Accredited mail network",
             desc: "An independent accreditation group verifies that both the hospital's mail provider and the patient's mail provider meet strict healthcare privacy and encryption standards.",
             meta: {
@@ -1562,7 +1562,7 @@ window.INTEROP_BASIC = (function () {
             }
           },
           sender_hisp: {
-            title: "Patient Post Office",
+            title: "Patient Mail Provider",
             subtitle: "Personal inbox provider",
             desc: "A specialized healthcare mail provider that hosts a personal secure health inbox, unlocks incoming summaries from hospitals, and confirms delivery.",
             meta: {
@@ -1570,7 +1570,7 @@ window.INTEROP_BASIC = (function () {
             }
           },
           receiver_hisp: {
-            title: "Clinic Post Office",
+            title: "Clinic Mail Provider",
             subtitle: "Locks & sends from portal",
             desc: "The hospital or clinic's healthcare mail provider takes the summary you requested from your patient website, locks it inside a digital envelope, and delivers it safely.",
             meta: {
@@ -1581,17 +1581,17 @@ window.INTEROP_BASIC = (function () {
       },
       nodes: {
         dt_ca: {
-          title: "Trusted Stamp Office",
+          title: "DirectTrust Accreditation",
           subtitle: "Approves mail providers",
           layer: "Trust Office",
-          desc: "Think of this as a national accrediting board for medical post offices. It audits healthcare mail providers and publishes a shared list of trusted digital seals so verified clinics can exchange locked messages automatically.",
+          desc: "DirectTrust is the national accrediting body for secure healthcare mail providers (HISPs). It audits providers and publishes a shared trust bundle so verified organizations can exchange encrypted messages automatically.",
           meta: {
             "Role": "Audits & accredits secure health mail providers",
             "Why It Matters": "Blocks spam and unverified senders"
           }
         },
         dt_dir: {
-          title: "Health Address Book",
+          title: "Direct Directory",
           subtitle: "Verified clinic emails",
           layer: "Finding",
           desc: "A nationwide shared directory of over 1.2 million published healthcare email addresses (out of more than 3.1 million active trusted accounts across nearly 200,000 organizations) so staff can look up a local clinic or nursing home's exact secure inbox.",
@@ -1602,19 +1602,19 @@ window.INTEROP_BASIC = (function () {
           }
         },
         dns_cert: {
-          title: "Public Lockbox",
-          subtitle: "Holds digital padlocks",
+          title: "Public Encryption Keys",
+          subtitle: "Recipient encryption keys",
           layer: "Digital Locks",
-          desc: "A public online lookup holding each verified clinic's digital 'padlock.' Anyone in the trusted community can grab the clinic's padlock to lock a message — and only that clinic holds the matching key to open it.",
+          desc: "A public online lookup holding each verified clinic's public encryption key. Anyone in the trusted community can use the clinic's public key to encrypt a message — and only that clinic holds the matching key to open it.",
           meta: {
-            "Analogy": "Open padlocks anyone can snap shut; only the recipient has the key",
+            "Analogy": "Public keys encrypt the message; only the recipient's private key can unlock it",
             "Automatic": "Checked automatically before every message leaves"
           }
         },
         sender_hisp: {
-          title: "Sender Post Office",
+          title: "Sender Mail Provider",
           subtitle: "Locks, seals & sends",
-          layer: "Secure Post Office",
+          layer: "Accredited Mail Provider",
           desc: "A specialized healthcare mail service sitting behind the sender's record system. It checks that the recipient is trusted, locks the medical summary, sends it, and tracks delivery receipts.",
           meta: {
             "Why Not Regular Email": "Regular email is not automatically locked or verified end to end",
@@ -1622,9 +1622,9 @@ window.INTEROP_BASIC = (function () {
           }
         },
         receiver_hisp: {
-          title: "Receiver Post Office",
+          title: "Receiver Mail Provider",
           subtitle: "Unlocks & delivers mail",
-          layer: "Secure Post Office",
+          layer: "Accredited Mail Provider",
           desc: "The recipient's healthcare mail service checks the sender's official seal, unlocks the message, hands it off to the destination clinic or nursing home, and sends back a delivery receipt.",
           meta: {
             "Safety Check": "Refuses mail from untrusted senders",
@@ -1666,23 +1666,23 @@ window.INTEROP_BASIC = (function () {
           {
             shortLabel: "Submit & Seal",
             protocol: "Lock & Seal",
-            title: "Hand Off to Post Office, Verify Recipient & Lock the Envelope",
-            description: "{{sender.label}}'s software hands the medical packet — addressed to {{receiver.label}}'s verified health inbox — to its Health Post Office. The post office grabs {{receiver.label}}'s public digital padlock, confirms its trusted stamp, signs the packet, and locks everything inside a tamper-proof digital envelope.",
+            title: "Submit to Mail Provider, Verify Key & Encrypt",
+            description: "{{sender.label}}'s software hands the medical packet — addressed to {{receiver.label}}'s verified health inbox — to its Secure Mail Provider. The mail provider looks up {{receiver.label}}'s public encryption key, confirms DirectTrust accreditation, signs the packet, and encrypts it end to end.",
             facts: [
               { label: "Two Protections", value: "Signed by sender + locked for recipient" },
               { label: "Even Header Hidden", value: "Subject line stays locked inside" },
               { label: "If Not Trusted", value: "Refuses to send rather than risk a leak" }
             ],
-            edgeLabels: ["Hand Off Packet to Post Office", "Fetch Recipient Padlock", "Verify Trusted Seal"],
+            edgeLabels: ["Submit Packet to Mail Provider", "Fetch Encryption Key", "Verify Trusted Seal"],
             nodeStamps: { sender_hisp: "SEALED", dt_ca: "VERIFIED" }
           },
           {
             shortLabel: "Relay & Deliver",
             protocol: "Transit & Arrival",
-            title: "Post Office Sends Straight Across, Unlocks & Delivers",
-            description: "With no central mailbox in the middle, the Sender's Health Post Office connects straight to {{receiver.label}}'s Health Post Office. The receiving post office checks the sender's seal, unlocks the envelope with its private key, and drops the summary into {{receiver.label}}'s clinical inbox.",
+            title: "Provider-to-Provider Relay, Decrypt & Deliver",
+            description: "With no central mailbox in the middle, the Sender's Secure Mail Provider connects straight to {{receiver.label}}'s Secure Mail Provider. The receiving mail provider verifies the sender's digital signature, decrypts the message with its private key, and delivers the summary into {{receiver.label}}'s clinical inbox.",
             facts: [
-              { label: "Route", value: "Post office directly to post office" },
+              { label: "Route", value: "Mail provider directly to mail provider" },
               { label: "Who Can Open It", value: "Only the intended destination" },
               { label: "Next Step", value: "Appears in the clinic's intake queue" }
             ],
@@ -1692,7 +1692,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Receipt",
             protocol: "Delivery Proof",
             title: "Automatic Delivery Receipts Confirm Arrival — Not Clinical Review",
-            description: "Just like certified mail, the receiving post office sends back a receipt confirming the message arrived and reached the destination inbox. Importantly, this proves delivery to the inbox — not that a doctor or nurse has read it yet.",
+            description: "Like certified mail, the receiving mail provider sends back an automated delivery receipt confirming the message arrived and reached the destination inbox. Importantly, this proves delivery to the inbox — not that a doctor or nurse has read it yet.",
             facts: [
               { label: "What It Proves", value: "Delivered safely to the destination inbox" },
               { label: "What It Does Not Prove", value: "That a human has opened or read it" },
@@ -1743,8 +1743,8 @@ window.INTEROP_BASIC = (function () {
           {
             shortLabel: "Trust List",
             protocol: "Shared List",
-            title: "Every Accredited Post Office Shares the Same Trusted List",
-            description: "The Trusted Stamp Office distributes an up-to-date list of all accredited authorities so thousands of hospitals, clinics, and nursing homes automatically trust one another without one-off legal deals.",
+            title: "Accredited Providers Share One Trust List",
+            description: "The DirectTrust Accreditation distributes an up-to-date list of all accredited authorities so thousands of hospitals, clinics, and nursing homes automatically trust one another without one-off legal deals.",
             facts: [
               { label: "Scale", value: "Hundreds of thousands of clinics trust each other" },
               { label: "Automatic", value: "Refreshed regularly behind the scenes" }
@@ -1755,7 +1755,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Sender Seal",
             protocol: "Tamper Proof",
             title: "The Sender Signs the Packet So Nothing Can Be Altered",
-            description: "Once {{sender.label}}'s staff hits send, its Health Post Office stamps the message with a digital wax seal. If even a single letter changed in transit, the seal would break.",
+            description: "Once {{sender.label}}'s staff hits send, its Secure Mail Provider stamps the message with a digital signature. If even a single letter changed in transit, the seal would break.",
             facts: [
               { label: "Guarantees", value: "Proves who sent it & nothing changed" },
               { label: "Hidden Inside", value: "Patient details stay sealed" }
@@ -1766,18 +1766,18 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Check Lock",
             protocol: "Revocation Check",
             title: "Double-Check That the Recipient's Lock Is Still Valid",
-            description: "Before locking the packet, the sender checks that {{receiver.label}}'s digital padlock has not expired or been canceled due to a security issue.",
+            description: "Before locking the packet, the sender checks that {{receiver.label}}'s encryption key has not expired or been canceled due to a security issue.",
             facts: [
               { label: "Safety Check", value: "Never sends to an expired or canceled lock" },
               { label: "If Canceled", value: "Delivery stops immediately" }
             ],
-            edgeLabels: ["Fetch Recipient Padlock", "Confirm Lock Is Still Active"]
+            edgeLabels: ["Fetch Encryption Key", "Confirm Lock Is Still Active"]
           },
           {
             shortLabel: "Verify & Log",
             protocol: "Verified Delivery",
             title: "Receiver Verifies the Seal and Logs Every Delivery",
-            description: "On arrival, the Receiver's Health Post Office confirms the sender's seal is genuine and trusted, unlocks the packet for {{receiver.label}}, and logs the delivery for compliance audits.",
+            description: "On arrival, the Receiver's Secure Mail Provider confirms the sender's seal is genuine and trusted, unlocks the packet for {{receiver.label}}, and logs the delivery for compliance audits.",
             facts: [
               { label: "Result", value: "Only verified, untampered mail gets in" },
               { label: "Record Keeping", value: "Auditable delivery trail kept" }
@@ -1789,19 +1789,19 @@ window.INTEROP_BASIC = (function () {
           {
             shortLabel: "Create Inbox",
             protocol: "Step 1 of Finding",
-            title: "Each Clinic Gets a Verified Health Address and Public Padlock",
-            description: "When {{receiver.label}} sets up Secure Health Email, its mail provider creates a verified health address (like admissions@carehome...) and publishes its public digital padlock online.",
+            title: "Each Clinic Gets a Verified Direct Address and Public Key",
+            description: "When {{receiver.label}} sets up Secure Health Email, its mail provider creates a verified health address (like admissions@carehome...) and publishes its public encryption key online.",
             facts: [
               { label: "Looks Like", value: "An email address just for healthcare" },
-              { label: "Published", value: "Public padlock posted automatically" }
+              { label: "Published", value: "Public encryption key published automatically" }
             ],
-            edgeLabels: ["Set Up Verified Inbox", "Post Public Padlock"]
+            edgeLabels: ["Set Up Verified Inbox", "Publish Public Key"]
           },
           {
             shortLabel: "Share Directory",
             protocol: "Step 2 of Finding",
             title: "Accredited Providers Pool Addresses Into One Shared Directory",
-            description: "Accredited health mail providers update one shared Health Address Book every 72 hours. Across the whole network there are over 3.1 million trusted accounts serving nearly 200,000 healthcare organizations (sending nearly 1.9 billion secure messages a year), with about 1.2 million addresses published in the shared directory — though being listed does not guarantee a human is checking that inbox every day.",
+            description: "Accredited health mail providers update one shared Direct Directory every 72 hours. Across the whole network there are over 3.1 million trusted accounts serving nearly 200,000 healthcare organizations (sending nearly 1.9 billion secure messages a year), with about 1.2 million addresses published in the shared directory — though being listed does not guarantee a human is checking that inbox every day.",
             facts: [
               { label: "Directory Scale", value: "~1.2 million published · 3.1+ million trusted" },
               { label: "Organizations", value: "Nearly 200,000 · ~1.9 billion messages/year" },
@@ -1813,7 +1813,7 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Find Address",
             protocol: "Step 3 of Finding",
             title: "Step 1: Look Up Which Verified Inbox to Send To",
-            description: "Just like looking up someone's email address before writing to them, {{sender.label}}'s staff searches the Health Address Book by clinic name, doctor name, or location — and anyone can also check whether a clinic address is published or see local area coverage using the public address search tool.",
+            description: "Just like looking up someone's email address before writing to them, {{sender.label}}'s staff searches the Direct Directory by clinic name, doctor name, or location — and anyone can also check whether a clinic address is published or see local area coverage using the public address search tool.",
             facts: [
               { label: "Human Step", value: "Pick the right clinic or department inbox" },
               { label: "Public Check", value: "Free online lookup verifies published addresses" },
@@ -1822,26 +1822,26 @@ window.INTEROP_BASIC = (function () {
             edgeLabels: ["Look Up Clinic Inbox"]
           },
           {
-            shortLabel: "Find Padlock",
+            shortLabel: "Find Key",
             protocol: "Step 4 of Finding",
-            title: "Step 2: Automatically Grab the Recipient's Digital Padlock",
-            description: "Once staff clicks send, the Sender's Health Post Office automatically looks up {{receiver.label}}'s public padlock so it can lock the medical packet safely.",
+            title: "Step 2: Automatically Look Up the Recipient's Public Key",
+            description: "Once staff clicks send, the Sender's Secure Mail Provider automatically looks up {{receiver.label}}'s public encryption key so it can lock the medical packet safely.",
             facts: [
               { label: "Behind the Scenes", value: "Zero extra work for doctors or nurses" },
               { label: "Purpose", value: "Locks the packet so only the recipient can open it" }
             ],
-            edgeLabels: ["Look Up Digital Padlock"]
+            edgeLabels: ["Look Up Public Key"]
           },
           {
             shortLabel: "Find Route",
             protocol: "Step 5 of Finding",
-            title: "Step 3: Find the Exact Post Office Building to Deliver To",
-            description: "Finally, the Sender's Health Post Office looks up the internet routing address for {{receiver.label}}'s mail provider and delivers the locked envelope straight there.",
+            title: "Step 3: Find the Exact Mail Server to Deliver To",
+            description: "Finally, the Sender's Secure Mail Provider looks up the internet routing address for {{receiver.label}}'s mail provider and delivers the locked envelope straight there.",
             facts: [
-              { label: "Analogy", value: "Looking up which post office serves that ZIP code" },
+              { label: "Analogy", value: "Looking up which mail server handles that domain" },
               { label: "Outcome", value: "Direct, fast delivery" }
             ],
-            edgeLabels: ["Look Up Mail Route", "Deliver to Receiver Post Office"]
+            edgeLabels: ["Look Up Mail Route", "Deliver to Receiver Mail Provider"]
           }
         ]
       },
@@ -1861,13 +1861,13 @@ window.INTEROP_BASIC = (function () {
           {
             shortLabel: "Check Trust",
             protocol: "Step 2",
-            title: "The Clinic's Post Office Checks That Your Inbox Is Accredited",
-            description: "Before sending your private chart, {{careOrg.label}}'s mail provider looks up your personal inbox's digital padlock and confirms it belongs to an accredited healthcare mail service.",
+            title: "The Clinic's Mail Provider Verifies Your Accredited Inbox",
+            description: "Before sending your private chart, {{careOrg.label}}'s mail provider looks up your personal inbox's encryption key and confirms it belongs to an accredited healthcare mail service.",
             facts: [
               { label: "Safety Rule", value: "Will not send to regular unverified email" },
               { label: "Automatic", value: "Happens right after you click Send" }
             ],
-            edgeLabels: ["Fetch Personal Padlock", "Verify Accredited Provider"]
+            edgeLabels: ["Fetch Personal Public Key", "Verify Accredited Provider"]
           },
           {
             shortLabel: "Lock & Send",
@@ -1878,7 +1878,7 @@ window.INTEROP_BASIC = (function () {
               { label: "What Moves", value: "Visit summary, meds, and lab results" },
               { label: "Protection", value: "Locked end to end" }
             ],
-            edgeLabels: ["Send Summary to Post Office", "Deliver Locked Envelope"]
+            edgeLabels: ["Submit to Mail Provider", "Deliver Locked Envelope"]
           },
           {
             shortLabel: "Arrive & Confirm",
@@ -1929,11 +1929,11 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Auto Locking",
             protocol: "Zero Hassle Security",
             title: "Your Health Mail Provider Handles All the Locking Behind the Scenes",
-            description: "You never have to manage passwords, keys, or locks yourself — your accredited health mail provider automatically verifies digital padlocks and checks for canceled accounts.",
+            description: "You never have to manage passwords, keys, or locks yourself — your accredited health mail provider automatically verifies encryption keys and checks for canceled accounts.",
             facts: [
               { label: "Handled For You", value: "All digital locking and trust checks" }
             ],
-            edgeLabels: ["Fetch Recipient Padlock", "Verify Lock Is Active"]
+            edgeLabels: ["Fetch Encryption Key", "Verify Lock Is Active"]
           },
           {
             shortLabel: "Delivery Proof",
@@ -1952,18 +1952,18 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Setup Inbox",
             protocol: "Step 1",
             title: "Your Personal Health Mail Provider Creates Your Address",
-            description: "When you sign up with an accredited personal health mail service, it gives you a verified health email address and posts your public digital padlock so clinics can send to you securely.",
+            description: "When you sign up with an accredited personal health mail service, it gives you a verified health email address and posts your public encryption key so clinics can send to you securely.",
             facts: [
               { label: "What You Get", value: "Personal verified healthcare address" },
-              { label: "Published", value: "Digital padlock posted automatically" }
+              { label: "Published", value: "Public encryption key published automatically" }
             ],
-            edgeLabels: ["Create Personal Address", "Post Public Padlock"]
+            edgeLabels: ["Create Personal Address", "Publish Public Key"]
           },
           {
             shortLabel: "Find Address",
             protocol: "Step 2",
             title: "Type Your Personal Address or Look Up a Doctor's Address",
-            description: "To receive records from {{careOrg.label}}, you type your personal health address into the patient website. To send records to a new doctor, you can look up their clinic among over 1.2 million published healthcare addresses in the shared Health Address Book. Only about 643,000 patients nationwide have personal health email accounts — a tiny fraction compared to phone health apps.",
+            description: "To receive records from {{careOrg.label}}, you type your personal health address into the patient website. To send records to a new doctor, you can look up their clinic among over 1.2 million published healthcare addresses in the shared Direct Directory. Only about 643,000 patients nationwide have personal health email accounts — a tiny fraction compared to phone health apps.",
             facts: [
               { label: "Clinic Directory", value: "Over 1.2 million published healthcare addresses" },
               { label: "Patient Accounts", value: "About 643,000 nationwide (rare vs. phone apps)" }
@@ -1971,24 +1971,24 @@ window.INTEROP_BASIC = (function () {
             edgeLabels: ["Look Up Doctor's Address", "Enter Personal Address"]
           },
           {
-            shortLabel: "Find Padlock",
+            shortLabel: "Find Key",
             protocol: "Step 3",
-            title: "The Clinic Automatically Looks Up Your Public Padlock",
-            description: "When you click Send, the clinic's mail provider automatically finds your inbox's digital padlock to seal the envelope before mailing it.",
+            title: "The Clinic Automatically Looks Up Your Public Key",
+            description: "When you click Send, the clinic's mail provider automatically finds your inbox's encryption key to seal the envelope before mailing it.",
             facts: [
               { label: "Automatic", value: "No setup steps required from you" }
             ],
-            edgeLabels: ["Look Up Personal Padlock"]
+            edgeLabels: ["Look Up Personal Key"]
           },
           {
             shortLabel: "Find Route",
             protocol: "Step 4",
-            title: "The Clinic Looks Up Which Post Office Hosts Your Inbox",
+            title: "The Clinic Looks Up Which Mail Server Hosts Your Inbox",
             description: "Finally, the clinic's mail provider looks up the internet route to your personal health mail provider and delivers the locked summary.",
             facts: [
               { label: "Result", value: "Delivered straight to your personal inbox" }
             ],
-            edgeLabels: ["Look Up Mail Route", "Deliver to Personal Post Office"]
+            edgeLabels: ["Look Up Mail Route", "Relay to Patient Mail Provider"]
           }
         ]
       }
@@ -2034,9 +2034,9 @@ window.INTEROP_BASIC = (function () {
     },
     tableHeaders: {
       dimension: "What to Know",
-      tefca: "National Network",
-      fhir: "Health Apps",
-      direct: "Secure Health Email"
+      tefca: "TEFCA Network",
+      fhir: "FHIR APIs",
+      direct: "Direct Messaging"
     },
     rows: [
       {
@@ -2055,13 +2055,13 @@ window.INTEROP_BASIC = (function () {
         dimension: "How Records Move",
         tefca: "Search and pull across connected regional hubs — records stay at each clinic until requested.",
         fhir: "Direct, instant web connection between an approved app and a clinic's record doorway.",
-        direct: "Locked digital envelope sent straight from the sender's health post office to the receiver's inbox."
+        direct: "Encrypted clinical message sent directly from the sender's mail provider (HISP) to the receiver's inbox."
       },
       {
         dimension: "Privacy & Trust",
         tefca: "One shared national rulebook, independent security audits, locked tunnels, and strict privacy checks.",
         fhir: "Bank-grade web encryption plus temporary, limited access passes approved by the clinic or by you.",
-        direct: "Accredited healthcare mail providers, digital wax seals, public padlocks, and delivery receipts."
+        direct: "Accredited healthcare mail providers, digital signatures, public encryption keys, and delivery receipts."
       },
       {
         dimension: "How Patients Use It",
@@ -2088,9 +2088,9 @@ window.INTEROP_BASIC = (function () {
     },
     maturityHeaders: {
       actor: "Person or Care Setting",
-      tefca: "National Network",
-      fhir: "Health Apps",
-      direct: "Secure Health Email"
+      tefca: "TEFCA Network",
+      fhir: "FHIR APIs",
+      direct: "Direct Messaging"
     },
     maturityMatrix: [
       {
@@ -2255,7 +2255,7 @@ window.INTEROP_BASIC = (function () {
             },
             {
               href: "https://rce.sequoiaproject.org/rce/",
-              title: "National Address Book & Oversight",
+              title: "TEFCA Network Directory & Oversight",
               desc: "How the national coordinator oversees member organizations and keeps the shared address book current."
             }
           ]
