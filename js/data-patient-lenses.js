@@ -358,12 +358,12 @@
         title: "Patient Verifies Identity Under TEFCA IAS Requirements",
         protocol: "IAS XP SOP v3.0 (NIST IAL2 / AAL2)",
         description:
-          "Inside a TEFCA Individual Access Services (IAS) app, the IAS Provider verifies the individual's identity in accordance with IAS XP SOP v3.0—using a Credential Service Provider (CSP) accredited by an RCE-designated CSP Approval Organization (CSPAO, e.g., Kantara or DirectTrust) at NIST SP 800-63-3 IAL2 + AAL2. Exact token claims vary by CSP implementation.",
+          "Inside a TEFCA Individual Access Services (IAS) app, the IAS Provider verifies the individual's identity under IAS XP SOP v3.0—using a Credential Service Provider (CSP) accredited by an RCE-designated CSP Approval Organization (CSPAO, e.g., Kantara or DirectTrust) at NIST SP 800-63-3 IAL2 + AAL2 (with NIST SP 800-63-4 modernizing remote IAL2 & syncable passkeys). The ecosystem goal is a reusable federated credential across TEFCA IAS, CMS Patient Access APIs, and clinic check-in.",
         facts: [
-          { label: "Identity Standard", value: "NIST SP 800-63-3 IAL2 (IAS XP SOP v3.0)" },
+          { label: "Identity Standard", value: "NIST SP 800-63-3 IAL2 (800-63-4 emerging)" },
           { label: "Session Auth", value: "NIST SP 800-63-3 AAL2 (MFA / Passkey)" },
           { label: "CSP Oversight", value: "Accredited via RCE-designated CSPAOs" },
-          { label: "Consent", value: "IAS Provider Requirements SOP v2.1" }
+          { label: "Reusable Goal", value: "Verify once across TEFCA, CMS & check-in" }
         ],
         activeNodes: ["sender_org", "rce_gov"],
         activeEdges: [
@@ -408,11 +408,11 @@
         title: "Responding Node Validates IAS Listing & Identity Evidence",
         protocol: "TEFCA mTLS + Policy & CSP Proof Check",
         description:
-          "Over mutual TLS, the Responding QHIN/Node verifies the IAS Provider's authorized entry in the RCE Directory and validates the accompanying identity-proofing evidence. For qualifying requests, a TEFCA-connected {{careOrg.label}} is contractually required to respond, subject to SOP §4.5 legal exceptions.",
+          "Over mutual TLS, the Responding QHIN/Node verifies the IAS Provider's authorized entry in the RCE Directory and validates the accompanying identity-proofing evidence. Real-world friction: some major EHR responders have resisted purely CSP-verified federated identity and pushed patients back into local portal re-authentication—a live policy debate across TEFCA and CARIN.",
         facts: [
           { label: "Transport", value: "QHIN-to-QHIN Mutual TLS (TEFCA PKI)" },
           { label: "Identity Check", value: "Validate CSP token / IAS proof (JWKS)" },
-          { label: "Directory Gate", value: "Confirm authorized IAS entry in RCE Dir" },
+          { label: "Live Friction", value: "Some responders still force portal re-auth" },
           { label: "Contractual Duty", value: "Respond to qualifying requests w/ exceptions" }
         ],
         activeNodes: ["init_qhin", "resp_qhin", "rce_dir", "rce_gov"],
@@ -429,12 +429,12 @@
           caption: "TEFCA obligations are contractual under the Common Agreement and IAS XP SOP v3.0—they never override federal or state privacy laws."
         },
         failureMode: {
-          title: "CSP IAL2 Token / JWKS Validation Failure or Uneven IAS Responder Readiness",
-          symptom: "Responding QHIN rejects an IAS query because the CSP's JWKS key rotated or is not in its trusted CSPAO list, verified token demographics mismatch the XCPD query parameters, or the target organization is not yet responding to `T-IAS` in production.",
-          owner: "IAS Provider App & Responding QHIN Gateway Operations",
+          title: "Portal Re-Auth Friction, CSP JWKS Mismatch, or Uneven IAS Readiness",
+          symptom: "Responding QHIN rejects a CSP-only federated identity query and demands local EHR portal re-authentication (undermining verify-once UX), rejects a rotated CSP JWKS key, or the target organization is not yet responding to `T-IAS` in production.",
+          owner: "IAS Provider App, Responding QHIN / EHR Vendor & RCE Governance",
           format: "IHE XCA ebXML RegistryError (Failure)",
-          artifact: `<?xml version="1.0" encoding="UTF-8"?>\n<rs:RegistryResponse xmlns:rs="urn:oasis:names:tc:ebxml-regrep:xsd:rs:3.0"\n                     status="urn:oasis:names:tc:ebxml-regrep:ResponseStatusType:Failure">\n  <rs:RegistryErrorList highestSeverity="urn:oasis:names:tc:ebxml-regrep:ErrorSeverityType:Error">\n    <rs:RegistryError errorCode="XDSRegistryError" codeContext="T-IAS identity proof failed JWKS signature verification or demographic binding check per IAS XP SOP v3.0" severity="urn:oasis:names:tc:ebxml-regrep:ErrorSeverityType:Error"/>\n  </rs:RegistryErrorList>\n</rs:RegistryResponse>`,
-          remediation: "Keep CSP JWKS caches synchronized, ensure XCPD demographics match verified IAL2 claims verbatim, and provide patients fallback to §170.315(g)(10) portal OAuth where T-IAS coverage is incomplete."
+          artifact: `<?xml version="1.0" encoding="UTF-8"?>\n<rs:RegistryResponse xmlns:rs="urn:oasis:names:tc:ebxml-regrep:xsd:rs:3.0"\n                     status="urn:oasis:names:tc:ebxml-regrep:ResponseStatusType:Failure">\n  <rs:RegistryErrorList highestSeverity="urn:oasis:names:tc:ebxml-regrep:ErrorSeverityType:Error">\n    <rs:RegistryError errorCode="XDSRegistryError" codeContext="T-IAS identity verification rejected: CSP federated proof refused or responder requires local portal re-auth" severity="urn:oasis:names:tc:ebxml-regrep:ErrorSeverityType:Error"/>\n  </rs:RegistryErrorList>\n</rs:RegistryResponse>`,
+          remediation: "Align responders on CSPAO-accredited federated identity under IAS SOP v3.0, keep CSP JWKS caches synchronized, and provide fallback to §170.315(g)(10) portal OAuth where T-IAS coverage is incomplete."
         }
       },
       {
@@ -816,13 +816,13 @@
       },
       {
         shortLabel: "App Sync",
-        title: "Structured Clinical Data Synced to Patient's Device",
-        protocol: "200 OK US Core FHIR Bundle",
+        title: "Structured Clinical Data Synced & Shareable via SMART Health Links",
+        protocol: "200 OK US Core Bundle / SMART Health Links",
         description:
-          "The FHIR R4 server returns standardized JSON resources to the app (medications, coded labs, allergies, clinical notes). The patient can view longitudinal trends and revoke app access through the provider's portal—though each provider portal must be connected individually.",
+          "The FHIR R4 server returns standardized JSON resources (medications, coded labs, allergies, clinical notes). Because `§170.315(g)(10)` is read-only pull (`.rs`), patients who want to share aggregated history back to a new clinic at check-in ('Kill the Clipboard') can generate an encrypted **SMART Health Link (QR code)** alongside a **CARIN Digital Insurance Card**.",
         facts: [
           { label: "Payload", value: "Discrete FHIR R4 / US Core JSON" },
-          { label: "Refresh Sync", value: "Uses refresh token where granted" },
+          { label: "Share-Back", value: "SMART Health Links (QR) & Digital Ins. Card" },
           { label: "Revocation", value: "Manageable in provider's Connected Apps" },
           { label: "Tradeoff vs TEFCA", value: "Connect each provider portal 1-by-1" }
         ],
@@ -837,21 +837,21 @@
           format: "HTTP 200 application/fhir+json",
           badge: "Schema-Valid (Redacted)",
           code: `{\n  "resourceType": "Bundle",\n  "id": "pat-labs-8841",\n  "type": "searchset",\n  "total": 1,\n  "entry": [\n    {\n      "fullUrl": "{{careOrg.fhirEndpoint}}/Observation/obs-hba1c-8841",\n      "resource": {\n        "resourceType": "Observation",\n        "id": "obs-hba1c-8841",\n        "meta": { "profile": ["http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab"] },\n        "status": "final",\n        "category": [{ "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "laboratory" }] }],\n        "code": { "coding": [{ "system": "http://loinc.org", "code": "4548-4", "display": "Hemoglobin A1c/Hemoglobin.total in Blood" }] },\n        "subject": { "reference": "Patient/pat-8841" },\n        "effectiveDateTime": "2026-11-18T09:15:00Z",\n        "valueQuantity": { "value": 6.8, "unit": "%", "system": "http://unitsofmeasure.org", "code": "%" }\n      },\n      "search": { "mode": "match" }\n    }\n  ]\n}`,
-          caption: "FHIR §170.315(g)(10) delivers rich discrete US Core clinical data where certified APIs are deployed, while TEFCA IAS aims to reduce portal-by-portal connections."
+          caption: "FHIR §170.315(g)(10) delivers rich discrete US Core clinical data where certified APIs are deployed; SMART Health Links let patients share those records back to clinics at check-in without paper clipboards."
         }
       }
     ],
     trust: [
       {
         shortLabel: "Portal vs UDAP",
-        title: "Identity: Provider Portal Auth vs. Emerging UDAP Tiered OAuth",
-        protocol: "Portal Auth / UDAP Tiered OAuth",
+        title: "Identity & Registration: Portal Auth vs. UDAP DCR / Tiered OAuth",
+        protocol: "Portal Auth / UDAP DCR + Tiered OAuth",
         description:
-          "Most ONC `§170.315(g)(10)` patient flows rely on the provider's patient-facing authentication ({{careOrg.patientPortalName}}). In emerging UDAP Tiered OAuth, an app can pass an `idp` URI hint so the authorization server checks `{idp}/.well-known/udap` and delegates login to a trusted external IdP.",
+          "Most ONC `§170.315(g)(10)` patient flows rely on the provider's patient portal ({{careOrg.patientPortalName}}), while consumer apps still face an N×M registration tax—manually registering across hundreds of EHR and payer developer portals. Emerging **HL7 FAST UDAP** Dynamic Client Registration (SSRAA) and Tiered OAuth (`idp` hint) enable scalable app onboarding and reusable external identity providers.",
         facts: [
-          { label: "Common Today", value: "Provider Patient Portal Authentication" },
-          { label: "Tiered OAuth", value: "Emerging `idp` hint → /.well-known/udap" },
-          { label: "Redirect Flow", value: "App does not receive the user's password" },
+          { label: "Common Today", value: "Provider Portal Auth + Manual App Reg." },
+          { label: "N×M Bottleneck", value: "Apps register across 100s of EHR/payer portals" },
+          { label: "UDAP Fix", value: "Dynamic Client Reg. + Tiered OAuth `idp` hint" },
           { label: "Proxy Support", value: "Supports portal-vetted caregiver proxies" }
         ],
         activeNodes: ["sender_org", "auth_server", "ca_udap"],
@@ -864,7 +864,7 @@
           format: "HTTP GET /oauth2/authorize (HL7 FAST UDAP)",
           badge: "Schema-Valid (Redacted)",
           code: `GET /oauth2/authorize?response_type=code&client_id=consumer-health-app&redirect_uri=https%3A%2F%2Fapp.example%2Fcb&aud={{careOrg.fhirEndpoint}}&scope=openid%20udap%20launch%2Fpatient%20patient%2F*.rs&idp=https%3A%2F%2Fidp.trusted-provider.example&state=st-8841&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256 HTTP/1.1\nHost: auth.careorg.example`,
-          caption: "UDAP Tiered OAuth offers a standards-based bridge between SMART on FHIR and reusable external identity providers."
+          caption: "UDAP Tiered OAuth + Dynamic Client Registration offer a standards-based bridge between SMART on FHIR, reusable digital identities, and automated app registration."
         }
       },
       {
@@ -925,16 +925,16 @@
         }
       },
       {
-        shortLabel: "Compartment Guard",
-        title: "FHIR Gateway Enforces Single-Patient Compartment & Audit",
-        protocol: "API Gateway + FHIR AuditEvent",
+        shortLabel: "Guard & CARIN",
+        title: "Compartment Guard & Post-HIPAA Trust (CARIN Code of Conduct)",
+        protocol: "API Gateway + FTC / CARIN Code of Conduct",
         description:
-          "On each HTTPS request, the FHIR R4 server validates that the Bearer token is active, authorizes the requested resource scope, and restricts access to the authorized `patient` compartment while recording a FHIR `AuditEvent`.",
+          "On each HTTPS request, the FHIR gateway restricts access to the single authorized `patient` compartment and logs a FHIR `AuditEvent`. Crucially, once records leave the HIPAA-covered provider into a non-HIPAA consumer app, **FTC oversight** replaces HIPAA—which is why the **CARIN Code of Conduct** (and DirectTrust CARIN-CFA accreditation, approved as a CMS Health Tech Ecosystem vetting pathway) sets enforceable plain-language privacy, consent, and deletion norms.",
         facts: [
-          { label: "Compartment Check", value: "Server binds token to authorized patient" },
-          { label: "Cross-Patient Block", value: "Unauthorized patient IDs → HTTP 403" },
-          { label: "Revocation", value: "Patient can revoke access via Portal" },
-          { label: "Audit Records", value: "Tracks app access for accountability" }
+          { label: "Compartment Check", value: "Server binds token to authorized patient (403)" },
+          { label: "HIPAA → FTC Cliff", value: "Consumer apps sit outside HIPAA after pull" },
+          { label: "Consumer Trust", value: "CARIN Code of Conduct + DirectTrust CARIN-CFA" },
+          { label: "Revocation & Audit", value: "Revoke in Portal; every read logged" }
         ],
         activeNodes: ["fhir_client", "fhir_server", "auth_server", "receiver_org"],
         activeEdges: [
@@ -947,7 +947,7 @@
           format: "application/fhir+json (AuditEvent)",
           badge: "Schema-Valid (Redacted)",
           code: `{\n  "resourceType": "AuditEvent",\n  "id": "pat-fhir-read-8841",\n  "type": { "system": "http://terminology.hl7.org/CodeSystem/audit-event-type", "code": "rest", "display": "RESTful Operation" },\n  "action": "R",\n  "recorded": "2026-11-27T22:45:10Z",\n  "outcome": "0",\n  "agent": [{ "who": { "reference": "Patient/pat-8841", "display": "Eleanor Doe" }, "requestor": true }],\n  "source": { "observer": { "display": "{{careOrg.label}} FHIR Gateway" } },\n  "entity": [{ "what": { "reference": "Patient/pat-8841" } }]\n}`,
-          caption: "Server-side compartment enforcement and revocable tokens enforce single-patient boundaries on every HTTPS call."
+          caption: "Server-side compartment enforcement protects data in transit and at the EHR gate; the CARIN Code of Conduct & FTC enforcement protect consumer trust after the app receives the data."
         }
       }
     ],
@@ -1050,6 +1050,359 @@
           badge: "Schema-Valid (Redacted)",
           code: `{\n  "resourceType": "CapabilityStatement",\n  "id": "patient-us-core-server",\n  "status": "active",\n  "date": "2026-11-01",\n  "kind": "instance",\n  "implementation": {\n    "description": "{{careOrg.label}} Patient Access FHIR R4 Server",\n    "url": "{{careOrg.fhirEndpoint}}"\n  },\n  "instantiates": ["http://hl7.org/fhir/us/core/CapabilityStatement/us-core-server"],\n  "fhirVersion": "4.0.1",\n  "format": ["application/fhir+json"],\n  "rest": [\n    {\n      "mode": "server",\n      "resource": [\n        { "type": "Patient", "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient", "interaction": [{ "code": "read" }] },\n        { "type": "MedicationRequest", "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-medicationrequest", "interaction": [{ "code": "search-type" }] },\n        { "type": "Observation", "profile": "http://hl7.org/fhir/us/core/StructureDefinition/us-core-observation-lab", "interaction": [{ "code": "search-type" }] }\n      ]\n    }\n  ]\n}`,
           caption: "Unlike TEFCA's cross-org demographic matching, SMART patient access links directly to the local portal record—at the cost of connecting each portal separately."
+        }
+      }
+    ]
+  };
+
+  /* ---------------- FHIR APIs — PAYER ↔ PATIENT (CMS-9115-F / 0057-F & CARIN BLUE BUTTON) ---------------- */
+  NETWORKS.fhir.payerPatientLenses = {
+    data: [
+      {
+        shortLabel: "Pick Plan",
+        title: "Member Selects {{careOrg.label}} & App Discovers CMS Payer API",
+        protocol: "CMS-9115-F / 0057-F + .well-known",
+        description:
+          "Inside a consumer health app, the member selects {{careOrg.label}}. Under **CMS-9115-F** and **CMS-0057-F (Jan 2027)**, CMS-regulated payers (Medicare Advantage, Medicaid, CHIP, Federal Marketplace QHPs) must expose FHIR R4 Patient Access APIs—not ONC `§170.315(g)(10)` EHR APIs. The app resolves the payer's FHIR R4 base URL and fetches `/.well-known/smart-configuration`.",
+        facts: [
+          { label: "Federal Mandate", value: "CMS-9115-F & CMS-0057-F (Jan 2027)" },
+          { label: "Data Standard", value: "CARIN Blue Button IG (EOBs & Claims) + US Core" },
+          { label: "Service Base URL", value: "{{careOrg.fhirEndpoint}}" },
+          { label: "Coverage Caveat", value: "Commercial ERISA plans are exempt from CMS rules" }
+        ],
+        activeNodes: ["sender_org", "fhir_client", "fhir_dir", "fhir_server"],
+        activeEdges: [
+          { from: "sender_org", to: "fhir_client", flowType: "data", label: "Select Health Plan", packetType: "search" },
+          { from: "fhir_client", to: "fhir_dir", flowType: "dir", label: "Resolve Payer Base URL", packetType: "search" },
+          { from: "fhir_client", to: "fhir_server", flowType: "dir", label: ".well-known/smart-config", packetType: "json" }
+        ],
+        wire: {
+          label: "CMS Payer Patient Access API `.well-known/smart-configuration`",
+          format: "HTTP 200 application/json",
+          badge: "Schema-Valid (Redacted)",
+          code: `{\n  "issuer": "{{careOrg.fhirEndpoint}}",\n  "authorization_endpoint": "{{careOrg.fhirEndpoint}}/oauth2/authorize",\n  "token_endpoint": "{{careOrg.fhirEndpoint}}/oauth2/token",\n  "grant_types_supported": ["authorization_code"],\n  "code_challenge_methods_supported": ["S256"],\n  "scopes_supported": ["openid", "fhirUser", "launch/patient", "offline_access", "patient/Patient.rs", "patient/Coverage.rs", "patient/ExplanationOfBenefit.rs"],\n  "capabilities": ["launch-standalone", "client-public", "permission-v2", "permission-patient", "sso-openid-connect"]\n}`,
+          caption: "CMS-regulated health plans publish Patient Access APIs under CMS-9115-F / CMS-0057-F (distinct from ONC's EHR certification rules); employer self-funded ERISA plans remain exempt."
+        },
+        failureMode: {
+          title: "Commercial ERISA Plan Exemption or Unlisted Payer Endpoint",
+          symptom: "A member with an employer-sponsored self-funded (ERISA) health plan tries to link their insurer in a consumer app, only to find no Patient Access API available—because CMS-9115-F / CMS-0057-F apply only to CMS-regulated plans (MA, Medicaid, CHIP, QHP), and payers lack a single CHPL-style federal endpoint registry.",
+          owner: "Employer / ERISA Plan Sponsor (voluntary adoption) & Health Plan Developer Portal",
+          format: "FHIR R4 OperationOutcome (Endpoint Unavailable)",
+          artifact: `{\n  "resourceType": "OperationOutcome",\n  "issue": [\n    {\n      "severity": "error",\n      "code": "not-found",\n      "diagnostics": "No CMS-9115-F / CARIN Blue Button Patient Access FHIR endpoint published for this commercial ERISA plan."\n    }\n  ]\n}`,
+          remediation: "Check whether the plan participates voluntarily (e.g., via CMS Health Tech Ecosystem pledges or CARIN Blue Button support); otherwise use plan portal exports or provider clinical FHIR/TEFCA feeds."
+        }
+      },
+      {
+        shortLabel: "Member Login",
+        title: "OAuth 2.0 + PKCE Redirect to Health Plan Member Portal",
+        protocol: "OAuth 2.0 Auth Code + PKCE (RFC 7636)",
+        description:
+          "The app opens a system browser redirected to {{careOrg.patientPortalName}} with a PKCE `code_challenge`. The member signs in directly with their health plan credentials—or via an optional reusable federated credential (`idp` hint under emerging UDAP Tiered OAuth)—so the consumer app never sees the password.",
+        facts: [
+          { label: "Authentication", value: "Health Plan Member Portal Login" },
+          { label: "Reusable ID Goal", value: "Emerging UDAP Tiered OAuth / Federated IdP" },
+          { label: "PKCE Protection", value: "S256 challenge blocks auth-code theft" },
+          { label: "Password Safety", value: "Credentials stay at the health plan" }
+        ],
+        activeNodes: ["sender_org", "fhir_client", "auth_server"],
+        activeEdges: [
+          { from: "fhir_client", to: "auth_server", flowType: "trust", label: "Redirect + PKCE Challenge", packetType: "lock" },
+          { from: "sender_org", to: "auth_server", flowType: "trust", label: "Member Portal Login", packetType: "token", curve: 54 }
+        ],
+        wire: {
+          label: "CMS Patient Access OAuth 2.0 + PKCE Authorization Request",
+          format: "HTTP GET /oauth2/authorize",
+          badge: "Schema-Valid (Redacted)",
+          code: `GET /oauth2/authorize?response_type=code&client_id=consumer-wallet-app&redirect_uri=https%3A%2F%2Fapp.example%2Fcb&aud={{careOrg.fhirEndpoint}}&scope=launch%2Fpatient%20openid%20offline_access%20patient%2FPatient.rs%20patient%2FCoverage.rs%20patient%2FExplanationOfBenefit.rs&state=st-8841-bb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256 HTTP/1.1\nHost: auth.payer.example`,
+          caption: "Member authorizes CARIN Blue Button scopes (`ExplanationOfBenefit`, `Coverage`) plus any clinical/prior-auth resources exposed by the plan."
+        }
+      },
+      {
+        shortLabel: "Grant Scopes",
+        title: "Member Authorizes Claims, Coverage & Prior-Auth Scopes",
+        protocol: "SMART App Launch v2 + CARIN Blue Button",
+        description:
+          "The health plan's authorization server displays clear member consent screens—often highlighting whether the app attests to the **CARIN Code of Conduct**—and issues a member-scoped access token covering `patient/ExplanationOfBenefit.rs`, `patient/Coverage.rs`, US Core clinical data, and (by Jan 2027 under CMS-0057-F) prior-authorization decisions.",
+        facts: [
+          { label: "Core Scopes", value: "ExplanationOfBenefit, Coverage, Patient" },
+          { label: "CMS-0057-F Add", value: "Prior Auth status & decisions (Jan 2027)" },
+          { label: "Privacy Notice", value: "Discloses HIPAA → FTC shift & CARIN Code" },
+          { label: "Revocation", value: "Member revokes anytime in plan portal" }
+        ],
+        activeNodes: ["auth_server", "fhir_client"],
+        activeEdges: [
+          { from: "fhir_client", to: "auth_server", flowType: "trust", label: "Code + PKCE Verifier", packetType: "token" },
+          { from: "auth_server", to: "fhir_client", flowType: "ack", label: "Member-Scoped Token", packetType: "token" }
+        ],
+        wire: {
+          label: "CMS Payer Patient-Scoped Token Response (CARIN Blue Button)",
+          format: "HTTP 200 application/json",
+          badge: "Schema-Valid (Redacted)",
+          code: `{\n  "access_token": "tok_example_payer_member_8841",\n  "token_type": "Bearer",\n  "expires_in": 3600,\n  "refresh_token": "rt_bb_7c41a9e0f2b1",\n  "patient": "member-8841",\n  "scope": "patient/Patient.rs patient/Coverage.rs patient/ExplanationOfBenefit.rs offline_access"\n}`,
+          caption: "Under CMS rules, payers may ask apps to attest to privacy practices (such as the CARIN Code of Conduct) and inform members before redirecting, without denying member-directed access."
+        }
+      },
+      {
+        shortLabel: "Pull Claims",
+        title: "Consumer App Pulls CARIN Blue Button EOBs & Coverage",
+        protocol: "HTTPS + CARIN Blue Button IG (v2.2.0)",
+        description:
+          "With the Bearer token, the consumer app queries {{careOrg.label}}'s FHIR R4 endpoint for adjudicated claims (`ExplanationOfBenefit`), active plan coverage (`Coverage`—also powering the **CARIN Digital Insurance Card IG**), clinical data held by the payer (US Core), and CMS-0057-F prior authorization decisions.",
+        facts: [
+          { label: "Claims Profile", value: "HL7 CARIN Blue Button IG (CPCDS → FHIR)" },
+          { label: "Insurance Card", value: "CARIN Digital Insurance Card IG (Coverage)" },
+          { label: "Clinical + PA", value: "Payer US Core + CMS-0057-F Prior Auth" },
+          { label: "Compartment Guard", value: "Single-member boundary enforced (403)" }
+        ],
+        activeNodes: ["fhir_client", "fhir_server", "receiver_org"],
+        activeEdges: [
+          { from: "fhir_client", to: "fhir_server", flowType: "data", label: "GET /ExplanationOfBenefit & /Coverage", packetType: "json" },
+          { from: "fhir_server", to: "receiver_org", flowType: "data", label: "Query Member Claims & Plan", packetType: "search" }
+        ],
+        wire: {
+          label: "CARIN Blue Button `ExplanationOfBenefit` & `Coverage` Query",
+          format: "HTTPS GET application/fhir+json",
+          badge: "Schema-Valid (Redacted)",
+          code: `GET {{careOrg.fhirEndpoint}}/ExplanationOfBenefit?patient=member-8841&_include=ExplanationOfBenefit:coverage HTTP/1.1\nAuthorization: Bearer tok_example_payer_member_8841\nAccept: application/fhir+json; fhirVersion=4.0`,
+          caption: "CARIN Blue Button maps 240+ Common Payer Consumer Data Set (CPCDS) claim fields into standardized FHIR R4 `ExplanationOfBenefit` and `Coverage` resources."
+        }
+      },
+      {
+        shortLabel: "Sync & Wallet",
+        title: "Claims, Coverage & Digital Insurance Card Sync to Member's App",
+        protocol: "200 OK CARIN Blue Button + Digital Ins. Card",
+        description:
+          "The payer gateway returns structured `ExplanationOfBenefit` and `Coverage` JSON bundles. Combined with provider clinical records, members can track out-of-pocket costs, verify prior authorizations, carry a **CARIN Digital Insurance Card** in their phone wallet, and share history at clinic check-in via **SMART Health Links** ('Kill the Clipboard').",
+        facts: [
+          { label: "Payload", value: "CARIN Blue Button EOB + Coverage JSON" },
+          { label: "Check-In UX", value: "CARIN Digital Ins. Card + SMART Health Links" },
+          { label: "Longitudinal Win", value: "Claims reveal visits across every in-network site" },
+          { label: "Note", value: "Claims complement—not replace—full clinical EHR notes" }
+        ],
+        activeNodes: ["receiver_org", "fhir_server", "fhir_client", "sender_org"],
+        activeEdges: [
+          { from: "receiver_org", to: "fhir_server", flowType: "ack", label: "CARIN BB EOB + Coverage", packetType: "json" },
+          { from: "fhir_server", to: "fhir_client", flowType: "ack", label: "200 OK FHIR Bundle", packetType: "json" },
+          { from: "fhir_client", to: "sender_org", flowType: "ack", label: "Render Claims & Digital Card", packetType: "check" }
+        ],
+        wire: {
+          label: "Validator-Grade CARIN Blue Button `ExplanationOfBenefit` + `Coverage` Bundle",
+          format: "HTTP 200 application/fhir+json",
+          badge: "Schema-Valid (Redacted)",
+          code: `{\n  "resourceType": "Bundle",\n  "id": "carin-bb-member-8841",\n  "type": "searchset",\n  "total": 2,\n  "entry": [\n    {\n      "fullUrl": "{{careOrg.fhirEndpoint}}/ExplanationOfBenefit/eob-outpat-8841",\n      "resource": {\n        "resourceType": "ExplanationOfBenefit",\n        "id": "eob-outpat-8841",\n        "meta": { "profile": ["http://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit-Outpatient-Institutional"] },\n        "status": "active",\n        "type": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/claim-type", "code": "institutional" }] },\n        "use": "claim",\n        "patient": { "reference": "Patient/member-8841" },\n        "created": "2026-11-20T14:30:00Z",\n        "insurer": { "display": "{{careOrg.label}}" },\n        "provider": { "display": "Regional Health System" },\n        "outcome": "complete",\n        "insurance": [{ "focal": true, "coverage": { "reference": "Coverage/cov-8841" } }],\n        "total": [{ "category": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/adjudication", "code": "submitted" }] }, "amount": { "value": 420.00, "currency": "USD" } }]\n      }\n    },\n    {\n      "fullUrl": "{{careOrg.fhirEndpoint}}/Coverage/cov-8841",\n      "resource": {\n        "resourceType": "Coverage",\n        "id": "cov-8841",\n        "meta": { "profile": ["http://hl7.org/fhir/us/insurance-card/StructureDefinition/C4DIC-Coverage"] },\n        "status": "active",\n        "subscriberId": "SUB-8841-MA",\n        "beneficiary": { "reference": "Patient/member-8841" },\n        "payor": [{ "display": "{{careOrg.label}}" }]\n      }\n    }\n  ]\n}`,
+          caption: "Adjudicated CARIN Blue Button claims + `C4DIC-Coverage` give members a portable cross-provider care timeline and a standards-based digital insurance card."
+        }
+      }
+    ],
+    trust: [
+      {
+        shortLabel: "Auth & Reg",
+        title: "Member Portal Auth vs. N×M Payer Registration & UDAP",
+        protocol: "Portal OAuth / HL7 FAST UDAP DCR",
+        description:
+          "Today, consumer apps must manually register across dozens of individual health plan developer portals (the N×M registration tax), and members sign in via each plan's portal. Emerging **HL7 FAST UDAP** Dynamic Client Registration (SSRAA) + **Tiered OAuth** enable automated app vetting and reusable federated credentials across payers and providers.",
+        facts: [
+          { label: "Current Bottleneck", value: "Manual app registration per payer portal" },
+          { label: "Member Login", value: "Health plan portal credentials today" },
+          { label: "UDAP / FAST Fix", value: "Dynamic Client Reg. + Tiered OAuth `idp`" },
+          { label: "Password Safety", value: "App never receives member password" }
+        ],
+        activeNodes: ["sender_org", "auth_server", "ca_udap"],
+        activeEdges: [
+          { from: "sender_org", to: "auth_server", flowType: "trust", label: "Member Portal Login", packetType: "token", curve: 54 },
+          { from: "ca_udap", to: "auth_server", flowType: "trust", label: "UDAP DCR / Tiered IdP", packetType: "cert" }
+        ],
+        wire: {
+          label: "UDAP Tiered OAuth Request to Payer Authorization Server",
+          format: "HTTP GET /oauth2/authorize (HL7 FAST UDAP)",
+          badge: "Schema-Valid (Redacted)",
+          code: `GET /oauth2/authorize?response_type=code&client_id=consumer-wallet-app&redirect_uri=https%3A%2F%2Fapp.example%2Fcb&aud={{careOrg.fhirEndpoint}}&scope=openid%20udap%20launch%2Fpatient%20patient%2FExplanationOfBenefit.rs%20patient%2FCoverage.rs&idp=https%3A%2F%2Fidp.trusted-provider.example&state=st-8841-bb&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256 HTTP/1.1\nHost: auth.payer.example`,
+          caption: "Pairing reusable digital credentials with UDAP Dynamic Client Registration removes both member login fatigue and developer portal registration bottlenecks."
+        }
+      },
+      {
+        shortLabel: "PKCE Security",
+        title: "OAuth 2.0 Authorization Code + PKCE (`S256`) Protection",
+        protocol: "RFC 7636 PKCE + Modern TLS",
+        description:
+          "SMART App Launch v2 requires PKCE (`S256`) over modern TLS so mobile and browser consumer apps can securely exchange one-time authorization codes without embedding static client secrets.",
+        facts: [
+          { label: "Flow", value: "Authorization Code + PKCE (S256)" },
+          { label: "Threat Mitigated", value: "Mobile auth-code interception" },
+          { label: "Transport", value: "HTTPS (modern TLS) + exact Redirect URI" },
+          { label: "Member Control", value: "Granular consent & portal revocation" }
+        ],
+        activeNodes: ["fhir_client", "auth_server"],
+        activeEdges: [
+          { from: "fhir_client", to: "auth_server", flowType: "trust", label: "code_challenge (SHA-256)", packetType: "lock" },
+          { from: "auth_server", to: "fhir_client", flowType: "ack", label: "One-Time Auth Code", packetType: "token" }
+        ],
+        wire: {
+          label: "RFC 7636 PKCE Token Exchange at Payer Auth Server",
+          format: "HTTP POST application/x-www-form-urlencoded",
+          badge: "Schema-Valid (Redacted)",
+          code: `POST /oauth2/token HTTP/1.1\nHost: auth.payer.example\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code\n&code=SplxlOBeZQQYbYS6WxSbBB\n&redirect_uri=https%3A%2F%2Fapp.example%2Fcb\n&client_id=consumer-wallet-app\n&code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk`,
+          caption: "PKCE cryptographically binds the token request to the exact consumer app instance that initiated member login."
+        }
+      },
+      {
+        shortLabel: "CARIN Conduct",
+        title: "HIPAA → FTC Privacy Boundary & CARIN Code of Conduct",
+        protocol: "FTC Oversight + CARIN Code of Conduct",
+        description:
+          "Once claims and EOB data leave a HIPAA-covered health plan into a member-chosen consumer app, **HIPAA no longer governs the app**—oversight shifts to the **FTC** (including the FTC Health Breach Notification Rule). The **CARIN Code of Conduct** (and DirectTrust CARIN-CFA accreditation, approved as an app-vetting pathway for the CMS Health Tech Ecosystem) establishes verifiable plain-language privacy notices, explicit opt-in consent, no covert data sales, and deletion rights.",
+        facts: [
+          { label: "HIPAA → FTC Cliff", value: "FTC rules replace HIPAA inside consumer apps" },
+          { label: "Trust Standard", value: "CARIN Code of Conduct (public attestation)" },
+          { label: "Accreditation", value: "DirectTrust CARIN-CFA & CMS Ecosystem vetting" },
+          { label: "Member Rights", value: "Plain-English terms, opt-in sharing & deletion" }
+        ],
+        activeNodes: ["auth_server", "fhir_client"],
+        activeEdges: [
+          { from: "auth_server", to: "fhir_client", flowType: "ack", label: "CARIN-Attested Scoped Token", packetType: "token" }
+        ],
+        wire: {
+          label: "Illustrative Payer Token Introspection w/ CARIN Blue Button Scopes",
+          format: "application/json (RFC 7662)",
+          badge: "Schema-Valid (Redacted)",
+          code: `{\n  "active": true,\n  "sub": "member-portal-user-8841",\n  "patient": "member-8841",\n  "scope": "patient/Patient.rs patient/Coverage.rs patient/ExplanationOfBenefit.rs",\n  "exp": 1795841600,\n  "iat": 1795838000\n}`,
+          caption: "CMS rules encourage health plans to inform members about consumer app privacy practices (such as CARIN Code of Conduct attestation) without using privacy pretexts to block member-directed access."
+        },
+        failureMode: {
+          title: "Expired / Revoked Refresh Token (`invalid_grant`) Halts Claims Sync",
+          symptom: "When a member changes plans, resets their portal password, or revokes the app in Connected Apps, background token refresh returns `400 invalid_grant`—stopping new EOB and prior-authorization updates.",
+          owner: "Consumer Health App Developer (must prompt member re-authorization)",
+          format: "RFC 6749 OAuth 2.0 Error JSON (HTTP 400)",
+          artifact: `HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\n  "error": "invalid_grant",\n  "error_description": "Refresh token expired, member disenrolled, or app access revoked in payer portal."\n}`,
+          remediation: "Handle `invalid_grant` cleanly, preserve historical member data locally per the CARIN Code of Conduct, and prompt the member to reconnect (or link their new plan via CMS-0057-F Payer-to-Payer / Patient Access)."
+        }
+      },
+      {
+        shortLabel: "Audit & Scope",
+        title: "Payer FHIR Gateway Enforces Single-Member Compartment & Audit",
+        protocol: "API Gateway + FHIR AuditEvent",
+        description:
+          "Every request to `ExplanationOfBenefit` or `Coverage` is validated against the active Bearer token and bound strictly to the authenticated member's compartment while logging a FHIR `AuditEvent`.",
+        facts: [
+          { label: "Compartment Check", value: "Server binds token to authorized member" },
+          { label: "Cross-Member Block", value: "Unauthorized member IDs → HTTP 403" },
+          { label: "Revocation", value: "Revocable anytime in health plan portal" },
+          { label: "Audit Records", value: "Logged per payer security & CMS reporting" }
+        ],
+        activeNodes: ["fhir_client", "fhir_server", "auth_server", "receiver_org"],
+        activeEdges: [
+          { from: "fhir_client", to: "fhir_server", flowType: "data", label: "Bearer Token + EOB Request", packetType: "lock" },
+          { from: "fhir_server", to: "auth_server", flowType: "trust", label: "Verify Active Token", packetType: "cert" },
+          { from: "fhir_server", to: "receiver_org", flowType: "ack", label: "Authorized Member Read", packetType: "check" }
+        ],
+        wire: {
+          label: "FHIR R4 AuditEvent for Single-Member Claims Read",
+          format: "application/fhir+json (AuditEvent)",
+          badge: "Schema-Valid (Redacted)",
+          code: `{\n  "resourceType": "AuditEvent",\n  "id": "payer-pat-read-8841",\n  "type": { "system": "http://terminology.hl7.org/CodeSystem/audit-event-type", "code": "rest", "display": "RESTful Operation" },\n  "action": "R",\n  "recorded": "2026-11-27T22:45:10Z",\n  "outcome": "0",\n  "agent": [{ "who": { "reference": "Patient/member-8841", "display": "Eleanor Doe" }, "requestor": true }],\n  "source": { "observer": { "display": "{{careOrg.label}} CMS FHIR Gateway" } },\n  "entity": [{ "what": { "reference": "Patient/member-8841" } }]\n}`,
+          caption: "CMS-0057-F also requires impacted payers to report annual Patient Access API utilization metrics to CMS."
+        }
+      }
+    ],
+    directory: [
+      {
+        shortLabel: "Payer Lists",
+        title: "CMS Payer Developer Portals & Fragmented Endpoint Discovery",
+        protocol: "CMS-9115-F / CMS-0057-F / HL7 FAST NDH",
+        description:
+          "Unlike ONC-certified EHRs (tracked centrally in CHPL and ONC Lantern), CMS-regulated health plans publish Patient Access API documentation on individual payer developer portals. That fragmentation makes **HL7 FAST National Directory (NDH)** and **CMS Health Tech Ecosystem** directories critical so consumer apps can reliably locate payer endpoints.",
+        facts: [
+          { label: "Contrast w/ EHRs", value: "No single CHPL/Lantern registry for payers yet" },
+          { label: "Mandated Plans", value: "MA, Medicaid, CHIP & QHP (ERISA exempt)" },
+          { label: "Unifying Effort", value: "HL7 FAST NDH + CMS Ecosystem directories" },
+          { label: "Payer Directory API", value: "CMS-9115-F also requires public Provider Dir. API" }
+        ],
+        activeNodes: ["receiver_org", "fhir_server", "fhir_dir"],
+        activeEdges: [
+          { from: "receiver_org", to: "fhir_server", flowType: "dir", label: "Host CMS FHIR Base URL", packetType: "server" },
+          { from: "fhir_server", to: "fhir_dir", flowType: "dir", label: "Publish Payer Endpoint", packetType: "json" }
+        ],
+        wire: {
+          label: "Validator-Grade FHIR R4 `Endpoint` Resource (CMS Payer Patient Access)",
+          format: "application/fhir+json (Endpoint)",
+          badge: "Schema-Valid (Redacted)",
+          code: `{\n  "resourceType": "Endpoint",\n  "id": "payer-patient-fhir-{{careOrg.slug}}",\n  "status": "active",\n  "connectionType": {\n    "system": "http://terminology.hl7.org/CodeSystem/endpoint-connection-type",\n    "code": "hl7-fhir-rest"\n  },\n  "name": "{{careOrg.label}} CMS Patient Access FHIR R4",\n  "payloadType": [\n    { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/endpoint-payload-type", "code": "any" }] }\n  ],\n  "payloadMimeType": ["application/fhir+json"],\n  "address": "{{careOrg.fhirEndpoint}}"\n}`,
+          caption: "Standardizing payer `Endpoint` publication in HL7 FAST NDH solves one of consumer health tech's hardest discovery gaps."
+        }
+      },
+      {
+        shortLabel: "Plan Picker",
+        title: "Consumer Apps Map Plan Brands & Line-of-Business Endpoints",
+        protocol: "SMART Brands / Payer Endpoint Lists",
+        description:
+          "Because one health insurer often operates separate endpoints for Medicare Advantage, state Medicaid, and Marketplace QHPs, consumer apps curate payer brand lists (or use aggregators) so members can search by the plan name on their insurance card.",
+        facts: [
+          { label: "User UX", value: "Member searches by plan name on card" },
+          { label: "Known Friction", value: "One insurer may run separate MA/Medicaid URLs" },
+          { label: "Digital Card Win", value: "CARIN Digital Ins. Card embeds plan metadata" },
+          { label: "Emerging Standard", value: "HL7 FAST NDH + SMART Brands" }
+        ],
+        activeNodes: ["sender_org", "fhir_client", "fhir_dir"],
+        activeEdges: [
+          { from: "sender_org", to: "fhir_client", flowType: "dir", label: "Search '{{careOrg.shortLabel}}'", packetType: "search" },
+          { from: "fhir_client", to: "fhir_dir", flowType: "dir", label: "Match Plan → Base URL", packetType: "search" }
+        ],
+        wire: {
+          label: "Payer Brand `Organization` Entry (FHIR R4)",
+          format: "application/fhir+json (Organization)",
+          badge: "Schema-Valid (Redacted)",
+          code: `{\n  "resourceType": "Organization",\n  "id": "payer-brand-{{careOrg.slug}}",\n  "active": true,\n  "name": "{{careOrg.label}}",\n  "alias": ["Medicare Advantage / Medicaid Member API"],\n  "endpoint": [\n    { "reference": "Endpoint/payer-patient-fhir-{{careOrg.slug}}", "display": "{{careOrg.fhirEndpoint}}" }\n  ]\n}`,
+          caption: "Mapping consumer-recognizable plan brands and lines of business prevents members from hitting dead-end portals."
+        }
+      },
+      {
+        shortLabel: "Well-Known",
+        title: "Live Self-Discovery of Payer OAuth & Optional UDAP Metadata",
+        protocol: "GET /.well-known/smart-configuration",
+        description:
+          "Once the member selects {{careOrg.label}}, the app fetches `/.well-known/smart-configuration` (and `/.well-known/udap` where supported) to discover live OAuth authorize, token, and revocation URLs.",
+        facts: [
+          { label: "Authoritative For", value: "Live OAuth/SMART config of payer API" },
+          { label: "Reveals", value: "Authorize, Token & Revocation endpoints" },
+          { label: "UDAP Support", value: "/.well-known/udap (emerging for DCR)" },
+          { label: "Benefit", value: "Reduces hardcoded payer OAuth drift" }
+        ],
+        activeNodes: ["fhir_client", "fhir_server", "auth_server"],
+        activeEdges: [
+          { from: "fhir_client", to: "fhir_server", flowType: "dir", label: "GET /.well-known/smart-config", packetType: "search" },
+          { from: "fhir_server", to: "fhir_client", flowType: "ack", label: "Payer OAuth Endpoints", packetType: "json" }
+        ],
+        wire: {
+          label: "Payer `.well-known/smart-configuration` Discovery Document",
+          format: "HTTP 200 application/json",
+          badge: "Schema-Valid (Redacted)",
+          code: `{\n  "issuer": "{{careOrg.fhirEndpoint}}",\n  "authorization_endpoint": "{{careOrg.fhirEndpoint}}/oauth2/authorize",\n  "token_endpoint": "{{careOrg.fhirEndpoint}}/oauth2/token",\n  "revocation_endpoint": "{{careOrg.fhirEndpoint}}/oauth2/revoke",\n  "grant_types_supported": ["authorization_code"],\n  "code_challenge_methods_supported": ["S256"],\n  "capabilities": ["launch-standalone", "client-public", "permission-v2", "permission-patient", "sso-openid-connect"]\n}`,
+          caption: "Self-describing OAuth metadata works identically across provider EHRs and CMS payer gateways."
+        }
+      },
+      {
+        shortLabel: "Capabilities",
+        title: "Inspect `/metadata` for CARIN Blue Button & CMS-0057-F Profiles",
+        protocol: "GET /metadata (CapabilityStatement)",
+        description:
+          "The app inspects `/metadata` (`CapabilityStatement`) to verify FHIR R4 (`4.0.1`) plus supported **CARIN Blue Button** (`ExplanationOfBenefit`), **CARIN Digital Insurance Card** (`Coverage`), US Core clinical resources, and CMS-0057-F prior-authorization extensions.",
+        facts: [
+          { label: "Endpoint", value: "GET {{careOrg.fhirEndpoint}}/metadata" },
+          { label: "Confirms", value: "CARIN Blue Button EOB + Coverage + US Core" },
+          { label: "Member Context", value: "Provided by OAuth `patient` launch context" },
+          { label: "CMS-0057-F", value: "Adds Prior Auth info by Jan 2027" }
+        ],
+        activeNodes: ["fhir_client", "fhir_server"],
+        activeEdges: [
+          { from: "fhir_client", to: "fhir_server", flowType: "dir", label: "GET /metadata", packetType: "search" },
+          { from: "fhir_server", to: "fhir_client", flowType: "ack", label: "CapabilityStatement", packetType: "json" }
+        ],
+        wire: {
+          label: "Validator-Grade Payer FHIR R4 `CapabilityStatement` (CARIN Blue Button)",
+          format: "application/fhir+json (CapabilityStatement)",
+          badge: "Schema-Valid (Redacted)",
+          code: `{\n  "resourceType": "CapabilityStatement",\n  "id": "payer-carin-bb-server",\n  "status": "active",\n  "date": "2026-11-01",\n  "kind": "instance",\n  "implementation": {\n    "description": "{{careOrg.label}} CMS Patient Access FHIR R4 Server",\n    "url": "{{careOrg.fhirEndpoint}}"\n  },\n  "instantiates": ["http://hl7.org/fhir/us/carin-bb/CapabilityStatement/c4bb"],\n  "fhirVersion": "4.0.1",\n  "format": ["application/fhir+json"],\n  "rest": [\n    {\n      "mode": "server",\n      "resource": [\n        { "type": "Patient", "profile": "http://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-Patient", "interaction": [{ "code": "read" }] },\n        { "type": "Coverage", "profile": "http://hl7.org/fhir/us/insurance-card/StructureDefinition/C4DIC-Coverage", "interaction": [{ "code": "search-type" }] },\n        { "type": "ExplanationOfBenefit", "profile": "http://hl7.org/fhir/us/carin-bb/StructureDefinition/C4BB-ExplanationOfBenefit", "interaction": [{ "code": "search-type" }] }\n      ]\n    }\n  ]\n}`,
+          caption: "Inspecting `/metadata` confirms CARIN Blue Button & Digital Insurance Card profile versions before the consumer app queries member claims."
         }
       }
     ]

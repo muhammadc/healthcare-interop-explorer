@@ -71,6 +71,13 @@ const patientCtx = {
   scenario: getScenario("patient", "health_system")
 };
 
+const payerPatientCtx = {
+  sender: CARE_SETTINGS.patient,
+  receiver: CARE_SETTINGS.payer,
+  careOrg: CARE_SETTINGS.payer,
+  scenario: getScenario("patient", "payer")
+};
+
 const errors = [];
 const stats = {
   stepsChecked: 0,
@@ -100,7 +107,9 @@ const ALLOWED_FHIR_TYPES = new Set([
   "Consent",
   "OperationOutcome",
   "DocumentReference",
-  "Patient"
+  "Patient",
+  "ExplanationOfBenefit",
+  "Coverage"
 ]);
 
 function validateFhirResource(id, res, depth = 0) {
@@ -238,6 +247,23 @@ function validateFhirResource(id, res, depth = 0) {
       break;
     }
     case "Patient": {
+      break;
+    }
+    case "ExplanationOfBenefit": {
+      for (const req of ["status", "type", "use", "patient", "created", "insurer", "provider", "outcome", "insurance"]) {
+        if (!res[req]) fail(id, `ExplanationOfBenefit missing mandatory '${req}'`);
+      }
+      if (!Array.isArray(res.insurance) || res.insurance.length === 0) {
+        fail(id, "ExplanationOfBenefit missing non-empty 'insurance[]'");
+      }
+      break;
+    }
+    case "Coverage": {
+      if (!res.status) fail(id, "Coverage missing mandatory 'status'");
+      if (!res.beneficiary?.reference) fail(id, "Coverage missing mandatory 'beneficiary.reference'");
+      if (!Array.isArray(res.payor) || res.payor.length === 0) {
+        fail(id, "Coverage missing mandatory non-empty 'payor[]'");
+      }
       break;
     }
   }
@@ -419,7 +445,8 @@ for (const [netId, net] of Object.entries(NETWORKS)) {
 
   for (const [groupName, lensMap, ctx] of [
     ["org", net.lenses, orgCtx],
-    ["patient", net.patientLenses || {}, patientCtx]
+    ["patient", net.patientLenses || {}, patientCtx],
+    ["payerPatient", net.payerPatientLenses || {}, payerPatientCtx]
   ]) {
     for (const [lensId, steps] of Object.entries(lensMap)) {
       steps.forEach((step, idx) => {

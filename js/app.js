@@ -319,7 +319,10 @@
           }
         : null,
       lenses: mergeLenses(adv.lenses, bNet.lenses),
-      patientLenses: mergeLenses(adv.patientLenses, bNet.patientLenses)
+      patientLenses: mergeLenses(adv.patientLenses, bNet.patientLenses),
+      payerPatientLenses: adv.payerPatientLenses
+        ? mergeLenses(adv.payerPatientLenses, bNet.payerPatientLenses)
+        : undefined
     };
 
     basicNetworkCache[netId] = merged;
@@ -508,8 +511,19 @@
     return isBasicMode() ? buildBasicNetwork(netId) : NETWORKS[netId];
   }
 
+  function isPayerPatientFhir() {
+    return (
+      state.networkId === "fhir" &&
+      isPatientInvolved() &&
+      (state.senderId === "payer" || state.receiverId === "payer")
+    );
+  }
+
   function getCurrentSteps() {
     const net = getCurrentNetwork();
+    if (isPayerPatientFhir() && net.payerPatientLenses && net.payerPatientLenses[state.lens]) {
+      return net.payerPatientLenses[state.lens];
+    }
     if (isPatientInvolved() && net.patientLenses && net.patientLenses[state.lens]) {
       return net.patientLenses[state.lens];
     }
@@ -783,11 +797,20 @@
     scenarioTitle.textContent = ctx.scenario.title;
 
     if (pa) {
-      patientSupportText.textContent = pa.shortBadge || pa.badge;
+      const payerPat = isPayerPatientFhir();
+      patientSupportText.textContent = payerPat
+        ? (basic ? "Patient Access: Connect to Your Health Plan" : "Patient Access: CMS-9115-F / 0057-F (CARIN Blue Button)")
+        : (pa.shortBadge || pa.badge);
       patientSupportCta.textContent = patientFlow ? "Exit Patient" : "Try Patient →";
-      pSpecModel.textContent = pa.model;
-      pSpecIdentity.textContent = pa.identity;
-      pSpecCredential.textContent = pa.credential;
+      pSpecModel.textContent = payerPat
+        ? (basic ? "Health Plan Claims & Coverage API" : "CMS Patient Access API (CARIN Blue Button + Digital Ins. Card)")
+        : pa.model;
+      pSpecIdentity.textContent = payerPat
+        ? (basic ? "Your Health Plan Login" : "Health Plan Member Portal (or Emerging UDAP Tiered OAuth)")
+        : pa.identity;
+      pSpecCredential.textContent = payerPat
+        ? (basic ? "One-Time Plan Permission" : "OAuth 2.0 + PKCE · FTC + CARIN Code of Conduct")
+        : pa.credential;
     }
     patientSpecStrip.classList.toggle("is-hidden", !patientFlow);
 

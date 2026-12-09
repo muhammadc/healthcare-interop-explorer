@@ -2099,16 +2099,16 @@ window.INTEROP_NETWORKS = (function () {
         fhir: "45 CFR §170.404(b)(2) Lists &amp; Self-Discovery: 201 certified EHR developers publish ~80,550 CHPL service base URLs polled every 24 hrs by ONC Lantern (99.3% HTTP 200, 99.0% FHIR R4, 66.8% SMART config; Nov 2026 — per-practice vs. per-system counts ≠ market share), plus NPPES, FAST NDH &amp; live <code>.well-known</code> / <code>/metadata</code>."
       },
       {
-        dimension: "Direct Patient Access & Identity",
+        dimension: "Direct Patient Access & Share-Back",
         direct: "ONC §170.315(e)(1) VDT (Emerging / Rare — Near-Zero Adoption): Patient portal push to an accredited personal Direct inbox under ATAB (legacy NATE NBB4C retired).",
-        tefca: "Contractual &amp; Fee-Free T-IAS (Emerging / Rare in Practice): Patient-initiated pull via IAS Provider apps using CSPAO-accredited CSP proofing (NIST IAL2 + AAL2 per IAS XP SOP v3.0).",
-        fhir: "ONC §170.315(g)(10) Patient Access (Ubiquitous in Acute/Amb.): Patient-initiated pull via provider portal OAuth 2.0 + PKCE (≥3-mo refresh token for confidential &amp; capable native apps, <code>patient/*.rs</code> scopes) or emerging UDAP Tiered OAuth."
+        tefca: "Contractual &amp; Fee-Free T-IAS (Emerging / Rare in Practice): Patient-initiated pull via IAS Provider apps using CSPAO-accredited CSP proofing (NIST IAL2 + AAL2 per IAS XP SOP v3.0; federated identity vs. portal re-auth remains live friction).",
+        fhir: "ONC §170.315(g)(10) &amp; CMS CARIN Blue Button (Ubiquitous): Portal OAuth 2.0 + PKCE (≥3-mo refresh, <code>patient/*.rs</code>) or UDAP Tiered OAuth; non-HIPAA apps rely on FTC + <strong>CARIN Code of Conduct</strong>. Patient-to-clinic share-back ('Kill the Clipboard') uses <strong>SMART Health Links (QR)</strong> &amp; <strong>CARIN Digital Insurance Cards</strong>."
       },
       {
         dimension: "Role in the Ecosystem",
         direct: "Targeted transitions, referrals, SNF admission packets, and replacing fax when the recipient organization is known.",
-        tefca: "Voluntary national trust &amp; governance floor—locating prior records when care sites are unknown and scaling Facilitated FHIR (alongside Carequality's ongoing live volume).",
-        fhir: "Primarily App-to-EHR today: connects 3rd-party clinical point solutions (care coordination, ambient AI, prior auth, embedded SMART apps), patient apps, and Bulk <code>$export</code> analytics to an EHR. Direct org-to-org EHR-to-EHR FHIR remains rare until TEFCA Facilitated FHIR + UDAP matures."
+        tefca: "Voluntary national trust &amp; governance floor—locating prior records when care sites are unknown and scaling Facilitated FHIR (alongside Carequality and voluntary CMS-Aligned Networks).",
+        fhir: "Primarily App-to-EHR &amp; CMS Payer APIs today: connects 3rd-party clinical point solutions, consumer apps (g(10) + CARIN Blue Button), SMART Health Links check-in, and Bulk <code>$export</code>. Direct EHR-to-EHR FHIR remains rare until TEFCA Facilitated FHIR + UDAP matures."
       }
     ],
     maturityMatrix: [

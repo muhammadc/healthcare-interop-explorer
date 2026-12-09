@@ -675,10 +675,10 @@ window.INTEROP_SCENARIOS = (function () {
           : `Note: TEFCA T-IAS is always patient-initiated (pull) rather than pushed. ${org.patientAccessNote.tefca}`,
         fhirNote: isPatientSender
           ? (isPayer
-              ? `CMS Patient Access API is a member-authorized pull: ${org.patientAccessNote.fhir}`
-              : `ONC §170.315(g)(10) FHIR access is a patient-initiated pull: ${org.patientAccessNote.fhir}`)
+              ? `CMS-9115-F / CMS-0057-F Patient Access API is a member-authorized pull for CARIN Blue Button claims & CARIN Digital Insurance Cards (ERISA plans exempt): ${org.patientAccessNote.fhir}`
+              : `ONC §170.315(g)(10) FHIR access is read-only pull (patient/*.rs). To share aggregated records back to ${org.label} at check-in ('Kill the Clipboard'), consumer apps generate encrypted SMART Health Links (QR codes) alongside a CARIN Digital Insurance Card. ${org.patientAccessNote.fhir}`)
           : (isPayer
-              ? `Note: CMS Patient Access APIs are member-authorized (pull) rather than payer-pushed. ${org.patientAccessNote.fhir}`
+              ? `Note: CMS-9115-F / CMS-0057-F Patient Access APIs are member-authorized (pull) for CARIN Blue Button EOBs & Coverage rather than payer-pushed. ${org.patientAccessNote.fhir}`
               : `Note: FHIR §170.315(g)(10) is always patient-authorized (pull) rather than provider-pushed. ${org.patientAccessNote.fhir}`)
       };
     }

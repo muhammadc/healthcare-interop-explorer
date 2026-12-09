@@ -568,7 +568,9 @@ window.INTEROP_BASIC = (function () {
             ? `On the National Network, you always start the request yourself: ${org.patientAccessNote.tefca}`
             : `Good to know: on the National Network, patients pull their own records rather than having organizations push them unrequested. ${org.patientAccessNote.tefca}`,
           fhirNote: isPatientSender
-            ? `With Health Apps, you choose which app to link: ${org.patientAccessNote.fhir}`
+            ? (org.id === "payer"
+                ? `With Health Apps, you connect to your health plan to pull claims, coverage, and a digital insurance card: ${org.patientAccessNote.fhir}`
+                : `With Health Apps, you pull records into your phone first — and to share them back at a new clinic without a paper clipboard, apps can generate a check-in QR code (SMART Health Link) and digital insurance card. ${org.patientAccessNote.fhir}`)
             : `Good to know: Health Apps always wait for your permission before pulling records. ${org.patientAccessNote.fhir}`
         };
       } else {
@@ -951,11 +953,11 @@ window.INTEROP_BASIC = (function () {
             shortLabel: "Match & Pull",
             protocol: "Finding Your Chart",
             title: "Your Past Clinic Matches Your Details and Gathers Your Records",
-            description: "The partner hub matches your verified name and birth date against {{careOrg.label}}'s records and pulls your medical summaries, labs, and medicine lists.",
+            description: "The partner hub matches your verified name and birth date against {{careOrg.label}}'s records and pulls your medical summaries, labs, and medicine lists. Verify-once ID is still rolling out — some health systems still ask you to sign into their local portal today.",
             facts: [
               { label: "Source", value: "{{careOrg.label}}" },
               { label: "Matching", value: "Uses your verified personal details" },
-              { label: "Adoption Note", value: "Still growing as more clinics connect" }
+              { label: "Rollout Reality", value: "Some clinics still ask for a portal login today" }
             ],
             edgeLabels: ["Match Your Details", "Pull Your Medical Records"]
           },
@@ -1422,11 +1424,11 @@ window.INTEROP_BASIC = (function () {
           {
             shortLabel: "Sync to Phone",
             protocol: "Step 5",
-            title: "Your Health Records Stay Organized on Your Phone",
-            description: "The information downloads cleanly into your health app so you can review lab trends, show a new doctor your exact medicine list, or share updates with a family caregiver.",
+            title: "Your Health Records Stay Organized & Shareable on Your Phone",
+            description: "The information downloads cleanly into your health app so you can review lab trends, show a new doctor your exact medicine list, or share a check-in QR code (SMART Health Link) and digital insurance card instead of filling out paper clipboards.",
             facts: [
               { label: "Result", value: "All your records in your pocket" },
-              { label: "Repeat", value: "Link multiple clinics in one app" }
+              { label: "Skip Clipboards", value: "Share via QR code (SMART Health Link)" }
             ],
             edgeLabels: ["Package Your Records", "Send to Phone App", "Display on Your Phone"]
           }
@@ -1468,11 +1470,11 @@ window.INTEROP_BASIC = (function () {
           {
             shortLabel: "Strict Wall",
             protocol: "Privacy Wall",
-            title: "The Doorway Locks the App Strictly Inside Your Own Chart",
-            description: "Every time your phone app refreshes your records, the clinic's doorway checks that your pass is still active and strictly blocks the app from seeing any other patient's information.",
+            title: "Strict Chart Wall & App Privacy After Download",
+            description: "Every time your phone app refreshes your records, the clinic checks your pass and blocks access to anyone else's chart. Good to know: once records land inside a phone app, HIPAA no longer covers the app — look for apps that sign the CARIN Code of Conduct for clear privacy and deletion promises.",
             facts: [
               { label: "Isolation", value: "Only your own chart is reachable" },
-              { label: "Audit", value: "Every app sync is logged" }
+              { label: "After Download", value: "Look for the CARIN Code of Conduct" }
             ],
             edgeLabels: ["Show Pass + Request", "Verify Pass Is Active", "Read Only Your Chart"]
           }
@@ -1522,6 +1524,157 @@ window.INTEROP_BASIC = (function () {
               { label: "Smooth Sync", value: "Avoids errors on unsupported items" }
             ],
             edgeLabels: ["Check Available Record Types", "Return Record Menu"]
+          }
+        ]
+      },
+      payerPatientLenses: {
+        data: [
+          {
+            shortLabel: "Pick Plan",
+            protocol: "Step 1",
+            title: "You Pick Your Health Plan Inside Your Health App",
+            description: "Open a health app on your phone and search for {{careOrg.label}}. Federal Medicare and Medicaid rules require covered health plans to offer a Patient Access API so you can pull your claims and coverage details (note: many employer-run commercial plans are exempt today).",
+            facts: [
+              { label: "Covered Plans", value: "Medicare, Medicaid, CHIP & Marketplace plans" },
+              { label: "Common Gap", value: "Many employer self-funded plans are exempt" }
+            ],
+            edgeLabels: ["Pick Your Health Plan", "Look Up Plan Address", "Check Login Page"]
+          },
+          {
+            shortLabel: "Sign In",
+            protocol: "Step 2",
+            title: "You Sign In Through Your Health Plan's Member Website",
+            description: "Your phone opens {{careOrg.label}}'s official login screen so you can sign in with your normal member username and password. Your password stays with your health plan — the phone app never sees it.",
+            facts: [
+              { label: "Password Safety", value: "Never shared with the phone app" },
+              { label: "Familiar", value: "Uses your regular health plan login" }
+            ],
+            edgeLabels: ["Open Official Plan Login", "Sign In to Member Portal"]
+          },
+          {
+            shortLabel: "Approve Access",
+            protocol: "Step 3",
+            title: "You Review Privacy Promises and Click Allow",
+            description: "Your health plan shows what the app is asking to read (past claims, coverage details, and prior-approval updates) — and lets you know whether the app follows clear privacy pledges like the CARIN Code of Conduct before issuing a limited pass.",
+            facts: [
+              { label: "Your Choice", value: "Approve or decline on the spot" },
+              { label: "Reversible", value: "Turn off access anytime in your plan portal" }
+            ],
+            edgeLabels: ["Confirm One-Time Approval", "Issue Member Access Pass"]
+          },
+          {
+            shortLabel: "Pull Claims",
+            protocol: "Step 4",
+            title: "Your App Pulls Claims, Coverage & Prior Approvals",
+            description: "Using your pass, the app pulls your past visits, paid claims, out-of-pocket costs, and active insurance coverage details using the CARIN Blue Button format.",
+            facts: [
+              { label: "What Pulls Over", value: "Claims, costs, coverage & prior approvals" },
+              { label: "Scope", value: "Strictly your own member record only" }
+            ],
+            edgeLabels: ["Request Claims & Coverage", "Pull Your Plan History"]
+          },
+          {
+            shortLabel: "Sync & Card",
+            protocol: "Step 5",
+            title: "Claims & Your Digital Insurance Card Sync to Your Phone",
+            description: "Your claims history and a Digital Insurance Card land cleanly in your health app — making it easy to track spending across every doctor you visit and check in at a new clinic without photocopying plastic cards or filling out paper clipboards.",
+            facts: [
+              { label: "Check-In Win", value: "Digital Insurance Card + QR check-in sharing" },
+              { label: "Big Picture", value: "Shows visits across every in-network clinic" }
+            ],
+            edgeLabels: ["Package Claims & Card", "Send to Phone App", "Display on Your Phone"]
+          }
+        ],
+        trust: [
+          {
+            shortLabel: "Plan Login",
+            protocol: "Identity Check",
+            title: "Your Health Plan Verifies You With Your Member Login",
+            description: "You verify your identity using your health plan's official website login. Today apps still have to register with each insurer separately, though newer shared trust standards are working to streamline both sign-in and app approval.",
+            facts: [
+              { label: "Ease of Use", value: "Uses your existing health plan login" },
+              { label: "Password Safety", value: "App never sees your password" }
+            ],
+            edgeLabels: ["Verify Member Login", "Optional Shared Login Check"]
+          },
+          {
+            shortLabel: "Anti-Hijack",
+            protocol: "App Protection",
+            title: "Built-In Safeguards Protect Your Permission Handoff",
+            description: "A one-time secret code secures the handoff from your health plan's login screen back to your phone app so no other app on your device can hijack your claims data.",
+            facts: [
+              { label: "Protection", value: "One-time secret handoff check" },
+              { label: "Blocks", value: "Snooping apps on your device" }
+            ],
+            edgeLabels: ["Send One-Time Safety Code", "Return Locked Handoff"]
+          },
+          {
+            shortLabel: "CARIN Privacy",
+            protocol: "After Download",
+            title: "What Protects Your Data After It Leaves Your Health Plan",
+            description: "Once your claims move into a consumer phone app, HIPAA no longer covers the app — federal consumer protection rules apply instead. Look for apps that attest to the CARIN Code of Conduct for plain-English privacy notices, clear consent, and data deletion rights.",
+            facts: [
+              { label: "Key Rule Shift", value: "HIPAA stops at the plan; consumer rules apply" },
+              { label: "Trust Badge", value: "CARIN Code of Conduct privacy pledge" }
+            ],
+            edgeLabels: ["Grant Approved Plan Access"]
+          },
+          {
+            shortLabel: "Strict Wall",
+            protocol: "Privacy Wall",
+            title: "Your Plan Locks the App Strictly Inside Your Own Account",
+            description: "Every time your app refreshes claims or coverage, your health plan re-checks your pass, blocks access to any other member's data, and logs the lookup.",
+            facts: [
+              { label: "Isolation", value: "Only your own claims & coverage are reachable" },
+              { label: "Control", value: "Revoke access anytime in your plan portal" }
+            ],
+            edgeLabels: ["Show Pass + Request", "Verify Pass Is Active", "Read Only Your Account"]
+          }
+        ],
+        directory: [
+          {
+            shortLabel: "Plan Lists",
+            protocol: "Step 1",
+            title: "Health Plans Publish Connection Info on Developer Portals",
+            description: "Covered Medicare, Medicaid, and Marketplace plans publish their Patient Access API details online — though unlike hospitals, there is no single central federal list of every health plan's connection address yet.",
+            facts: [
+              { label: "Today's Reality", value: "Listed plan-by-plan (no single master list yet)" },
+              { label: "Goal", value: "National directories to unify plan lookup" }
+            ],
+            edgeLabels: ["Host Health Plan API", "Publish Plan Address"]
+          },
+          {
+            shortLabel: "Plan Search",
+            protocol: "Step 2",
+            title: "Health Apps Match Your Plan Name to the Right Connection",
+            description: "Your phone app organizes health plan names (even when one insurer runs separate portals for Medicare, Medicaid, and Marketplace plans) so you can search by the name on your insurance card.",
+            facts: [
+              { label: "What You See", value: "Simple health plan search bar" },
+              { label: "Behind the Scenes", value: "Matches your plan type to its API address" }
+            ],
+            edgeLabels: ["Search '{{careOrg.shortLabel}}'", "Match Plan to API Address"]
+          },
+          {
+            shortLabel: "Login Info",
+            protocol: "Step 3",
+            title: "The App Automatically Finds Your Plan's Official Login Page",
+            description: "Once you tap your plan, the app reads a standard public info page on the plan's server to locate the exact sign-in and permission screens.",
+            facts: [
+              { label: "Automatic", value: "No typing links or setup codes" },
+              { label: "Always Current", value: "Fetches live login location" }
+            ],
+            edgeLabels: ["Check Official Login Location", "Return Login Page Address"]
+          },
+          {
+            shortLabel: "Data Menu",
+            protocol: "Step 4",
+            title: "The App Checks Which Claims & Coverage Details Are Ready",
+            description: "Before pulling data, your phone app checks the plan's public menu to confirm it supports CARIN Blue Button claims, coverage details, and prior-approval updates.",
+            facts: [
+              { label: "Purpose", value: "Confirms claims & coverage formats" },
+              { label: "Smooth Sync", value: "Avoids errors on unsupported items" }
+            ],
+            edgeLabels: ["Check Supported Plan Data", "Return Plan Data Menu"]
           }
         ]
       }
@@ -2202,18 +2355,18 @@ window.INTEROP_BASIC = (function () {
       },
       {
         title: "Your Right to Your Own Records",
-        sub: "Privacy laws and sharing rules are separate",
+        sub: "Privacy laws, app pledges, and skipping paper clipboards",
         bullets: [
-          "<strong>Right of Access:</strong> Federal privacy law gives you the right to see and get digital copies of your medical records, and bans hospitals from unfairly blocking your access.",
-          "<strong>Sensitive Information:</strong> Extra privacy protections can still require your specific permission before certain mental health or substance-use records are shared."
+          "<strong>Right of Access &amp; App Privacy:</strong> Federal law gives you digital access to your records — and once data moves to a phone app, HIPAA no longer covers the app, so look for the <strong>CARIN Code of Conduct</strong> for clear privacy and deletion promises.",
+          "<strong>Skip the Paper Clipboard:</strong> Newer check-in QR codes (<strong>SMART Health Links</strong>) and <strong>Digital Insurance Cards</strong> let you share records from your phone straight to a new doctor's office."
         ]
       },
       {
         title: "Sending a File Is Only Step One",
-        sub: "Why doctors still double-check outside records",
+        sub: "Why data quality and human review still matter",
         bullets: [
-          "<strong>Mostly Read-Only:</strong> Clinics almost never let another hospital's software automatically overwrite your chart — a human clinician reviews outside notes and medicines first.",
-          "<strong>Matching Matters:</strong> Without a single national patient ID number, systems rely on name, birth date, and address — and sometimes scanned pages still arrive instead of neat data."
+          "<strong>Mostly Read-Only:</strong> Clinics rarely let outside software overwrite your chart automatically — a clinician reviews outside notes and medicines first, and removing duplicates remains a big focus.",
+          "<strong>Settings Still Catching Up:</strong> Beyond nursing homes, areas like dental offices, retail pharmacies, behavioral health, and many employer health plans are still catching up on modern digital sharing."
         ]
       },
       {
@@ -2221,7 +2374,7 @@ window.INTEROP_BASIC = (function () {
         sub: "Real-world healthcare moves at uneven speeds",
         bullets: [
           "<strong>Uneven Coverage:</strong> Large hospitals have modern tools, while many smaller specialty offices, nursing homes, and home health agencies still work with tight budgets.",
-          "<strong>Gradual Progress:</strong> Secure Health Email and the National Network are steadily replacing paper faxes, one care setting at a time."
+          "<strong>Gradual Progress:</strong> Direct Messaging, TEFCA, FHIR APIs, and voluntary CMS-aligned sharing efforts are steadily replacing paper faxes and clipboards one care setting at a time."
         ]
       }
     ],
@@ -2231,21 +2384,21 @@ window.INTEROP_BASIC = (function () {
       groups: [
         {
           mod: "tefca",
-          heading: "National Network",
+          heading: "TEFCA Network",
           links: [
             {
               href: "https://healthit.gov/blog/tefca/one-if-by-fhir-two-if-by-tefca/",
-              title: "Federal Blog: How the National Network & Health Apps Fit Together",
+              title: "Federal Blog: How TEFCA & FHIR APIs Fit Together",
               desc: "Plain-spoken overview from federal health technology leaders on why both approaches complement each other."
             },
             {
               href: "https://healthit.gov/policy/tefca/tefca-by-the-numbers/",
-              title: "National Network Monthly Scorecard",
+              title: "TEFCA Monthly Scorecard",
               desc: "Monthly federal dashboard tracking live organizations, connected sites, and record-sharing volume nationwide."
             },
             {
               href: "https://rce.sequoiaproject.org/tefca-and-rce-resources/",
-              title: "National Sharing Network Library (The Sequoia Project)",
+              title: "TEFCA Resource Library (The Sequoia Project)",
               desc: "Official shared rulebook, patient access policies, and security standards for participating hubs."
             },
             {
@@ -2262,52 +2415,62 @@ window.INTEROP_BASIC = (function () {
         },
         {
           mod: "fhir",
-          heading: "Health Apps",
+          heading: "FHIR APIs, Payers & Consumer Trust",
           links: [
             {
               href: "https://hl7.org/fhir/R4/",
-              title: "Universal Health App Data Standard",
+              title: "HL7 FHIR R4 Data Standard",
               desc: "The common digital format that lets health apps read medicines, labs, allergies, and visit notes cleanly."
             },
             {
               href: "https://docs.smarthealthit.org/",
-              title: "Health App Sign-In & Permission Guide",
+              title: "SMART App Sign-In & Permission Guide",
               desc: "How phone apps and outside care tools safely request your permission to view parts of your chart."
             },
             {
+              href: "https://www.carinalliance.com/code-of-conduct",
+              title: "CARIN Alliance & Consumer App Code of Conduct",
+              desc: "Multi-sector consumer privacy pledge and Blue Button / Digital Insurance Card community protecting patients outside HIPAA."
+            },
+            {
+              href: "https://docs.smarthealthit.org/smart-health-links/",
+              title: "SMART Health Links (QR Check-In Sharing)",
+              desc: "Open standard letting patients share health records with a new doctor via QR code instead of paper clipboards."
+            },
+            {
               href: "https://udap.org/",
-              title: "Shared App Verification Standards",
+              title: "Shared App Verification Standards (UDAP)",
               desc: "Emerging digital trust badges helping verified apps connect without registering one clinic at a time."
             },
             {
               href: "https://lantern.healthit.gov/",
-              title: "Public Clinic Connection Tracker",
+              title: "Public Clinic Connection Tracker (ONC Lantern)",
               desc: "Federal tracker checking over 80,500 public clinic web doorways from 201 certified software companies every 24 hours."
             },
             {
               href: "https://chpl.healthit.gov/",
-              title: "Certified Medical Software Directory",
+              title: "Certified Medical Software Directory (CHPL)",
               desc: "Official government list of certified hospital and clinic record systems and their published connection lists."
             }
           ]
         },
         {
           mod: "direct",
-          heading: "Secure Health Email, Care Homes & Identity",
+          heading: "Direct Messaging, Care Homes & Identity",
           links: [
             {
               href: "https://directtrust.org/",
-              title: "Accredited Secure Health Mail Community",
+              title: "DirectTrust Accredited Mail Community",
               desc: "The independent group that accredits secure healthcare mail providers and runs the shared clinic address book."
             },
             {
               href: "https://directorysearch.directtrust.org/",
-              title: "Public Secure Health Email Lookup",
+              title: "Public Direct Address Lookup",
               desc: "Search published clinic addresses by provider identifier or check local area coverage across the shared directory."
             },
             {
               href: "https://pacioproject.org/",
-              title: "Rehab & Nursing Home Sharing Project",
+              title: "Rehab & Nursing Home Sharing Project (PACIO)",
               desc: "Collaborative work helping nursing homes, rehab centers, and home health teams share care wishes digitally."
             },
             {
@@ -2317,7 +2480,7 @@ window.INTEROP_BASIC = (function () {
             },
             {
               href: "https://pages.nist.gov/800-63-3/",
-              title: "Federal Digital Identity Guidelines",
+              title: "Federal Digital Identity Guidelines (NIST 800-63)",
               desc: "National playbook for photo-ID checks and extra sign-in security codes protecting your medical privacy."
             }
           ]

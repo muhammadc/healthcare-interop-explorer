@@ -652,21 +652,22 @@
 
           <article class="care-fit-card">
             <h4>Distinct Legal &amp; Program Frameworks</h4>
-            <p class="care-sub">Statutory mandates vs. contractual flow-downs vs. voluntary profiles</p>
+            <p class="care-sub">Statutory mandates, contractual flow-downs, FTC boundary &amp; voluntary initiatives</p>
             <ul class="care-fit-list">
               <li><strong>TEFCA (45 CFR Part 172 + Common Agreement v2.1):</strong> HTI-2 codified federal QHIN governance in 45 CFR Part 172, while participation remains <em>voluntary</em> and exchange duties flow down contractually (subject to XP SOP v5.1 &sect;4.5 exceptions).</li>
               <li><strong>Information Blocking (45 CFR Part 171 &amp; &sect;171.403):</strong> Separate federal rule. Under the <em>TEFCA Manner Exception (&sect;171.403(c))</em>, an actor cannot divert requests made via <code>45 CFR &sect;170.215</code> FHIR APIs into TEFCA.</li>
-              <li><strong>ONC g(10) vs. CMS vs. HIPAA:</strong> ONC <code>&sect;170.315(g)(10)</code> certifies EHR APIs (excluding LTPAC); CMS mandates Payer APIs (CARIN Blue Button EOBs); HIPAA (<code>45 CFR &sect;164.524</code>) establishes Right of Access.</li>
+              <li><strong>HIPAA &rarr; FTC &amp; CARIN Code of Conduct:</strong> ONC <code>&sect;170.315(g)(10)</code> certifies EHR APIs; CMS-9115-F/0057-F mandate Payer APIs (CARIN Blue Button). Once consumer apps pull data, HIPAA stops and <strong>FTC</strong> rules apply&mdash;making the <strong>CARIN Code of Conduct</strong> (and DirectTrust CARIN-CFA accreditation) a key trust baseline.</li>
+              <li><strong>CMS Health Tech Ecosystem (2025&ndash;2026):</strong> Voluntary CMS-aligned networks (including non-TEFCA networks alongside TEFCA), consumer apps, and &ldquo;Kill the Clipboard&rdquo; <strong>SMART Health Links</strong> &amp; <strong>CARIN Digital Insurance Cards</strong> sit alongside formal rulemaking.</li>
             </ul>
           </article>
 
           <article class="care-fit-card">
-            <h4>Transport &ne; Clinical Usability (or Write-Back)</h4>
-            <p class="care-sub">Moving bytes is only step one of safe clinical interoperability</p>
+            <h4>Transport &ne; Clinical Usability, Completeness or Write-Back</h4>
+            <p class="care-sub">Moving bytes is largely solved; making exchanged data trustworthy and usable is next</p>
             <ul class="care-fit-list">
-              <li><strong>Read/Push Dominance:</strong> Production cross-org exchange is overwhelmingly read/pull or document-push; true structured write-back into another org&rsquo;s EHR remains rare.</li>
-              <li><strong>Matching &amp; Reconciliation:</strong> Patient matching (XCPD <code>NF</code> / false-match overlays), C-CDA-wrapped scanned PDFs (<code>nonXMLBody</code>), duplicate reconciliation, and clinician review remain hard edge problems.</li>
-              <li><strong>Consent &amp; Sensitive Data:</strong> Segmentation, opt-out, 42 CFR Part 2, and state privacy laws vary by jurisdiction, exchange purpose, and technical capability.</li>
+              <li><strong>Read/Push Dominance &amp; Share-Back:</strong> Production cross-org exchange is overwhelmingly read/pull or document-push (true EHR write-back remains rare), while patient-mediated <strong>SMART Health Links (QR)</strong> are emerging to close the check-in loop.</li>
+              <li><strong>USCDI vs. Full EHI &amp; Data Quality:</strong> <code>g(10)</code> FHIR exposes USCDI classes while full designated-record-set export sits under <code>&sect;170.315(b)(10)</code> EHI export; C-CDA-wrapped scanned PDFs (<code>nonXMLBody</code>), duplicates, and XCPD <code>NF</code> matching remain real edge problems.</li>
+              <li><strong>Blind Spots Beyond LTPAC:</strong> Alongside LTPAC and exempt commercial ERISA plans, <strong>Pharmacy</strong> (e.g., CARIN RTPBC), <strong>Dental</strong>, and <strong>Behavioral Health</strong> (plus 42 CFR Part 2 consent segmentation) still trail acute/ambulatory interoperability.</li>
             </ul>
           </article>
 
@@ -675,7 +676,7 @@
             <p class="care-sub">Quick taxonomy check &amp; verification note</p>
             <ul class="care-fit-list">
               <li><strong>Clear Layers:</strong> C-CDA is a document format (not a network); SMART and HL7 FAST UDAP are authorization/trust profiles (not clinical data formats); Direct is the messaging protocol while DirectTrust is the accreditation/trust community &amp; directory.</li>
-              <li><strong>Redacted Schema-Valid Wires:</strong> Under-the-Hood payloads are redacted, schema-valid examples (FHIR R4 / US Core, IHE XML/SAML, RFC MIME/MDN/DNS); binary/Base64 truncations are explicitly badged <em>Illustrative (Abbreviated)</em>.</li>
+              <li><strong>Redacted Schema-Valid Wires:</strong> Under-the-Hood payloads are redacted, schema-valid examples (FHIR R4 / US Core / CARIN Blue Button, IHE XML/SAML, RFC MIME/MDN/DNS); binary/Base64 truncations are explicitly badged <em>Illustrative (Abbreviated)</em>.</li>
             </ul>
           </article>
         </div>
@@ -738,7 +739,7 @@
           </article>
 
           <article class="resource-group">
-            <h4><span class="net-dot net-dot--fhir"></span> FHIR APIs, CMS Rules &amp; Scalable Trust</h4>
+            <h4><span class="net-dot net-dot--fhir"></span> FHIR APIs, CARIN, CMS Rules &amp; Trust</h4>
             <ul class="resource-list">
               <li>
                 <a href="https://hl7.org/fhir/R4/" target="_blank" rel="noopener noreferrer">
@@ -753,6 +754,30 @@
                 </a>
               </li>
               <li>
+                <a href="https://docs.smarthealthit.org/smart-health-links/" target="_blank" rel="noopener noreferrer">
+                  <strong>SMART Health Links &amp; Cards (&ldquo;Kill the Clipboard&rdquo;)</strong>
+                  <span>Open standard for patient-mediated QR / encrypted-link sharing of aggregated FHIR records at clinical check-in.</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://hl7.org/fhir/us/carin-bb/" target="_blank" rel="noopener noreferrer">
+                  <strong>HL7 CARIN Blue Button IG (v2.2.0 STU)</strong>
+                  <span>Consumer-directed payer FHIR R4 standard (<code>ExplanationOfBenefit</code>, <code>Coverage</code>) powering CMS-9115-F / CMS-0057-F Patient Access APIs.</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://hl7.org/fhir/us/insurance-card/" target="_blank" rel="noopener noreferrer">
+                  <strong>HL7 CARIN Digital Insurance Card IG (C4DIC)</strong>
+                  <span>Standard FHIR &amp; SMART Health Card model replacing photocopied plastic insurance cards at front-desk check-in.</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.carinalliance.com/code-of-conduct" target="_blank" rel="noopener noreferrer">
+                  <strong>CARIN Alliance &amp; Code of Conduct for Consumer Apps</strong>
+                  <span>Multi-sector consumer privacy trust framework &amp; DirectTrust CARIN-CFA accreditation (aligned with CMS Health Tech Ecosystem app vetting).</span>
+                </a>
+              </li>
+              <li>
                 <a href="https://udap.org/" target="_blank" rel="noopener noreferrer">
                   <strong>UDAP &amp; HL7 FAST Security Profiles (SSRAA IG 1.1.0)</strong>
                   <span><code>/.well-known/udap</code> metadata, Dynamic Client Registration (<code>software_statement</code> JWT), and Tiered OAuth.</span>
@@ -760,8 +785,8 @@
               </li>
               <li>
                 <a href="https://www.cms.gov/initiatives/burden-reduction/overview/interoperability/policies-regulations/cms-interoperability-prior-authorization-final-rule-cms-0057-f" target="_blank" rel="noopener noreferrer">
-                  <strong>CMS-0057-F Interoperability &amp; Prior Auth Final Rule (Jan 2027)</strong>
-                  <span>Mandates Patient Access expansion, Provider Access, Payer-to-Payer, and Prior Authorization FHIR APIs for impacted payers.</span>
+                  <strong>CMS-0057-F &amp; CMS-9115-F Interoperability Rules (Jan 2027)</strong>
+                  <span>Mandates Patient Access (CARIN Blue Button), Provider Access, Payer-to-Payer, and Da Vinci Prior Authorization FHIR APIs for impacted payers.</span>
                 </a>
               </li>
               <li>
@@ -821,13 +846,13 @@
               <li>
                 <a href="https://directtrust.org/" target="_blank" rel="noopener noreferrer">
                   <strong>DirectTrust Standards, ATAB &amp; Accreditation Hub</strong>
-                  <span>Direct Applicability Statement (RFC 5751 wrapping), RFC 3798 MDN Delivery Notification IG v1.0, and RFC 4398 DNS CERT.</span>
+                  <span>Direct Applicability Statement (RFC 5751 wrapping), RFC 3798 MDN Delivery Notification IG v1.0, CARIN-CFA accreditation, and RFC 4398 DNS CERT.</span>
                 </a>
               </li>
               <li>
                 <a href="https://pages.nist.gov/800-63-3/" target="_blank" rel="noopener noreferrer">
-                  <strong>NIST SP 800-63-3 Digital Identity Guidelines</strong>
-                  <span>Identity proofing (IAL2) and authentication (AAL2) baseline referenced by the TEFCA IAS SOP v3.0.</span>
+                  <strong>NIST SP 800-63-3 / 800-63-4 Digital Identity Guidelines</strong>
+                  <span>Identity proofing (IAL2) and authentication (AAL2) baseline referenced by TEFCA IAS SOP v3.0, with 800-63-4 modernizing remote IAL2 &amp; syncable passkeys.</span>
                 </a>
               </li>
             </ul>
