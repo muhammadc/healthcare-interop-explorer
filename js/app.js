@@ -1948,7 +1948,7 @@
 
   function syncGuidedActorSelects() {
     const basic = isBasicMode();
-    const actorLabels = basic && BASIC && BASIC.UI ? BASIC.UI.actors : ADV_UI.actors;
+    const actorLabels = basic && BASIC && BASIC.UI ? BASIC.UI.actors : ADV_CHROME.actors;
     [guided2Sender, guided2Receiver, guided3Sender, guided3Receiver].forEach((sel) => {
       if (!sel) return;
       Array.from(sel.options).forEach((opt) => {
@@ -2171,12 +2171,14 @@
       setNetwork("compare", false);
       setExperienceMode("all");
       requestAnimationFrame(() => {
-        const res = document.getElementById("resourcesSection");
-        if (res) {
-          res.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
-        }
+        requestAnimationFrame(() => {
+          const res = document.getElementById("resourcesSection");
+          if (res) {
+            res.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+          }
+        });
       });
     });
   }
