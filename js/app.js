@@ -1861,7 +1861,6 @@
   const guidedBackTo1Btn = document.getElementById("guidedBackTo1Btn");
   const guidedSelectedNetChip = document.getElementById("guidedSelectedNetChip");
   const guidedStep2Title = document.getElementById("guidedStep2Title");
-  const guidedPatientToggle = document.getElementById("guidedPatientToggle");
   const guidedCompareBtn = document.getElementById("guidedCompareBtn");
   const guidedShowAllBtns = [
     document.getElementById("guidedShowAllBtn1"),
@@ -1875,7 +1874,6 @@
   ].filter(Boolean);
   const guidedCrumbNet = document.getElementById("guidedCrumbNet");
   const guidedCrumbLens = document.getElementById("guidedCrumbLens");
-  const guidedActorSummary = document.getElementById("guidedActorSummary");
 
   const GUIDED_COPY = {
     basic: {
