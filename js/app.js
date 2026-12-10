@@ -1868,6 +1868,7 @@
     document.getElementById("guidedShowAllBtn3")
   ].filter(Boolean);
   const guidedStartOverBtns = [
+    document.getElementById("brandHomeBtn"),
     document.getElementById("guidedStartOverBtn"),
     document.getElementById("topbarStartOverBtn"),
     document.getElementById("footerStartOverBtn")
@@ -2169,7 +2170,10 @@
   });
 
   guidedStartOverBtns.forEach((btn) => {
-    btn.addEventListener("click", () => startOverGuided());
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      startOverGuided();
+    });
   });
 
   if (guidedCrumbNet) {
