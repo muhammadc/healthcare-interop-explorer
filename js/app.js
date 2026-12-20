@@ -28,7 +28,7 @@
     theme: "light",
     isPlaying: false,
     userTookControl: false,
-    autoPlayDisabledByUrl: false,
+    autoPlayDisabledByUrl: true, // auto-play is opt-in via ?autoplay=1
     speed: 1,
     playTimer: null,
     faxAttempts: 0,
@@ -598,7 +598,7 @@
       }
       const now = performance.now();
       if (settledSince === null) settledSince = now;
-      const dwellMs = state.speed === 1 ? 2000 : 1300;
+      const dwellMs = state.speed === 1 ? 5500 : 3500;
       if (now - settledSince < dwellMs) return;
       settledSince = null;
       const steps = getCurrentSteps();
@@ -1676,6 +1676,8 @@
 
   if (liveWireViewBtn && wireDrawer) {
     liveWireViewBtn.addEventListener("click", () => {
+      state.userTookControl = true;
+      stopPlayback();
       if (wireDrawer.classList.contains("is-hidden")) return;
       wireDrawer.open = true;
       wireDrawer.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
@@ -1702,10 +1704,12 @@
     renderExplorer();
   });
 
-  [wireDrawer, failureDrawer].forEach((drawer) => {
+  // Any step-card drawer (wire, failure mode, or other <details>) pauses auto-play the moment it is opened
+  const stepCardDrawers = new Set([wireDrawer, failureDrawer, ...(stepCard ? stepCard.querySelectorAll("details") : [])]);
+  stepCardDrawers.forEach((drawer) => {
     if (!drawer) return;
     drawer.addEventListener("toggle", () => {
-      if (drawer.open && state.isPlaying) {
+      if (drawer.open) {
         state.userTookControl = true;
         stopPlayback();
       }
@@ -2568,7 +2572,7 @@
     const sender = params.get("sender");
     const receiver = params.get("receiver");
     const viewParam = params.get("view");
-    if (params.get("autoplay") === "0") state.autoPlayDisabledByUrl = true;
+    state.autoPlayDisabledByUrl = params.get("autoplay") !== "1";
 
     if (modeParam === "basic" || modeParam === "advanced") {
       state.viewMode = modeParam;
