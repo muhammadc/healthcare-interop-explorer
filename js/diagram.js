@@ -879,6 +879,11 @@ window.InteropDiagram = (function () {
       return this.plan;
     }
 
+    /* True when no motion timeline is running (Beat 3 finished, snapped, or reduced motion) */
+    isSettled() {
+      return !this.tl;
+    }
+
     /* Kill any in-flight timeline and remove every transient SVG node (comets, pulses, badges) */
     stopAnimation() {
       if (this.tl) {
@@ -886,6 +891,12 @@ window.InteropDiagram = (function () {
         this.tl = null;
       }
       this._clearTransient();
+    }
+
+    /* Leave the explorer view (e.g. Compare tab): next render of any step replays from Beat 1 */
+    suspend() {
+      this.stopAnimation();
+      this.signature = null;
     }
 
     /* Jump to the settled end-state of the current step */
@@ -1066,8 +1077,8 @@ window.InteropDiagram = (function () {
       /* ---- Static obstacles (cards, stamps, lane labels, TEFCA peer mesh chips) ---- */
       const extraRouteObstacles = [];
       const meshChipRects = [];
-      const peerA = { x: 434, y: 300 };
-      const peerB = { x: 546, y: 300 };
+      const peerA = { x: 434, y: 307 };
+      const peerB = { x: 546, y: 307 };
       const hasMesh = network.id === "tefca" && nodeMap.init_qhin && nodeMap.resp_qhin;
       if (hasMesh) {
         [peerA, peerB].forEach((p) => {
@@ -1253,12 +1264,23 @@ window.InteropDiagram = (function () {
           { x: R.r + gap + w / 2, y: R.cy, port: [R.r, R.cy], stemEnd: [R.r + gap, R.cy], dir: { x: 1, y: 0 } },
           { x: R.l - gap - w / 2, y: R.cy, port: [R.l, R.cy], stemEnd: [R.l - gap, R.cy], dir: { x: -1, y: 0 } }
         ];
+        // Swimlane containment: the badge (and its stem) must stay inside the actor's own plane, with 5px padding
+        const lane = network.lanes.find((ln) => R.cy >= ln.y && R.cy <= ln.y + ln.h);
+        const laneBox = lane ? { l: 16 + 5, t: lane.y + 5, r: 964 - 5, b: lane.y + lane.h - 5 } : null;
+        // In-lane side docks, nudged vertically, for cards whose top/bottom clearance spills over the plane edge
+        [-1, 1].forEach((sgn) => {
+          [[R.r + gap + w / 2, 1, R.r, R.r + gap], [R.l - gap - w / 2, -1, R.l, R.l - gap]].forEach(([x, dx, px, sx]) => {
+            const py = R.cy + sgn * (R.h / 2 - 14);
+            cands.push({ x, y: py, port: [px, py], stemEnd: [sx, py], dir: { x: dx, y: 0 } });
+          });
+        });
         let chosen = null;
         let bestScore = Infinity;
         cands.forEach((c) => {
           const rect = { l: c.x - w / 2, t: c.y - h / 2, r: c.x + w / 2, b: c.y + h / 2 };
           let score = 0;
           if (rect.l < bounds.l || rect.r > bounds.r || rect.t < bounds.t || rect.b > bounds.b) score += 1e6;
+          if (laneBox && (rect.l < laneBox.l || rect.r > laneBox.r || rect.t < laneBox.t || rect.b > laneBox.b)) score += 5e5;
           obstaclesNow().forEach((o) => { score += overlapArea(rect, o); });
           // the stem must not cut through the actor's own stamp
           const z = stampZones[spot.nodeId];

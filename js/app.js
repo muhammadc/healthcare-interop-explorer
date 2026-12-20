@@ -589,9 +589,18 @@
     state.isPlaying = true;
     state.selectedNodeId = null;
     updatePlaybackUI();
-    const intervalMs = state.speed === 1 ? 4200 : 2600;
+    // Advance only once the step's motion timeline has settled (Beat 3 complete) plus a read-time dwell
+    let settledSince = null;
     state.playTimer = setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || !diagram.isSettled()) {
+        settledSince = null;
+        return;
+      }
+      const now = performance.now();
+      if (settledSince === null) settledSince = now;
+      const dwellMs = state.speed === 1 ? 2000 : 1300;
+      if (now - settledSince < dwellMs) return;
+      settledSince = null;
       const steps = getCurrentSteps();
       if (state.stepIndex >= steps.length - 1) {
         stopPlayback();
@@ -602,7 +611,7 @@
       if (state.stepIndex >= steps.length - 1) {
         stopPlayback();
       }
-    }, intervalMs);
+    }, 100);
   }
 
   function togglePlayback() {
@@ -652,7 +661,7 @@
     if (netId === "compare") {
       explorerView.classList.add("is-hidden");
       compareView.classList.remove("is-hidden");
-      diagram.stopAnimation();
+      diagram.suspend();
       renderCompareView();
     } else {
       compareView.classList.add("is-hidden");
@@ -1657,6 +1666,7 @@
   });
 
   function replayCurrentStep() {
+    if (state.networkId === "compare") return;
     state.userTookControl = true;
     stopPlayback();
     diagram.replay();
