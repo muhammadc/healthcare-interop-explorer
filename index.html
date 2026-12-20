@@ -460,6 +460,15 @@
                   <span class="stage-hint-mobile" id="stageHintMobile">Swipe diagram to pan &bull; Tap any actor node to inspect</span>
                 </div>
               </div>
+
+              <!-- Docked "Live Wire" protocol HUD (Advanced mode only; display:none in Basic) -->
+              <div class="live-wire-hud" id="liveWireHud" aria-live="off">
+                <span class="lw-dot" aria-hidden="true"></span>
+                <span class="lw-kind" id="liveWireKind">ONE-WAY &rarr;</span>
+                <span class="lw-text" id="liveWireText"></span>
+                <span class="lw-clock" id="liveWireClock" aria-hidden="true"></span>
+                <button type="button" class="lw-view" id="liveWireViewBtn" title="Open the Under the Hood wire payload">View Wire &lt;/&gt;</button>
+              </div>
             </div>
           </div>
 
@@ -487,8 +496,12 @@
                 <button id="nextStepBtn" class="ctrl-btn" title="Next Step (Right Arrow)" aria-label="Next Step">
                   <svg viewBox="0 0 20 20" fill="none"><path d="M7.5 5 12.5 10l-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
+                <button id="replayStepBtn" class="ctrl-btn ctrl-btn--icon" title="Replay Step (R)" aria-label="Replay Step">
+                  <svg viewBox="0 0 20 20" fill="none"><path d="M4.6 10a5.4 5.4 0 1 0 1.7-3.95" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5.6 3.4v3.3h3.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
                 <button id="speedBtn" class="ctrl-btn ctrl-btn--subtle" title="Toggle Playback Speed">1x</button>
               </div>
+              <span class="step-progress-hairline" aria-hidden="true"><i id="stepProgressFill"></i></span>
             </div>
 
             <!-- Mobile-Only Compact Active Flow Strip (readable simultaneously with explanation) -->
@@ -1043,6 +1056,8 @@ Key Iterative Edits (Summary):
   <script defer src="js/data-networks.js"></script>
   <script defer src="js/data-patient-lenses.js"></script>
   <script defer src="js/data-basic.js"></script>
+  <script defer src="js/vendor/gsap.min.js"></script>
+  <script defer src="js/vendor/MotionPathPlugin.min.js"></script>
   <script defer src="js/diagram.js"></script>
   <script defer src="js/app.js"></script>
 </body>
