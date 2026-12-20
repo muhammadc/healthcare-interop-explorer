@@ -90,6 +90,7 @@ window.InteropDiagram = (function () {
   const PAIR_OFFSET = 4.5;
   const VIEW_W = 980;
   const VIEW_H = 526;
+  const LANE_LABEL_CHAR_W = 7.0; /* swimlane header: 10px uppercase, tracked */
 
   function el(tag, attrs = {}, parent = null) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -690,23 +691,43 @@ window.InteropDiagram = (function () {
     }
     const order = segs.map((_, i) => i).sort((a, b) => segs[b].len - segs[a].len);
     const cands = [];
+    // Dense on-path sampling (every ~5px between t=0.22 and t=0.78, nearest the middle first)
+    const tsFor = (len) => {
+      const n = Math.max(4, Math.ceil((len * 0.56) / 5));
+      const out = [];
+      for (let k = 0; k <= n; k++) out.push(0.22 + (0.56 * k) / n);
+      return out.sort((x, y) => Math.abs(x - 0.5) - Math.abs(y - 0.5));
+    };
     order.forEach((i) => {
       const s = segs[i];
-      [0.5, 0.36, 0.64, 0.24, 0.76].forEach((t) => {
+      tsFor(s.len).forEach((t) => {
         cands.push({ x: s.x1 + (s.x2 - s.x1) * t, y: s.y1 + (s.y2 - s.y1) * t, along: s.start + s.len * t });
       });
     });
+    // Wider on-path fallback (short cross-lane wires): sample nearly the whole span in ~3px steps
     order.forEach((i) => {
       const s = segs[i];
-      [0.5, 0.3, 0.7, 0.15, 0.85].forEach((t) => {
-        const mx = s.x1 + (s.x2 - s.x1) * t;
-        const my = s.y1 + (s.y2 - s.y1) * t;
-        const along = s.start + s.len * t;
-        if (s.horiz) {
-          cands.push({ x: mx, y: my - h / 2 - 6, along }, { x: mx, y: my + h / 2 + 6, along });
-        } else {
-          cands.push({ x: mx + w / 2 + 7, y: my, along }, { x: mx - w / 2 - 7, y: my, along });
-        }
+      const n = Math.max(6, Math.ceil((s.len * 0.84) / 3));
+      const ts = [];
+      for (let k = 0; k <= n; k++) ts.push(0.08 + (0.84 * k) / n);
+      ts.sort((x, y) => Math.abs(x - 0.5) - Math.abs(y - 0.5)).forEach((t) => {
+        cands.push({ x: s.x1 + (s.x2 - s.x1) * t, y: s.y1 + (s.y2 - s.y1) * t, along: s.start + s.len * t });
+      });
+    });
+    // Lateral fallbacks: hug the wire first, then step further out
+    [6, 18, 32, 56, 80, 110].forEach((gap) => {
+      order.forEach((i) => {
+        const s = segs[i];
+        tsFor(s.len).forEach((t) => {
+          const mx = s.x1 + (s.x2 - s.x1) * t;
+          const my = s.y1 + (s.y2 - s.y1) * t;
+          const along = s.start + s.len * t;
+          if (s.horiz) {
+            cands.push({ x: mx, y: my - h / 2 - gap, along }, { x: mx, y: my + h / 2 + gap, along });
+          } else {
+            cands.push({ x: mx + w / 2 + gap + 1, y: my, along }, { x: mx - w / 2 - gap - 1, y: my, along });
+          }
+        });
       });
     });
 
@@ -748,10 +769,33 @@ window.InteropDiagram = (function () {
     handshake: { adv: "ServerHello + Cert", basic: "Secure line open", independent: true },
     wellknown: { adv: "200 · JSON", basic: "Settings sent back", independent: true },
     fhirget: { adv: "200 · Bundle", basic: "Records sent back", independent: false },
-    xcpd: { adv: "XCPD Response", basic: "Reply", independent: false }
+    xcpd: { adv: "XCPD Response", basic: "Records sent", independent: false }
+  };
+
+  /* A synthetic reply is only legitimate when the edge's target is the actor that actually owns that answer */
+  const REGISTRY_NODES = new Set(["dt_dir", "rce_dir", "fhir_dir"]);
+  const TLS_PEERS = new Set(["init_qhin", "resp_qhin", "fhir_server", "auth_server", "sender_hisp", "receiver_hisp"]);
+  const AUTHORITY = {
+    cert: (n) => n === "dns_cert",
+    mx: (n) => n === "dns_cert",
+    directory: (n) => REGISTRY_NODES.has(n),
+    match: (n) => n === "mpi_rls",
+    token: (n) => n === "auth_server",
+    register: (n) => n === "auth_server",
+    introspect: (n) => n === "auth_server",
+    ocsp: (n) => n === "dt_ca",
+    handshake: (n) => TLS_PEERS.has(n),
+    wellknown: (n) => n === "fhir_server",
+    fhirget: (n) => n === "fhir_server",
+    xcpd: (n) => n === "resp_qhin"
   };
 
   function responseCategory(ae) {
+    const cat = rawResponseCategory(ae);
+    return cat && AUTHORITY[cat](ae.to) ? cat : null;
+  }
+
+  function rawResponseCategory(ae) {
     const lbl = String(ae.advLabel || ae.label || "");
     const { from, to, flowType, packetType } = ae;
     if (flowType === "ack" || flowType === "error") return null; // acks / notices are themselves the reply
@@ -791,6 +835,38 @@ window.InteropDiagram = (function () {
   function planEdges(edges, nextStep) {
     const nextEdges = (nextStep && nextStep.activeEdges) || [];
     const info = edges.map(() => ({ role: null }));
+    /* Multi-hop chain whose answer is depicted next: the next step starts at this step's terminal sink and routes back to the requester */
+    const chainDeferred = new Set();
+    (() => {
+      if (!nextEdges.length || !edges.length) return;
+      const tos = new Set(edges.map((e) => e.to));
+      const froms = new Set(edges.map((e) => e.from));
+      const sinks = [...tos].filter((n) => !froms.has(n));
+      const sources = [...froms].filter((n) => !tos.has(n));
+      const adj = {};
+      nextEdges.forEach((o) => { (adj[o.from] = adj[o.from] || []).push(o.to); });
+      sinks.forEach((sk) => {
+        if (!adj[sk]) return;
+        const seen = new Set([sk]);
+        const stack = [sk];
+        while (stack.length) {
+          (adj[stack.pop()] || []).forEach((y) => {
+            if (!seen.has(y)) { seen.add(y); stack.push(y); }
+          });
+        }
+        if (!sources.some((src) => seen.has(src))) return;
+        // every hop on a path that ends at this sink belongs to the outbound request chain
+        const upstream = new Set([sk]);
+        let grew = true;
+        while (grew) {
+          grew = false;
+          edges.forEach((e) => {
+            if (upstream.has(e.to) && !upstream.has(e.from)) { upstream.add(e.from); grew = true; }
+          });
+        }
+        edges.forEach((e, i) => { if (upstream.has(e.to)) chainDeferred.add(i); });
+      });
+    })();
     edges.forEach((ae, i) => {
       if (ae.from === ae.to) {
         info[i].role = "local";
@@ -812,7 +888,7 @@ window.InteropDiagram = (function () {
       }
       const reverseNext = nextEdges.some((o) => o.from === ae.to && o.to === ae.from);
       const continuesNext = !RESPONSES[cat].independent && nextEdges.some((o) => o.from === ae.to);
-      if (reverseNext || continuesNext) {
+      if (reverseNext || continuesNext || chainDeferred.has(i)) {
         info[i] = { role: "push", deferred: true, category: cat };
         return;
       }
@@ -1077,15 +1153,30 @@ window.InteropDiagram = (function () {
       /* ---- Static obstacles (cards, stamps, lane labels, TEFCA peer mesh chips) ---- */
       const extraRouteObstacles = [];
       const meshChipRects = [];
-      const peerA = { x: 434, y: 307 };
-      const peerB = { x: 546, y: 307 };
+      const peerA = { x: 434, y: 305 };
+      const peerB = { x: 546, y: 305 };
       const hasMesh = network.id === "tefca" && nodeMap.init_qhin && nodeMap.resp_qhin;
+      const meshEdge = hasMesh ? network.edges.find((e) => (e.from === "init_qhin" && e.to === "resp_qhin") || (e.from === "resp_qhin" && e.to === "init_qhin")) : null;
+      const meshLabelText = meshEdge && meshEdge.baseLabel ? meshEdge.baseLabel : null;
+      const meshLabelW = meshLabelText ? Math.max(120, meshLabelText.length * 5.6 + 18) : 0;
+      const meshCx = hasMesh ? (rects.init_qhin.cx + rects.resp_qhin.cx) / 2 : 490;
       if (hasMesh) {
+        // Docked hub-mesh label sits low in the middle lane, off the init_qhin↔resp_qhin port centerline; peer chips flank it
+        const off = meshLabelW / 2 + 8 + 46;
+        const lq = rects.init_qhin.cx <= rects.resp_qhin.cx ? rects.init_qhin : rects.resp_qhin;
+        const rq = lq === rects.init_qhin ? rects.resp_qhin : rects.init_qhin;
+        peerA.x = Math.max(lq.l + 50, meshCx - off);
+        peerB.x = Math.min(rq.r - 50, meshCx + off);
         [peerA, peerB].forEach((p) => {
-          const R = { l: p.x - 46, t: p.y - 10.5, r: p.x + 46, b: p.y + 10.5 };
+          const R = { l: p.x - 46, t: p.y - 9, r: p.x + 46, b: p.y + 9 };
           meshChipRects.push(R);
           extraRouteObstacles.push(inflate(R, 6));
         });
+        if (meshLabelW) {
+          const R = { l: meshCx - meshLabelW / 2, t: 296, r: meshCx + meshLabelW / 2, b: 314 };
+          meshChipRects.push(R);
+          extraRouteObstacles.push(inflate(R, 6));
+        }
       }
 
       const isLit = (lane) => [...spotlight].some((id) => nodeMap[id] && nodeMap[id].y >= lane.y && nodeMap[id].y <= lane.y + lane.h);
@@ -1094,13 +1185,17 @@ window.InteropDiagram = (function () {
         : (isBasicMode ? "record movement" : "clinical routing · data plane"));
 
       const labelObstacles = [];
-      Object.values(rects).forEach((R) => labelObstacles.push(inflate(R, 4, 11)));
+      Object.values(rects).forEach((R) => labelObstacles.push(inflate(R, 4, 8)));
       Object.values(stampZones).forEach((z) => labelObstacles.push({ l: z.l - 3, t: z.t - 3, r: z.r + 3, b: z.b + 3 }));
       meshChipRects.forEach((R) => labelObstacles.push(inflate(R, 3)));
       network.lanes.forEach((lane, idx) => {
-        labelObstacles.push({ l: 22, t: lane.y + 7, r: 30 + lane.label.length * 6.9, b: lane.y + 23 });
+        // swimlane header title + right-hand plane tag (with a 3px halo)
+        labelObstacles.push({ l: 22, t: lane.y + 6, r: 34 + lane.label.length * LANE_LABEL_CHAR_W, b: lane.y + 23 });
         const tag = laneTagFor(idx);
-        labelObstacles.push({ l: 952 - tag.length * 5.3 - 14, t: lane.y + 7, r: 958, b: lane.y + 23 });
+        labelObstacles.push({ l: 952 - tag.length * 5.3 - 14, t: lane.y + 6, r: 958, b: lane.y + 23 });
+        // horizontal lane border rules: ±5px keep-out so pills tuck cleanly inside a lane, never straddling the dashed border
+        labelObstacles.push({ l: 16, t: lane.y - 2.5, r: 964, b: lane.y + 2.5 });
+        labelObstacles.push({ l: 16, t: lane.y + lane.h - 2.5, r: 964, b: lane.y + lane.h + 2.5 });
       });
       const bounds = { l: 18, t: 16, r: VIEW_W - 18, b: VIEW_H - 14 };
 
@@ -1174,22 +1269,27 @@ window.InteropDiagram = (function () {
       }
 
       /* ---- Schedule the 3-beat choreography ---- */
-      const N = hops.length;
-      const travel = N <= 1 ? BEAT_2 : Math.max(0.55, BEAT_2 - 0.1 * (N - 1));
+      /* Topological waves: a hop waits only for earlier hops that deliver INTO its source node; independent hops run concurrently */
       hops.forEach((h, k) => {
-        const inf = h.info;
-        if (k === 0) {
-          h.t0 = BEAT_1;
-        } else if (inf.role === "response" && hopByEdge[inf.of] !== undefined) {
-          h.t0 = hops[hopByEdge[inf.of]].arrive + 0.1;
-        } else if (h.ae.from === hops[k - 1].ae.to) {
-          h.t0 = hops[k - 1].arrive + 0.06; // relay: the packet continues from the hop that just landed
-        } else {
-          h.t0 = hops[k - 1].t0 + 0.3; // independent / parallel hop: short stagger
+        let w = 0;
+        for (let j = 0; j < k; j++) {
+          if (hops[j].ae.to === h.ae.from) w = Math.max(w, hops[j].wave + 1);
         }
-        h.dur = inf.role === "response" ? travel * 0.8 : travel;
-        h.arrive = h.t0 + h.dur;
+        h.wave = w;
       });
+      const waveCount = hops.length ? Math.max(...hops.map((h) => h.wave)) + 1 : 0;
+      // Deep sequential chains (3+ waves) tighten per-wave transit by ~22% to keep the step snappy
+      const travel = waveCount >= 3 ? BEAT_2 * 0.78 : BEAT_2;
+      let waveStart = BEAT_1;
+      for (let w = 0; w < waveCount; w++) {
+        const inWave = hops.filter((h) => h.wave === w);
+        inWave.forEach((h) => {
+          h.t0 = waveStart;
+          h.dur = h.info.role === "response" ? travel * 0.8 : travel;
+          h.arrive = h.t0 + h.dur;
+        });
+        waveStart = Math.max(...inWave.map((h) => h.arrive)) + 0.07;
+      }
       hops.forEach((h) => {
         if (!h.ret) return;
         const waits = (h.info.waitFor || []).map((j) => hopByEdge[j]).filter((k) => k !== undefined).map((k) => hops[k].arrive);
@@ -1274,6 +1374,13 @@ window.InteropDiagram = (function () {
             cands.push({ x, y: py, port: [px, py], stemEnd: [sx, py], dir: { x: dx, y: 0 } });
           });
         });
+        // Slid top/bottom docks (stem stays on the card's centre line) so a wide badge can clear a long lane header
+        [0, 1].forEach((k) => {
+          const base = cands[k];
+          [-120, -90, -60, -30, 30, 60, 90, 120].forEach((dx) => {
+            if (Math.abs(dx) <= w / 2 - 14) cands.push({ ...base, x: base.x + dx });
+          });
+        });
         let chosen = null;
         let bestScore = Infinity;
         cands.forEach((c) => {
@@ -1351,40 +1458,38 @@ window.InteropDiagram = (function () {
         const rq = rects.resp_qhin;
         const leftQ = iq.cx <= rq.cx ? iq : rq;
         const rightQ = iq.cx <= rq.cx ? rq : iq;
-        const busY = 276;
-        const meshG = el("g", { class: "layer-qhin-mesh", opacity: isFanOut ? "0.92" : "0.68" }, baseEdgesGroup);
+        const meshG = el("g", { class: "layer-qhin-mesh", opacity: isFanOut ? "0.16" : "0.68" }, baseEdgesGroup);
         const meshColor = isFanOut ? palette.data : t.edgeBase;
         [
-          [[leftQ.r, busY], [peerA.x, busY], [peerA.x, peerA.y - 10.5]],
+          [[peerA.x, leftQ.b], [peerA.x, peerA.y - 9]],
           [[peerA.x + 46, peerA.y], [peerB.x - 46, peerB.y]],
-          [[peerB.x, peerB.y - 10.5], [peerB.x, busY], [rightQ.l, busY]]
+          [[peerB.x, rightQ.b], [peerB.x, peerB.y - 9]]
         ].forEach((pts) => {
           el("path", {
             d: roundedPathD(pts, 8),
             fill: "none",
             stroke: meshColor,
-            "stroke-width": isFanOut ? "1.5" : "1.1",
+            "stroke-width": "1.1",
             "stroke-dasharray": "4 4",
-            opacity: isFanOut ? "0.7" : "0.5"
+            opacity: "0.5"
           }, meshG);
         });
         const meshLabels = network.peerMeshChips || ["Peer QHINs", "+Other QHINs"];
-        [{ x: peerA.x, label: meshLabels[0] }, { x: peerB.x, label: meshLabels[1] }].forEach((p) => {
-          const pg = el("g", { transform: `translate(${p.x}, ${peerA.y})` }, meshG);
+        const drawChip = (x, w, text, cls) => {
+          const pg = el("g", { transform: `translate(${r1(x)}, ${peerA.y})` }, meshG);
           el("rect", {
-            x: "-46",
-            y: "-10.5",
-            width: "92",
-            height: "21",
-            rx: "10.5",
+            x: r1(-w / 2), y: "-9", width: r1(w), height: "18", rx: "9",
             fill: t.baseLabelBg,
             stroke: isFanOut ? palette.data : t.baseLabelStroke,
             "stroke-width": "1.1",
-            "stroke-dasharray": "3 2"
+            "stroke-dasharray": cls ? "0" : "3 2"
           }, pg);
-          const pt = el("text", { x: "0", y: "0.5", class: "actor-pill-text", fill: isFanOut ? palette.data : t.baseLabelText, "dominant-baseline": "central" }, pg);
-          pt.textContent = p.label;
-        });
+          const pt = el("text", { x: "0", y: "0.5", class: cls || "actor-pill-text", fill: isFanOut ? palette.data : t.baseLabelText, "dominant-baseline": "central" }, pg);
+          pt.textContent = text;
+        };
+        drawChip(peerA.x, 92, meshLabels[0]);
+        drawChip(peerB.x, 92, meshLabels[1]);
+        if (meshLabelText) drawChip(meshCx, meshLabelW, meshLabelText, "edge-badge-text");
       }
 
       const baseRouter = createRouter(rects, network.lanes, extraRouteObstacles, {});
@@ -1395,7 +1500,8 @@ window.InteropDiagram = (function () {
         if (!src || !dst) return;
         const isCovered = activeUndirectedKeys.has(`${edge.from}|${edge.to}`);
         if (isCovered) return; // the active hop energizes this bus instead
-        const isPrimaryBackbone = Boolean(edge.baseLabel);
+        const isMeshDocked = hasMesh && edge === meshEdge;
+        const isPrimaryBackbone = Boolean(edge.baseLabel) && !isMeshDocked;
         const baseW = isPrimaryBackbone ? Math.max(120, edge.baseLabel.length * 5.6 + 18) : 0;
         const pts = simplifyPoints(baseRouter.route(src, dst, { minStraight: baseW ? baseW + 20 : 0 }).points);
         el("path", {

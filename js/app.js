@@ -525,9 +525,15 @@
     const sender = getActorProfile(state.senderId);
     const receiver = getActorProfile(state.receiverId);
     const careOrg = getCareOrgProfile();
-    const scenario = isBasicMode()
-      ? BASIC.getScenario(state.senderId, state.receiverId)
-      : getScenario(state.senderId, state.receiverId);
+    const pick = isBasicMode() ? BASIC.getScenario : getScenario;
+    let scenario = pick(state.senderId, state.receiverId);
+    // Scenario notes are authored as "TO queries FROM". TEFCA and FHIR diagrams show FROM querying TO,
+    // so those two networks read the reverse pair's note; Direct (push) keeps its own note.
+    const pairSwappable = state.senderId !== state.receiverId && state.senderId !== "patient" && state.receiverId !== "patient";
+    if (pairSwappable) {
+      const rev = pick(state.receiverId, state.senderId);
+      if (rev) scenario = { ...scenario, tefcaNote: rev.tefcaNote, fhirNote: rev.fhirNote };
+    }
     return { sender, receiver, careOrg, scenario };
   }
 
@@ -578,7 +584,7 @@
     updatePlaybackUI();
   }
 
-  function startPlayback() {
+  function startPlayback(opts = {}) {
     if (state.networkId === "compare") return;
     stopPlayback();
     const initialSteps = getCurrentSteps();
@@ -591,6 +597,8 @@
     updatePlaybackUI();
     // Advance only once the step's motion timeline has settled (Beat 3 complete) plus a read-time dwell
     let settledSince = null;
+    // An explicit ▶ on an already-settled step shouldn't sit idle for the full reading dwell
+    let firstDwell = opts.userInitiated && diagram.isSettled() ? 600 : null;
     state.playTimer = setInterval(() => {
       if (document.hidden || !diagram.isSettled()) {
         settledSince = null;
@@ -598,9 +606,10 @@
       }
       const now = performance.now();
       if (settledSince === null) settledSince = now;
-      const dwellMs = state.speed === 1 ? 5500 : 3500;
+      const dwellMs = firstDwell !== null ? firstDwell : (state.speed === 1 ? 5500 : 3500);
       if (now - settledSince < dwellMs) return;
       settledSince = null;
+      firstDwell = null;
       const steps = getCurrentSteps();
       if (state.stepIndex >= steps.length - 1) {
         stopPlayback();
@@ -619,7 +628,7 @@
       state.userTookControl = true;
       stopPlayback();
     } else {
-      startPlayback();
+      startPlayback({ userInitiated: true });
     }
   }
 
