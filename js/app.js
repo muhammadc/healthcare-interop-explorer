@@ -240,9 +240,33 @@
   const tourBackBtn = document.getElementById("tourBackBtn");
   const tourNextBtn = document.getElementById("tourNextBtn");
 
+  // Motion telemetry surfaces (Live Wire HUD + step progress hairline + replay)
+  const liveWireHud = document.getElementById("liveWireHud");
+  const liveWireKind = document.getElementById("liveWireKind");
+  const liveWireText = document.getElementById("liveWireText");
+  const liveWireClock = document.getElementById("liveWireClock");
+  const liveWireViewBtn = document.getElementById("liveWireViewBtn");
+  const replayStepBtn = document.getElementById("replayStepBtn");
+  const stepProgressFill = document.getElementById("stepProgressFill");
+
+  function handleMotionProgress({ progress, time, total, beat, settled }) {
+    if (stepProgressFill) {
+      stepProgressFill.style.transform = `scaleX(${Math.max(0, Math.min(1, progress || 0)).toFixed(4)})`;
+      stepProgressFill.classList.toggle("is-settled", Boolean(settled));
+    }
+    if (liveWireClock) {
+      const t = Math.min(time || 0, total || 0);
+      liveWireClock.textContent = settled
+        ? `settled · ${(total || 0).toFixed(2)}s`
+        : `β${beat} · ${t.toFixed(2)}s / ${(total || 0).toFixed(2)}s`;
+    }
+    if (liveWireHud) liveWireHud.classList.toggle("is-live", !settled);
+  }
+
   const diagram = new DiagramController(
     document.getElementById("interopSvg"),
-    handleNodeSelect
+    handleNodeSelect,
+    { onProgress: handleMotionProgress }
   );
 
   /* ---------- Basic / Advanced View Mode ---------- */
@@ -263,6 +287,7 @@
         const bs = bSteps && bSteps[idx] ? bSteps[idx] : {};
         const mergedEdges = (s.activeEdges || []).map((ae, eIdx) => ({
           ...ae,
+          advLabel: ae.label,
           label: bs.edgeLabels && bs.edgeLabels[eIdx] != null ? bs.edgeLabels[eIdx] : ae.label
         }));
         return {
@@ -926,15 +951,17 @@
     // In-Place Actor Inspector (if a node is selected)
     renderActorPanel(network, ctx);
 
-    // Animated Illustrated SVG Diagram
+    // Choreographed SVG protocol canvas (3-beat timeline; resumes in place on same-step re-renders)
     diagram.setSpeed(state.speed);
-    diagram.render({
+    const motionPlan = diagram.render({
       network,
       isPatientFlow: patientFlow,
       isBasicMode: basic,
       isFailureMode: false,
       mirrorX,
       step,
+      nextStep: steps[state.stepIndex + 1] || null,
+      localLabel: interpolate(basic ? displayStep.shortLabel : displayStep.protocol, ctx),
       senderProfile: ctx.sender,
       receiverProfile: ctx.receiver,
       careOrgProfile: ctx.careOrg,
@@ -942,8 +969,38 @@
       theme: state.theme,
       formatLabel: (str) => interpolate(str, ctx)
     });
+    renderLiveWireHud(motionPlan, displayStep, step, basic, ctx);
 
     panDiagramToActiveStep(network, step, mirrorX);
+  }
+
+  /* Docked single-line protocol HUD (Advanced only — CSS hides it entirely in Basic mode) */
+  function renderLiveWireHud(plan, displayStep, step, basic, ctx) {
+    if (!liveWireHud) return;
+    liveWireHud.classList.toggle("is-hidden", basic);
+    if (basic || !plan) return;
+    const kindMap = {
+      "round-trip": { text: "REQ ⇄ RES", cls: "is-roundtrip" },
+      local: { text: "LOCAL ◉", cls: "is-local" },
+      "one-way": { text: "ONE-WAY →", cls: "is-oneway" }
+    };
+    const kind = kindMap[plan.mode] || kindMap["one-way"];
+    liveWireKind.textContent = kind.text;
+    liveWireKind.className = `lw-kind ${kind.cls}`;
+    const primary = plan.hops.find((h) => h.role === "request") || plan.hops[0] || null;
+    const parts = [interpolate(displayStep.protocol || "", ctx)];
+    if (primary) {
+      const reverse = plan.hops.find((h) => h.role === "response");
+      const ret = primary.response || (reverse ? reverse.label : null);
+      parts.push(`${primary.label || `${primary.from} → ${primary.to}`}${ret ? ` ⇄ ${ret}` : ""}`);
+      if (plan.hops.length > 1) parts.push(`${plan.hops.length} hops`);
+    } else if (plan.locals) {
+      parts.push("local action · no network hop");
+    }
+    if (step.wire && step.wire.format) parts.push(step.wire.format);
+    liveWireText.textContent = parts.filter(Boolean).join("  │  ");
+    liveWireText.title = liveWireText.textContent;
+    if (liveWireViewBtn) liveWireViewBtn.classList.toggle("is-hidden", !step.wire);
   }
 
   function panDiagramToActiveStep(network, step, mirrorX) {
@@ -1598,6 +1655,24 @@
   swapOrgsBtn.addEventListener("click", () => {
     setParticipants(state.receiverId, state.senderId, true);
   });
+
+  function replayCurrentStep() {
+    state.userTookControl = true;
+    stopPlayback();
+    diagram.replay();
+  }
+
+  if (replayStepBtn) replayStepBtn.addEventListener("click", replayCurrentStep);
+
+  if (liveWireViewBtn && wireDrawer) {
+    liveWireViewBtn.addEventListener("click", () => {
+      if (wireDrawer.classList.contains("is-hidden")) return;
+      wireDrawer.open = true;
+      wireDrawer.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+      const summary = wireDrawer.querySelector("summary");
+      if (summary) summary.focus({ preventScroll: true });
+    });
+  }
 
   prevStepBtn.addEventListener("click", () => {
     state.userTookControl = true;
@@ -2329,7 +2404,7 @@
       if (!collapsed) {
         const steps = getCurrentSteps();
         const step = steps[state.stepIndex];
-        if (step) panDiagramToActiveStep(step);
+        if (step) panDiagramToActiveStep(getCurrentNetwork(), step, state.receiverId === "patient");
       }
     });
   }
@@ -2465,6 +2540,9 @@
     } else if (e.key === " " && document.activeElement === document.body) {
       e.preventDefault();
       togglePlayback();
+    } else if ((e.key === "r" || e.key === "R") && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      replayCurrentStep();
     }
   });
 
