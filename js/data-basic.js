@@ -1641,7 +1641,7 @@ window.INTEROP_BASIC = (function () {
               { label: "Today's Reality", value: "Listed plan-by-plan (no single master list yet)" },
               { label: "Goal", value: "National directories to unify plan lookup" }
             ],
-            edgeLabels: ["Host Health Plan API", "Publish Plan Address"]
+            edgeLabels: ["Host Health Plan Doorway", "Publish Plan Address"]
           },
           {
             shortLabel: "Plan Search",
@@ -1652,7 +1652,7 @@ window.INTEROP_BASIC = (function () {
               { label: "What You See", value: "Simple health plan search bar" },
               { label: "Behind the Scenes", value: "Matches your plan type to its API address" }
             ],
-            edgeLabels: ["Search '{{careOrg.shortLabel}}'", "Match Plan to API Address"]
+            edgeLabels: ["Search '{{careOrg.shortLabel}}'", "Match Plan to Doorway Address"]
           },
           {
             shortLabel: "Login Info",
