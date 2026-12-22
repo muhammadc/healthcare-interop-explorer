@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Healthcare Interoperability Explorer — Clean Progressive-Disclosure Controller
-   - 3 Core Networks (DirectTrust, TEFCA / QHIN, FHIR APIs) + Compare
-   - 4 Core Actors (Health System, Ambulatory, LTPAC, Patient / Consumer)
-   - 3 Pure Lenses (Data Movement, Trust & Security, Directories)
-   - Progressive Disclosure: Collapsible Under the Hood + In-Place Actor Inspector
-   - Dark / Light Theme + Legacy Fax 404 Easter Egg
+   Healthcare Interop Explorer — Editorial Progressive-Disclosure Controller
+   - 3 Core Networks (TEFCA, FHIR APIs, DirectTrust) + Compare
+   - 6 Exchange Actors (Health System, Ambulatory, LTPAC, Payer, 3rd-Party App, Patient)
+   - 3 Semantic Lenses (Data Movement, Trust & Security, Directories)
+   - Open-Swimlane Step Spotlight + Show All Topology Toggle + In-Place Actor Inspector
+   - Daylight Light (default) & Carbon Dark Themes + Full URL Deep-Link Sync
    ========================================================================== */
 
 (function () {
@@ -25,7 +25,9 @@
     senderId: "health_system",
     receiverId: "ltpac",
     selectedNodeId: null,
+    showAll: false,
     theme: "light",
+    themeExplicitInUrl: false,
     isPlaying: false,
     userTookControl: false,
     autoPlayDisabledByUrl: true, // auto-play is opt-in via ?autoplay=1
@@ -34,10 +36,10 @@
     faxAttempts: 0,
     faxMuted: false,
     tourActive: false,
-    tourIndex: 0,
-    experienceMode: "guided-1", // "guided-1" | "guided-2" | "guided-3" | "all"
-    guidedPatient: false
+    tourIndex: 0
   };
+
+  let isInitializing = true;
 
   /* ---------- DOM References ---------- */
   const rootHtml = document.documentElement;
@@ -47,8 +49,10 @@
   const stageCard = document.getElementById("stageCard");
   const diagramContainer = document.getElementById("diagramContainer");
   const stepCard = document.getElementById("stepCard");
+  const stepCardBody = document.getElementById("stepCardBody");
   const actorCard = document.getElementById("actorCard");
 
+  const brandHomeBtn = document.getElementById("brandHomeBtn");
   const brandTitle = document.getElementById("brandTitle");
   const modeSlider = document.getElementById("modeSlider");
   const modeBasicBtn = document.getElementById("modeBasicBtn");
@@ -68,28 +72,13 @@
   const senderSelect = document.getElementById("senderSelect");
   const receiverSelect = document.getElementById("receiverSelect");
   const swapOrgsBtn = document.getElementById("swapOrgsBtn");
-
-  const networkChip = document.getElementById("networkChip");
-  const scenarioTitle = document.getElementById("scenarioTitle");
   const patientSupportPill = document.getElementById("patientSupportPill");
-  const patientSupportText = document.getElementById("patientSupportText");
   const patientSupportCta = document.getElementById("patientSupportCta");
-  const legendData = document.getElementById("legendData");
-  const legendTrust = document.getElementById("legendTrust");
-  const legendDir = document.getElementById("legendDir");
+  const resetStepsBtn = document.getElementById("resetStepsBtn");
+  const showAllBtn = document.getElementById("showAllBtn");
+
+  const canvasBreadcrumb = document.getElementById("canvasBreadcrumb");
   const stageHintDesktop = document.getElementById("stageHintDesktop");
-  const stageHintMobile = document.getElementById("stageHintMobile");
-
-  const patientSpecStrip = document.getElementById("patientSpecStrip");
-  const pSpecModel = document.getElementById("pSpecModel");
-  const pSpecIdentityLabel = document.getElementById("pSpecIdentityLabel");
-  const pSpecIdentity = document.getElementById("pSpecIdentity");
-  const pSpecCredentialLabel = document.getElementById("pSpecCredentialLabel");
-  const pSpecCredential = document.getElementById("pSpecCredential");
-
-  const fhirRealityStrip = document.getElementById("fhirRealityStrip");
-  const fhirRealityPrimary = document.getElementById("fhirRealityPrimary");
-  const fhirOrgCaveat = document.getElementById("fhirOrgCaveat");
 
   const stepRail = document.getElementById("stepRail");
   const prevStepBtn = document.getElementById("prevStepBtn");
@@ -99,8 +88,10 @@
   const pauseIcon = document.getElementById("pauseIcon");
   const playPauseLabel = document.getElementById("playPauseLabel");
   const speedBtn = document.getElementById("speedBtn");
+  const stepProgressFill = document.getElementById("stepProgressFill");
 
   const stepCounter = document.getElementById("stepCounter");
+  const stepLensBadgeText = document.getElementById("stepLensBadgeText");
   const stepProtocolTag = document.getElementById("stepProtocolTag");
   const stepTitle = document.getElementById("stepTitle");
   const stepDescription = document.getElementById("stepDescription");
@@ -153,16 +144,52 @@
   const basicCtaBody = document.getElementById("basicCtaBody");
   const switchToAdvancedBtn = document.getElementById("switchToAdvancedBtn");
 
+  // Fax Easter Egg Modal
+  const faxEasterEggBtn = document.getElementById("faxEasterEggBtn");
+  const faxModal = document.getElementById("faxModal");
+  const faxModalCard = document.getElementById("faxModalCard");
+  const faxCloseBtn = document.getElementById("faxCloseBtn");
+  const faxRedialBtn = document.getElementById("faxRedialBtn");
+  const faxModemLine = document.getElementById("faxModemLine");
+  const faxToast = document.getElementById("faxToast");
+  const faxMuteBtn = document.getElementById("faxMuteBtn");
+  const faxSoundOnIcon = document.getElementById("faxSoundOnIcon");
+  const faxSoundOffIcon = document.getElementById("faxSoundOffIcon");
+  const faxJumpBtns = document.querySelectorAll(".fax-jump");
+
+  // About Modal & Tour Triggers
+  const aboutTriggerBtn = document.getElementById("aboutTriggerBtn");
+  const aboutModal = document.getElementById("aboutModal");
+  const aboutCloseBtn = document.getElementById("aboutCloseBtn");
+  const aboutSourcesLink = document.getElementById("aboutSourcesLink");
+  const promptDrawer = document.getElementById("promptDrawer");
+  const copyPromptBtn = document.getElementById("copyPromptBtn");
+  const promptCodeBlock = document.getElementById("promptCodeBlock");
+  const replayTourBtn = document.getElementById("replayTourBtn");
+  const footerTourBtn = document.getElementById("footerTourBtn");
+
+  // Orientation Tour
+  const tourOverlay = document.getElementById("tourOverlay");
+  const tourSpotlight = document.getElementById("tourSpotlight");
+  const tourCard = document.getElementById("tourCard");
+  const tourStepBadge = document.getElementById("tourStepBadge");
+  const tourTitle = document.getElementById("tourTitle");
+  const tourBody = document.getElementById("tourBody");
+  const tourDots = document.getElementById("tourDots");
+  const tourCloseBtn = document.getElementById("tourCloseBtn");
+  const tourSkipBtn = document.getElementById("tourSkipBtn");
+  const tourBackBtn = document.getElementById("tourBackBtn");
+  const tourNextBtn = document.getElementById("tourNextBtn");
+
   // Snapshot original Advanced chrome & Compare HTML for instant lossless toggling
   const ADV_CHROME = {
     docTitle: document.title,
-    brandTitle: brandTitle ? brandTitle.textContent : "",
+    brandTitle: brandTitle ? brandTitle.textContent : "Healthcare Interop Explorer",
     tabs: Object.fromEntries(
       Array.from(netTabs).map((btn) => [
         btn.dataset.net,
         {
-          title: btn.querySelector("strong") ? btn.querySelector("strong").textContent : "",
-          sub: btn.querySelector("small") ? btn.querySelector("small").textContent : ""
+          title: btn.querySelector("strong") ? btn.querySelector("strong").textContent : ""
         }
       ])
     ),
@@ -175,16 +202,12 @@
         btn.querySelector("span") ? btn.querySelector("span").textContent : ""
       ])
     ),
-    legend: {
-      data: legendData ? legendData.textContent : "Data",
-      trust: legendTrust ? legendTrust.textContent : "Trust",
-      directory: legendDir ? legendDir.textContent : "Directory"
-    },
-    stageHintDesktop: stageHintDesktop ? stageHintDesktop.textContent : "",
-    stageHintMobile: stageHintMobile ? stageHintMobile.textContent : "",
-    fhirRealityPrimaryHtml: fhirRealityPrimary ? fhirRealityPrimary.innerHTML : "",
     faxJump: {}
   };
+
+  faxJumpBtns.forEach((btn) => {
+    ADV_CHROME.faxJump[btn.dataset.jump] = btn.textContent;
+  });
 
   const ADV_COMPARE = {
     heroKicker: compareHeroKicker ? compareHeroKicker.textContent : "",
@@ -203,64 +226,11 @@
     resourcesHtml: resourcesGrid ? resourcesGrid.innerHTML : ""
   };
 
-  // Fax Easter Egg Modal
-  const faxEasterEggBtn = document.getElementById("faxEasterEggBtn");
-  const faxModal = document.getElementById("faxModal");
-  const faxModalCard = document.getElementById("faxModalCard");
-  const faxCloseBtn = document.getElementById("faxCloseBtn");
-  const faxRedialBtn = document.getElementById("faxRedialBtn");
-  const faxModemLine = document.getElementById("faxModemLine");
-  const faxToast = document.getElementById("faxToast");
-  const faxMuteBtn = document.getElementById("faxMuteBtn");
-  const faxSoundOnIcon = document.getElementById("faxSoundOnIcon");
-  const faxSoundOffIcon = document.getElementById("faxSoundOffIcon");
-  const faxJumpBtns = document.querySelectorAll(".fax-jump");
-  faxJumpBtns.forEach((btn) => {
-    ADV_CHROME.faxJump[btn.dataset.jump] = btn.textContent;
-  });
-
-  // About Modal
-  const aboutTriggerBtn = document.getElementById("aboutTriggerBtn");
-  const aboutModal = document.getElementById("aboutModal");
-  const aboutCloseBtn = document.getElementById("aboutCloseBtn");
-  const copyPromptBtn = document.getElementById("copyPromptBtn");
-  const promptCodeBlock = document.getElementById("promptCodeBlock");
-  const replayTourBtn = document.getElementById("replayTourBtn");
-
-  // One-Time First-Load Tour
-  const tourOverlay = document.getElementById("tourOverlay");
-  const tourSpotlight = document.getElementById("tourSpotlight");
-  const tourCard = document.getElementById("tourCard");
-  const tourStepBadge = document.getElementById("tourStepBadge");
-  const tourTitle = document.getElementById("tourTitle");
-  const tourBody = document.getElementById("tourBody");
-  const tourDots = document.getElementById("tourDots");
-  const tourCloseBtn = document.getElementById("tourCloseBtn");
-  const tourSkipBtn = document.getElementById("tourSkipBtn");
-  const tourBackBtn = document.getElementById("tourBackBtn");
-  const tourNextBtn = document.getElementById("tourNextBtn");
-
-  // Motion telemetry surfaces (Live Wire HUD + step progress hairline + replay)
-  const liveWireHud = document.getElementById("liveWireHud");
-  const liveWireKind = document.getElementById("liveWireKind");
-  const liveWireText = document.getElementById("liveWireText");
-  const liveWireClock = document.getElementById("liveWireClock");
-  const liveWireViewBtn = document.getElementById("liveWireViewBtn");
-  const replayStepBtn = document.getElementById("replayStepBtn");
-  const stepProgressFill = document.getElementById("stepProgressFill");
-
-  function handleMotionProgress({ progress, time, total, beat, settled }) {
+  function handleMotionProgress({ progress, settled }) {
     if (stepProgressFill) {
       stepProgressFill.style.transform = `scaleX(${Math.max(0, Math.min(1, progress || 0)).toFixed(4)})`;
       stepProgressFill.classList.toggle("is-settled", Boolean(settled));
     }
-    if (liveWireClock) {
-      const t = Math.min(time || 0, total || 0);
-      liveWireClock.textContent = settled
-        ? `settled · ${(total || 0).toFixed(2)}s`
-        : `β${beat} · ${t.toFixed(2)}s / ${(total || 0).toFixed(2)}s`;
-    }
-    if (liveWireHud) liveWireHud.classList.toggle("is-live", !settled);
   }
 
   const diagram = new DiagramController(
@@ -268,6 +238,47 @@
     handleNodeSelect,
     { onProgress: handleMotionProgress }
   );
+
+  /* ---------- URL Deep-Link Synchronization ---------- */
+  function syncUrlState() {
+    if (isInitializing || !window.history || typeof window.history.replaceState !== "function") return;
+    try {
+      const params = new URLSearchParams();
+      params.set("mode", state.viewMode);
+      params.set("net", state.networkId);
+
+      if (state.networkId !== "compare") {
+        params.set("lens", state.lens);
+        params.set("sender", state.senderId);
+        params.set("receiver", state.receiverId);
+        if (state.stepIndex > 0) params.set("step", String(state.stepIndex));
+      }
+
+      if (state.theme === "dark" || state.themeExplicitInUrl) {
+        params.set("theme", state.theme);
+      }
+
+      if (faxModal && !faxModal.classList.contains("is-hidden")) {
+        params.set("fax", "1");
+      }
+      if (aboutModal && !aboutModal.classList.contains("is-hidden")) {
+        params.set("about", "1");
+        if (promptDrawer && promptDrawer.open) params.set("prompt", "1");
+      }
+
+      const qs = params.toString();
+      const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash || ""}`;
+      window.history.replaceState(null, "", nextUrl);
+    } catch (_) {
+      /* Ignore SecurityError in restricted file:// contexts */
+    }
+  }
+
+  /* ---------- Semantic Lens Attribute ---------- */
+  function applyLensAttribute() {
+    document.body.setAttribute("data-lens", state.lens);
+    if (appShell) appShell.setAttribute("data-lens", state.lens);
+  }
 
   /* ---------- Basic / Advanced View Mode ---------- */
   const basicNetworkCache = {};
@@ -373,11 +384,12 @@
       : ADV_CHROME.docTitle;
     if (brandTitle) brandTitle.textContent = ui.brandTitle;
 
+    // Keep primary tabs clean & recognizable across modes
     netTabs.forEach((btn) => {
-      const t = ui.tabs[btn.dataset.net];
-      if (!t) return;
       const strongEl = btn.querySelector("strong");
-      if (strongEl) strongEl.textContent = t.title;
+      if (!strongEl) return;
+      const advTab = ADV_CHROME.tabs[btn.dataset.net];
+      if (advTab && advTab.title) strongEl.textContent = advTab.title;
     });
 
     [senderSelect, receiverSelect].forEach((sel) => {
@@ -391,23 +403,17 @@
       if (span && ui.lenses[btn.dataset.lens]) span.textContent = ui.lenses[btn.dataset.lens];
     });
 
-    if (legendData) legendData.textContent = ui.legend.data;
-    if (legendTrust) legendTrust.textContent = ui.legend.trust;
-    if (legendDir) legendDir.textContent = ui.legend.directory;
-    if (stageHintDesktop) stageHintDesktop.textContent = ui.stageHintDesktop;
-    if (stageHintMobile) stageHintMobile.textContent = ui.stageHintMobile;
-    if (pSpecIdentityLabel) pSpecIdentityLabel.textContent = basic ? "ID Check:" : "Identity:";
-    if (pSpecCredentialLabel) pSpecCredentialLabel.textContent = basic ? "Sign-In:" : "Credential:";
+    if (stageHintDesktop) {
+      stageHintDesktop.textContent = "Click any node to inspect";
+    }
 
     faxJumpBtns.forEach((btn) => {
       const lbl = ui.faxJump && ui.faxJump[btn.dataset.jump];
       if (lbl) btn.textContent = lbl;
     });
-
-    if (typeof renderGuidedCopy === "function") renderGuidedCopy();
   }
 
-  function setViewMode(mode, persist = true, animate = true) {
+  function setViewMode(mode, persist = true) {
     const next = mode === "advanced" ? "advanced" : "basic";
     state.viewMode = next;
     if (persist) {
@@ -418,9 +424,9 @@
       renderCompareView();
     } else {
       renderExplorer();
-      if (animate) flashContentUpdate();
     }
     if (state.tourActive) renderTourStep();
+    syncUrlState();
   }
 
   function initViewMode() {
@@ -433,7 +439,7 @@
     applyViewModeChrome();
   }
 
-  /* ---------- Theme ---------- */
+  /* ---------- Theme (Daylight Light Default) ---------- */
   function syncThemeButton(isDark) {
     themeMoonIcon.classList.toggle("is-hidden", isDark);
     themeSunIcon.classList.toggle("is-hidden", !isDark);
@@ -451,14 +457,15 @@
       try { localStorage.setItem(THEME_STORAGE_KEY, state.theme); } catch (_) {}
     }
     if (state.networkId !== "compare") renderExplorer();
+    syncUrlState();
   }
 
   function initTheme() {
+    // Daylight "light" is the strict default unless localStorage or ?theme= specifies "dark"
     let initial = "light";
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
       if (saved === "dark" || saved === "light") initial = saved;
-      else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initial = "dark";
     } catch (_) {}
     state.theme = initial;
     rootHtml.setAttribute("data-theme", state.theme);
@@ -484,17 +491,8 @@
     return getActorProfile(state.receiverId);
   }
 
-  function flashContentUpdate() {
-    [stageCard, stepCard].forEach((card) => {
-      if (!card) return;
-      card.classList.remove("is-updating");
-      void card.offsetWidth;
-      card.classList.add("is-updating");
-    });
-  }
-
   function escapeHtml(str) {
-    return str
+    return String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -506,6 +504,10 @@
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
       .replace(/\*(.+?)\*/g, "<em>$1</em>")
       .replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+
+  function stripBackticks(text) {
+    return String(text || "").replace(/`([^`]+)`/g, "$1");
   }
 
   function interpolate(text, ctx) {
@@ -527,8 +529,6 @@
     const careOrg = getCareOrgProfile();
     const pick = isBasicMode() ? BASIC.getScenario : getScenario;
     let scenario = pick(state.senderId, state.receiverId);
-    // Scenario notes are authored as "TO queries FROM". TEFCA and FHIR diagrams show FROM querying TO,
-    // so those two networks read the reverse pair's note; Direct (push) keeps its own note.
     const pairSwappable = state.senderId !== state.receiverId && state.senderId !== "patient" && state.receiverId !== "patient";
     if (pairSwappable) {
       const rev = pick(state.receiverId, state.senderId);
@@ -538,7 +538,7 @@
   }
 
   function getCurrentNetwork() {
-    const netId = NETWORKS[state.networkId] ? state.networkId : "direct";
+    const netId = NETWORKS[state.networkId] ? state.networkId : "tefca";
     return isBasicMode() ? buildBasicNetwork(netId) : NETWORKS[netId];
   }
 
@@ -561,13 +561,24 @@
     return net.lenses[state.lens] || net.lenses.data;
   }
 
+  function getActiveLensLabel() {
+    const ui = isBasicMode() ? BASIC.UI : ADV_CHROME;
+    return (ui.lenses && ui.lenses[state.lens]) || "Data Movement";
+  }
+
+  function getNetworkBreadcrumbLabel(netId) {
+    if (netId === "tefca") return "TEFCA NETWORK";
+    if (netId === "fhir") return "FHIR APIS";
+    if (netId === "direct") return isBasicMode() ? "DIRECT MESSAGING" : "DIRECTTRUST";
+    return "COMPARE";
+  }
+
   /* ---------- Playback ---------- */
   function prefersReducedMotion() {
     return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
   function shouldAutoPlayOnStep1() {
-    if (state.experienceMode === "guided-1" || state.experienceMode === "guided-2") return false;
     if (state.userTookControl || state.autoPlayDisabledByUrl || prefersReducedMotion()) return false;
     if (state.networkId === "compare" || state.stepIndex !== 0 || state.tourActive || state.selectedNodeId) return false;
     if (faxModal && !faxModal.classList.contains("is-hidden")) return false;
@@ -595,9 +606,7 @@
     state.isPlaying = true;
     state.selectedNodeId = null;
     updatePlaybackUI();
-    // Advance only once the step's motion timeline has settled (Beat 3 complete) plus a read-time dwell
     let settledSince = null;
-    // An explicit ▶ on an already-settled step shouldn't sit idle for the full reading dwell
     let firstDwell = opts.userInitiated && diagram.isSettled() ? 600 : null;
     state.playTimer = setInterval(() => {
       if (document.hidden || !diagram.isSettled()) {
@@ -617,6 +626,7 @@
       }
       state.stepIndex += 1;
       renderExplorer();
+      syncUrlState();
       if (state.stepIndex >= steps.length - 1) {
         stopPlayback();
       }
@@ -647,7 +657,7 @@
     stopPlayback();
     state.selectedNodeId = state.selectedNodeId === nodeId ? null : nodeId;
     renderExplorer();
-    if (state.selectedNodeId && window.innerWidth <= 1140) {
+    if (state.selectedNodeId && window.innerWidth < 1024) {
       requestAnimationFrame(() => {
         actorCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
@@ -676,9 +686,9 @@
       compareView.classList.add("is-hidden");
       explorerView.classList.remove("is-hidden");
       renderExplorer();
-      if (animate) flashContentUpdate();
       if (animate && shouldAutoPlayOnStep1()) startPlayback();
     }
+    syncUrlState();
   }
 
   function setLens(lensId, animate = true) {
@@ -686,17 +696,19 @@
     state.lens = lensId;
     state.stepIndex = 0;
     state.selectedNodeId = null;
+    applyLensAttribute();
+
     lensBtns.forEach((btn) => {
       const active = btn.dataset.lens === lensId;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", String(active));
     });
     renderExplorer();
-    if (animate) flashContentUpdate();
     if (animate && shouldAutoPlayOnStep1()) startPlayback();
+    syncUrlState();
   }
 
-  function setParticipants(senderId, receiverId, animate = true) {
+  function setParticipants(senderId, receiverId) {
     stopPlayback();
     if (senderId === "patient" && receiverId === "patient") {
       receiverId = state.senderId !== "patient" ? state.senderId : "health_system";
@@ -713,36 +725,66 @@
     }
 
     renderExplorer();
-    if (animate) flashContentUpdate();
+    syncUrlState();
+  }
+
+  function resetToStepZero() {
+    if (state.networkId === "compare") return;
+    state.userTookControl = true;
+    stopPlayback();
+    state.stepIndex = 0;
+    state.selectedNodeId = null;
+    renderExplorer({ forceReplay: true });
+    syncUrlState();
+  }
+
+  function toggleShowAll() {
+    state.showAll = !state.showAll;
+    if (showAllBtn) {
+      showAllBtn.classList.toggle("is-active", state.showAll);
+      showAllBtn.setAttribute("aria-pressed", String(state.showAll));
+    }
+    diagram.setShowAll(state.showAll);
   }
 
   /* ---------- Rendering ---------- */
-  function renderStepRail(steps) {
+  function renderStepRail(steps, ctx) {
     stepRail.innerHTML = "";
     let activeBtn = null;
+
     steps.forEach((st, idx) => {
       const btn = document.createElement("button");
+      btn.type = "button";
       const isActive = idx === state.stepIndex;
-      btn.className = `step-pip${isActive ? " is-active" : ""}${idx < state.stepIndex ? " is-done" : ""}`;
+      const isDone = idx < state.stepIndex;
+      btn.className = `step-pip${isActive ? " is-active" : ""}${isDone ? " is-done" : ""}`;
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", String(isActive));
+
+      const conciseTitle = interpolate(st.shortLabel || st.title, ctx);
+      const fullHeadline = stripBackticks(interpolate(st.title || st.shortLabel, ctx));
+      btn.setAttribute("title", `Step ${idx + 1}: ${fullHeadline}`);
+
+      const indexBadge = isDone ? "&#10003;" : String(idx + 1);
       btn.innerHTML = `
-        <span class="step-pip-bar"></span>
-        <span class="step-pip-num">Step ${idx + 1}</span>
-        <span class="step-pip-label">${st.shortLabel}</span>
+        <span class="step-pip-index" aria-hidden="true">${indexBadge}</span>
+        <span class="step-pip-label">${escapeHtml(conciseTitle)}</span>
       `;
+
       btn.addEventListener("click", () => {
         state.userTookControl = true;
         stopPlayback();
         state.stepIndex = idx;
         state.selectedNodeId = null;
         renderExplorer();
+        syncUrlState();
       });
+
       stepRail.appendChild(btn);
       if (isActive) activeBtn = btn;
     });
 
-    if (activeBtn && stepRail.scrollWidth > stepRail.clientWidth) {
+    if (activeBtn && stepRail.scrollWidth > stepRail.clientWidth + 4) {
       const targetLeft = activeBtn.offsetLeft - (stepRail.clientWidth - activeBtn.offsetWidth) / 2;
       stepRail.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
     }
@@ -810,7 +852,7 @@
     Object.entries(metaEntries).forEach(([k, v]) => {
       const row = document.createElement("div");
       row.className = "actor-meta-row";
-      row.innerHTML = `<dt>${k}</dt><dd>${v}</dd>`;
+      row.innerHTML = `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`;
       actorMeta.appendChild(row);
     });
 
@@ -818,7 +860,7 @@
     actorCard.classList.remove("is-hidden");
   }
 
-  function renderExplorer() {
+  function renderExplorer(opts = {}) {
     const basic = isBasicMode();
     const network = getCurrentNetwork();
     const steps = getCurrentSteps();
@@ -827,94 +869,67 @@
     const ctx = getContext();
     const patientFlow = isPatientInvolved();
     const mirrorX = state.receiverId === "patient";
-    const pa = network.patientAccess;
 
-    // Toolbar participant state
+    applyLensAttribute();
+
+    // Row 2: Participant & Try Patient state
     senderBox.classList.toggle("is-patient", state.senderId === "patient");
     receiverBox.classList.toggle("is-patient", state.receiverId === "patient");
     senderRoleTag.textContent = state.senderId === "patient" ? "PATIENT" : "FROM";
     receiverRoleTag.textContent = state.receiverId === "patient" ? "PATIENT" : "TO";
 
-    // Stage Header
-    networkChip.textContent = network.chip;
-    scenarioTitle.textContent = ctx.scenario.title;
-
-    if (pa) {
-      const payerPat = isPayerPatientFhir();
-      patientSupportText.textContent = payerPat
-        ? (basic ? "Patient Access: Connect to Your Health Plan" : "Patient Access: CMS-9115-F / 0057-F (CARIN Blue Button)")
-        : (pa.shortBadge || pa.badge);
-      patientSupportCta.textContent = patientFlow ? "Exit Patient" : "Try Patient →";
-      pSpecModel.textContent = payerPat
-        ? (basic ? "Health Plan Claims & Coverage API" : "CMS Patient Access API (CARIN Blue Button + Digital Ins. Card)")
-        : pa.model;
-      pSpecIdentity.textContent = payerPat
-        ? (basic ? "Your Health Plan Login" : "Health Plan Member Portal (or Emerging UDAP Tiered OAuth)")
-        : pa.identity;
-      pSpecCredential.textContent = payerPat
-        ? (basic ? "One-Time Plan Permission" : "OAuth 2.0 + PKCE · FTC + CARIN Code of Conduct")
-        : pa.credential;
-    }
-    patientSpecStrip.classList.toggle("is-hidden", !patientFlow);
-
-    if (fhirRealityStrip) {
-      const showFhirReality = network.id === "fhir" && !patientFlow;
-      fhirRealityStrip.classList.toggle("is-hidden", !showFhirReality);
-      if (showFhirReality) {
-        if (fhirRealityPrimary) {
-          fhirRealityPrimary.innerHTML = basic
-            ? `<strong>How Health Apps Work:</strong> Outside health apps connect to a clinic or health plan's record system`
-            : ADV_CHROME.fhirRealityPrimaryHtml;
-        }
-        if (fhirOrgCaveat) {
-          const involvesPayer = state.senderId === "payer" || state.receiverId === "payer";
-          const isAppSender = state.senderId === "third_party_app";
-          if (basic) {
-            if (involvesPayer) {
-              fhirOrgCaveat.innerHTML = "<strong>Health Insurance Plans:</strong> Federal rules require Medicare, Medicaid, and marketplace plans to offer app connections for claims and prior approvals";
-            } else if (isAppSender) {
-              fhirOrgCaveat.innerHTML = "<strong>Sweet Spot for Health Apps:</strong> Outside care apps plugging into a hospital or doctor's record system is the most common way this works today";
-            } else if (state.receiverId === "ltpac") {
-              fhirOrgCaveat.innerHTML = "<strong>Rehab &amp; Nursing Homes:</strong> Rarely offer app connections yet — they mostly rely on Secure Health Email";
-            } else {
-              fhirOrgCaveat.innerHTML = "<strong>Hospital-to-Doctor App Links:</strong> Still rare today — most sharing uses an outside app or the National Network";
-            }
-          } else if (involvesPayer) {
-            fhirOrgCaveat.innerHTML = "<strong>CMS Payer FHIR Mandates:</strong> CMS-9115-F &amp; CMS-0057-F (Jan 2027) require Patient Access, Provider Access, Payer-to-Payer &amp; Da Vinci Prior Auth APIs (ERISA plans exempt)";
-          } else if (isAppSender) {
-            fhirOrgCaveat.innerHTML = "<strong>FHIR's #1 Production Pattern:</strong> 3rd-party apps connect via EHR vendor marketplaces (SMART v2 / Backend Services), though scaling still hits N&times;M registration walls";
-          } else if (state.receiverId === "ltpac") {
-            fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR &amp; LTPAC FHIR:</strong> Rare today (no federal g(10) mandate for LTPAC; most FHIR runs via 3rd-party apps &rarr; Acute/Amb. EHRs)";
-          } else {
-            fhirOrgCaveat.innerHTML = "<strong>Direct EHR-to-EHR:</strong> Rare today (usually mediated by a 3rd-party app / marketplace, or future TEFCA Facilitated FHIR)";
-          }
-        }
-      }
+    if (patientSupportPill && patientSupportCta) {
+      patientSupportPill.classList.toggle("is-active", patientFlow);
+      patientSupportCta.textContent = patientFlow ? "Exit Patient" : "Try Patient";
     }
 
-    // Step Rail
-    renderStepRail(steps);
+    if (showAllBtn) {
+      showAllBtn.classList.toggle("is-active", state.showAll);
+      showAllBtn.setAttribute("aria-pressed", String(state.showAll));
+    }
 
-    // Step Details Panel (apply FROM-actor-tailored Step 1 for Data Movement)
+    // Row 3: Dynamic Horizontal Step Rail
+    renderStepRail(steps, ctx);
+
+    // Resolve step copy (with FROM-actor-tailored Step 1 for Data Movement)
     const step1Override =
       !patientFlow && state.lens === "data" && state.stepIndex === 0 && ctx.scenario && ctx.scenario.step1
         ? ctx.scenario.step1[network.id]
         : null;
     const displayStep = step1Override ? { ...step, ...step1Override } : step;
 
-    stepCounter.textContent = `Step ${state.stepIndex + 1} of ${steps.length}`;
-    stepProtocolTag.textContent = displayStep.protocol;
+    // Canvas Header Strip Breadcrumb
+    const activeLensLabel = getActiveLensLabel();
+    if (canvasBreadcrumb) {
+      const stepShort = stripBackticks(interpolate(displayStep.shortLabel || displayStep.title, ctx));
+      canvasBreadcrumb.textContent = `${getNetworkBreadcrumbLabel(network.id)} · ${activeLensLabel.toUpperCase()} · STEP ${state.stepIndex + 1}: ${stepShort.toUpperCase()}`;
+    }
+
+    // Right Card Header & Narrative Body
+    stepCounter.textContent = `STEP ${state.stepIndex + 1} OF ${steps.length}`;
+    if (stepLensBadgeText) stepLensBadgeText.textContent = activeLensLabel;
+    stepProtocolTag.textContent = interpolate(displayStep.protocol, ctx);
     stepTitle.innerHTML = formatInlineRichText(interpolate(displayStep.title, ctx));
     stepDescription.innerHTML = formatInlineRichText(interpolate(displayStep.description, ctx));
 
+    // Compact 2-column takeaway metadata cards (keep Basic mode airy with 2 cards; full 4 in Advanced)
     stepFacts.innerHTML = "";
-    (displayStep.facts || []).forEach((fact) => {
+    const resolvedFacts = (displayStep.facts || [])
+      .map((fact) => ({
+        label: fact.label,
+        value: interpolate(fact.value, ctx)
+      }))
+      .filter((fact) => Boolean(fact.label && fact.value && fact.value.trim()));
+
+    const visibleFacts = basic ? resolvedFacts.slice(0, 2) : resolvedFacts;
+    visibleFacts.forEach((fact) => {
       const box = document.createElement("div");
       box.className = "fact-box";
-      box.innerHTML = `<span>${fact.label}</span><strong>${interpolate(fact.value, ctx)}</strong>`;
+      box.innerHTML = `<span>${escapeHtml(fact.label)}</span><strong>${escapeHtml(fact.value)}</strong>`;
       stepFacts.appendChild(box);
     });
 
+    // Scenario Context Callout Box
     const noteKey = network.id === "direct" ? "directNote" : network.id === "tefca" ? "tefcaNote" : "fhirNote";
     const isDirectFhirClient = ctx.sender.id === "third_party_app" || (ctx.sender.id === "payer" && ctx.receiver.id === "payer");
     const isPayerReceiver = ctx.receiver.id === "payer";
@@ -924,15 +939,14 @@
           : `${isDirectFhirClient ? ctx.sender.shortLabel : `${ctx.sender.shortLabel} (via 3rd-Party App)`} → ${ctx.receiver.shortLabel}${isPayerReceiver ? " API" : " EHR"}`)
       : `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel}`;
     settingCalloutBody.textContent = ctx.scenario[noteKey];
-    if (typeof renderMobileFlowStrip === "function") renderMobileFlowStrip(network, step, ctx);
-    if (typeof renderNextNudge === "function") renderNextNudge(network, steps);
-    if (typeof updateGuidedFocusBar === "function") updateGuidedFocusBar();
+
     updatePlaybackUI();
 
-    // Collapsible Under-the-Hood Wire Preview (Advanced mode only)
+    // Advanced Mode Drawer 1: Under the Hood Wire Preview (collapsed by default)
     if (wireDrawer) {
       if (!basic && step.wire) {
         wireDrawer.classList.remove("is-hidden");
+        wireDrawer.open = false;
         wireFormat.textContent = step.wire.format;
         wireLabel.textContent = step.wire.label;
         if (wireBadge) {
@@ -948,7 +962,7 @@
       }
     }
 
-    // Collapsible Real-World Failure Mode Drawer (Advanced mode only)
+    // Advanced Mode Drawer 2: Real-World Failure Mode (collapsed by default)
     if (failureDrawer) {
       if (!basic && step.failureMode) {
         const fm = step.failureMode;
@@ -966,13 +980,19 @@
       }
     }
 
+    if (stepCardBody && !state.selectedNodeId) {
+      stepCardBody.scrollTop = 0;
+    }
+
     // In-Place Actor Inspector (if a node is selected)
     renderActorPanel(network, ctx);
 
-    // Choreographed SVG protocol canvas (3-beat timeline; resumes in place on same-step re-renders)
+    // Choreographed Open-Swimlane SVG Canvas
     diagram.setSpeed(state.speed);
-    const motionPlan = diagram.render({
+    diagram.render({
       network,
+      lens: state.lens,
+      showAll: state.showAll,
       isPatientFlow: patientFlow,
       isBasicMode: basic,
       isFailureMode: false,
@@ -985,40 +1005,11 @@
       careOrgProfile: ctx.careOrg,
       selectedNodeId: state.selectedNodeId,
       theme: state.theme,
+      forceReplay: Boolean(opts.forceReplay),
       formatLabel: (str) => interpolate(str, ctx)
     });
-    renderLiveWireHud(motionPlan, displayStep, step, basic, ctx);
 
     panDiagramToActiveStep(network, step, mirrorX);
-  }
-
-  /* Docked single-line protocol HUD (Advanced only — CSS hides it entirely in Basic mode) */
-  function renderLiveWireHud(plan, displayStep, step, basic, ctx) {
-    if (!liveWireHud) return;
-    liveWireHud.classList.toggle("is-hidden", basic);
-    if (basic || !plan) return;
-    const kindMap = {
-      "round-trip": { text: "REQ ⇄ RES", cls: "is-roundtrip" },
-      local: { text: "LOCAL ◉", cls: "is-local" },
-      "one-way": { text: "ONE-WAY →", cls: "is-oneway" }
-    };
-    const kind = kindMap[plan.mode] || kindMap["one-way"];
-    liveWireKind.textContent = kind.text;
-    liveWireKind.className = `lw-kind ${kind.cls}`;
-    const primary = plan.hops.find((h) => h.role === "request") || plan.hops[0] || null;
-    const parts = [interpolate(displayStep.protocol || "", ctx)];
-    if (primary) {
-      const reverse = plan.hops.find((h) => h.role === "response");
-      const ret = primary.response || (reverse ? reverse.label : null);
-      parts.push(`${primary.label || `${primary.from} → ${primary.to}`}${ret ? ` ⇄ ${ret}` : ""}`);
-      if (plan.hops.length > 1) parts.push(`${plan.hops.length} hops`);
-    } else if (plan.locals) {
-      parts.push("local action · no network hop");
-    }
-    if (step.wire && step.wire.format) parts.push(step.wire.format);
-    liveWireText.textContent = parts.filter(Boolean).join("  │  ");
-    liveWireText.title = liveWireText.textContent;
-    if (liveWireViewBtn) liveWireViewBtn.classList.toggle("is-hidden", !step.wire);
   }
 
   function panDiagramToActiveStep(network, step, mirrorX) {
@@ -1038,6 +1029,7 @@
     diagramContainer.scrollTo({ left: targetLeft, behavior: "smooth" });
   }
 
+  /* ---------- Compare View ---------- */
   function renderMaturityBadge(cell) {
     const level = (cell && cell.level) || "Vendor-Gated";
     const tone = cell && cell.tone;
@@ -1292,11 +1284,9 @@
       if (i < fade) env = i / fade;
       else if (i > count - fade) env = (count - i) / fade;
 
-      // 2100 Hz CED answer tone with subtle vibrato warble
       const cedFreq = 2100 + Math.sin(2 * Math.PI * 14 * t) * 20;
       const ced = Math.sin(2 * Math.PI * cedFreq * t) * (rel < 0.36 ? 0.55 : 0.25);
 
-      // Iconic V.21 / V.29 FSK screech + phone-band white noise hiss
       let carrier = 0;
       if (rel >= 0.24) {
         const bitFreq = Math.sin(2 * Math.PI * 26 * t) >= 0 ? 1850 : 1650;
@@ -1372,7 +1362,6 @@
       addSineTone(samples, sr, 1776.7, t + 0.56, 0.33, 0.7);
     }
 
-    // Normalize smoothly to clearly audible peak (~0.42 / -7.5 dBFS)
     let peak = 0;
     for (let i = 0; i < samples.length; i += 1) {
       const a = Math.abs(samples[i]);
@@ -1530,6 +1519,7 @@
   }
 
   function openFaxModal(withSound = false) {
+    stopPlayback();
     state.faxAttempts = 0;
     faxModemLine.textContent = "DIAL TONE → *BEEP BOOP SCREEEEECH* → LINE BUSY";
     faxToast.textContent = "Status: Waiting on analog phone line (Attempt 0 of 3)...";
@@ -1537,11 +1527,13 @@
     faxModal.classList.remove("is-hidden");
     updateFaxMuteUI();
     if (withSound) playFaxSound("open");
+    syncUrlState();
   }
 
   function closeFaxModal() {
     stopFaxAudio();
     faxModal.classList.add("is-hidden");
+    syncUrlState();
   }
 
   faxEasterEggBtn.addEventListener("click", () => openFaxModal(true));
@@ -1580,11 +1572,14 @@
 
   /* ---------- About Modal & Copy Prompt ---------- */
   function openAboutModal() {
+    stopPlayback();
     aboutModal.classList.remove("is-hidden");
+    syncUrlState();
   }
 
   function closeAboutModal() {
     aboutModal.classList.add("is-hidden");
+    syncUrlState();
   }
 
   aboutTriggerBtn.addEventListener("click", openAboutModal);
@@ -1592,6 +1587,9 @@
   aboutModal.addEventListener("click", (e) => {
     if (e.target === aboutModal) closeAboutModal();
   });
+  if (promptDrawer) {
+    promptDrawer.addEventListener("toggle", () => syncUrlState());
+  }
 
   copyPromptBtn.addEventListener("click", () => {
     const text = promptCodeBlock.textContent || "";
@@ -1625,7 +1623,33 @@
     onDone();
   }
 
+  if (aboutSourcesLink) {
+    aboutSourcesLink.addEventListener("click", () => {
+      closeAboutModal();
+      setViewMode("advanced", true);
+      setNetwork("compare", false);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (resourcesSection) {
+            resourcesSection.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    });
+  }
+
   /* ---------- Event Wiring ---------- */
+  if (brandHomeBtn) {
+    brandHomeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (state.networkId === "compare") {
+        setNetwork("tefca", false);
+      } else {
+        resetToStepZero();
+      }
+    });
+  }
+
   themeToggleBtn.addEventListener("click", () => {
     applyTheme(state.theme === "dark" ? "light" : "dark", true);
   });
@@ -1645,10 +1669,10 @@
 
   patientSupportPill.addEventListener("click", () => {
     if (isPatientInvolved()) {
-      setParticipants("health_system", "ltpac", true);
+      setParticipants("health_system", "ltpac");
     } else {
       const targetOrg = state.receiverId !== "patient" ? state.receiverId : "health_system";
-      setParticipants("patient", targetOrg, true);
+      setParticipants("patient", targetOrg);
     }
   });
 
@@ -1658,7 +1682,7 @@
     if (newSender === "patient" && newReceiver === "patient") {
       newReceiver = state.senderId !== "patient" ? state.senderId : "health_system";
     }
-    setParticipants(newSender, newReceiver, true);
+    setParticipants(newSender, newReceiver);
   });
 
   receiverSelect.addEventListener("change", (e) => {
@@ -1667,32 +1691,19 @@
     if (newReceiver === "patient" && newSender === "patient") {
       newSender = state.receiverId !== "patient" ? state.receiverId : "health_system";
     }
-    setParticipants(newSender, newReceiver, true);
+    setParticipants(newSender, newReceiver);
   });
 
   swapOrgsBtn.addEventListener("click", () => {
-    setParticipants(state.receiverId, state.senderId, true);
+    setParticipants(state.receiverId, state.senderId);
   });
 
-  function replayCurrentStep() {
-    if (state.networkId === "compare") return;
-    state.userTookControl = true;
-    stopPlayback();
-    diagram.replay();
+  if (resetStepsBtn) {
+    resetStepsBtn.addEventListener("click", resetToStepZero);
   }
 
-  if (replayStepBtn) replayStepBtn.addEventListener("click", replayCurrentStep);
-
-  if (liveWireViewBtn && wireDrawer) {
-    liveWireViewBtn.addEventListener("click", () => {
-      state.userTookControl = true;
-      stopPlayback();
-      if (wireDrawer.classList.contains("is-hidden")) return;
-      wireDrawer.open = true;
-      wireDrawer.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
-      const summary = wireDrawer.querySelector("summary");
-      if (summary) summary.focus({ preventScroll: true });
-    });
+  if (showAllBtn) {
+    showAllBtn.addEventListener("click", toggleShowAll);
   }
 
   prevStepBtn.addEventListener("click", () => {
@@ -1702,6 +1713,7 @@
     const steps = getCurrentSteps();
     state.stepIndex = (state.stepIndex - 1 + steps.length) % steps.length;
     renderExplorer();
+    syncUrlState();
   });
 
   nextStepBtn.addEventListener("click", () => {
@@ -1711,9 +1723,9 @@
     const steps = getCurrentSteps();
     state.stepIndex = (state.stepIndex + 1) % steps.length;
     renderExplorer();
+    syncUrlState();
   });
 
-  // Any step-card drawer (wire, failure mode, or other <details>) pauses auto-play the moment it is opened
   const stepCardDrawers = new Set([wireDrawer, failureDrawer, ...(stepCard ? stepCard.querySelectorAll("details") : [])]);
   stepCardDrawers.forEach((drawer) => {
     if (!drawer) return;
@@ -1736,46 +1748,46 @@
 
   if (modeBasicBtn) {
     modeBasicBtn.addEventListener("click", () => {
-      if (state.viewMode !== "basic") setViewMode("basic", true, true);
+      if (state.viewMode !== "basic") setViewMode("basic", true);
     });
   }
   if (modeAdvancedBtn) {
     modeAdvancedBtn.addEventListener("click", () => {
-      if (state.viewMode !== "advanced") setViewMode("advanced", true, true);
+      if (state.viewMode !== "advanced") setViewMode("advanced", true);
     });
   }
   if (switchToAdvancedBtn) {
     switchToAdvancedBtn.addEventListener("click", () => {
-      setViewMode("advanced", true, true);
+      setViewMode("advanced", true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
 
-  /* ---------- One-Time First-Load Orientation Tour ---------- */
+  /* ---------- Orientation Tour ---------- */
   const ADV_TOUR_STEPS = [
     {
       selector: "#modeSlider",
       prefer: "bottom",
       title: "Switch Between Basic & Advanced",
-      body: "You are in Advanced view with practitioner specs and wire payloads. Slide to Basic anytime for a plain-English, jargon-free walkthrough."
+      body: "Toggle anytime between a plain-English Basic walkthrough and the practitioner Advanced view with schema-valid wire payloads."
     },
     {
       selector: ".network-tabs",
       prefer: "bottom",
       title: "Switch Networks or Compare",
-      body: "Step through TEFCA / QHIN, FHIR APIs, and DirectTrust — or open Compare to see how they fit together as complementary layers."
+      body: "Step through TEFCA, FHIR APIs, and DirectTrust — or open Compare to see how they complement each other across care settings."
     },
     {
-      selector: ".toolbar",
+      selector: "#scenarioBar",
       prefer: "bottom",
-      title: "Pick Actors & Inspection Lens",
-      body: "Change FROM / TO across Health System, Ambulatory, LTPAC, or Patient, and toggle between Data Movement, Trust & Security, and Directories."
+      title: "Pick Scenario, Lens & Topology View",
+      body: "Choose Sender and Receiver (or Try Patient), switch between Data Movement, Trust & Security, and Directories, or click Show All to reveal dormant links."
     },
     {
       selector: "#stepCard",
       prefer: "left",
-      title: "Plain-English Steps & Wire Details",
-      body: "Read each step's clinical context here, and expand Under the Hood or Real-World Failure Mode whenever you want schema-valid wire payloads."
+      title: "Follow Each Step or Inspect Any Node",
+      body: "Use Play or Next to step through the walkthrough, expand Under the Hood in Advanced mode, and click any diagram node to inspect its role."
     }
   ];
 
@@ -1783,14 +1795,6 @@
     return isBasicMode() && BASIC && BASIC.UI && BASIC.UI.tourSteps
       ? BASIC.UI.tourSteps
       : ADV_TOUR_STEPS;
-  }
-
-  function hasSeenTour() {
-    try {
-      return localStorage.getItem(TOUR_STORAGE_KEY) === "1";
-    } catch (_) {
-      return false;
-    }
   }
 
   function markTourSeen() {
@@ -1820,12 +1824,11 @@
     tourSpotlight.style.width = `${Math.max(0, spotWidth)}px`;
     tourSpotlight.style.height = `${Math.max(0, spotHeight)}px`;
 
-    // On mobile (< 640px) CSS docks the card at the bottom cleanly
     if (vw <= 640) return;
 
     const cardRect = tourCard.getBoundingClientRect();
-    const cw = cardRect.width || 352;
-    const ch = cardRect.height || 190;
+    const cw = cardRect.width || 348;
+    const ch = cardRect.height || 185;
     const gap = 14;
     const margin = 12;
 
@@ -1873,9 +1876,9 @@
     tourTitle.textContent = step.title;
     tourBody.innerHTML = formatInlineRichText(step.body);
 
-    tourDots.innerHTML = steps.map(
-      (_, idx) => `<span class="tour-dot${idx === state.tourIndex ? " is-active" : ""}"></span>`
-    ).join("");
+    tourDots.innerHTML = steps
+      .map((_, idx) => `<span class="tour-dot${idx === state.tourIndex ? " is-active" : ""}"></span>`)
+      .join("");
 
     const isFirst = state.tourIndex === 0;
     const isLast = state.tourIndex === steps.length - 1;
@@ -1892,7 +1895,7 @@
         : r.top < 16 || r.bottom > window.innerHeight - 16;
       if (offscreen) {
         target.scrollIntoView({ behavior: "smooth", block: mobile ? "start" : "nearest" });
-        setTimeout(positionTourStep, 260);
+        setTimeout(positionTourStep, 240);
       }
     }
     requestAnimationFrame(positionTourStep);
@@ -1925,7 +1928,7 @@
     window.removeEventListener("resize", positionTourStep);
     window.removeEventListener("scroll", positionTourStep, true);
     if (persist) markTourSeen();
-    if (shouldAutoPlayOnStep1()) startPlayback();
+    syncUrlState();
   }
 
   function advanceTour(delta) {
@@ -1950,584 +1953,14 @@
     });
   }
 
-  /* ---------- Guided First-Load Experience (Steps 1 -> 2 -> 3 + Show Everything) ---------- */
-  const guidedStep1El = document.getElementById("guidedStep1");
-  const guidedStep2El = document.getElementById("guidedStep2");
-  const guidedStepPills = document.querySelectorAll(".guided-step-pill");
-  const guidedNetBtns = document.querySelectorAll("[data-guided-net]");
-  const guidedLensBtns = document.querySelectorAll("[data-guided-lens]");
-  const guidedBackTo1Btn = document.getElementById("guidedBackTo1Btn");
-  const guidedSelectedNetChip = document.getElementById("guidedSelectedNetChip");
-  const guidedStep2Title = document.getElementById("guidedStep2Title");
-  const guidedCompareBtn = document.getElementById("guidedCompareBtn");
-  const guidedShowAllBtns = [
-    document.getElementById("guidedShowAllBtn1"),
-    document.getElementById("guidedShowAllBtn2"),
-    document.getElementById("guidedShowAllBtn3")
-  ].filter(Boolean);
-  const guidedStartOverBtns = [
-    document.getElementById("brandHomeBtn"),
-    document.getElementById("guidedStartOverBtn"),
-    document.getElementById("topbarStartOverBtn"),
-    document.getElementById("footerStartOverBtn")
-  ].filter(Boolean);
-  const guidedCrumbNet = document.getElementById("guidedCrumbNet");
-  const guidedCrumbLens = document.getElementById("guidedCrumbLens");
-
-  const GUIDED_COPY = {
-    basic: {
-      step1Title: "Want to learn about healthcare data exchange?",
-      step1Sub: "Pick an exchange mechanism to see how clinical records actually move between organizations and patients.",
-      nets: {
-        tefca: {
-          kicker: "Nationwide Query & Pull",
-          title: "TEFCA Network",
-          desc: "Search and pull past medical records across connected hospitals and clinics nationwide — even when you don't know where the patient was treated before."
-        },
-        fhir: {
-          kicker: "App-to-EHR APIs",
-          title: "FHIR APIs",
-          desc: "Connect patient apps, care-coordination tools, or health plans directly to specific clinical items like medications, labs, and claims in real time."
-        },
-        direct: {
-          kicker: "Encrypted Push + 360X",
-          title: "Direct Messaging",
-          desc: "Push encrypted discharge summaries and referrals straight to a known clinic or nursing home — with delivery receipts and 360X closed-loop updates."
-        }
-      },
-      lenses: {
-        data: {
-          title: "How Data Moves",
-          desc: "Follow a clinical exchange step by step from the triggering care event through each relay and response."
-        },
-        trust: {
-          title: "Trust & Privacy",
-          desc: "See how both sides verify identity, encrypt data in transit, and enforce healthcare privacy rules."
-        },
-        directory: {
-          title: "Directories & Matching",
-          desc: "Learn how systems look up verified endpoints, directories, and match the right patient across organizations."
-        }
-      },
-      patientLabel: "Explore as a Patient requesting their own records"
-    },
-    advanced: {
-      step1Title: "Want to learn about healthcare data exchange?",
-      step1Sub: "Pick an interoperability mechanism to step through its architecture, protocols, and wire-level payloads.",
-      nets: {
-        tefca: {
-          kicker: "Nationwide Query & Pull",
-          title: "TEFCA / QHIN",
-          desc: "Federated QHIN-to-QHIN network (IHE XCPD/XCA & Facilitated FHIR) under the Common Agreement for treatment and Individual Access Services."
-        },
-        fhir: {
-          kicker: "App-to-EHR REST API",
-          title: "FHIR APIs",
-          desc: "HL7 FHIR R4 + US Core with SMART on FHIR OAuth 2.0 and UDAP for 3rd-party point solutions, patient apps, and payer-to-payer exchange."
-        },
-        direct: {
-          kicker: "Addressed Push + 360X",
-          title: "DirectTrust",
-          desc: "HISP-to-HISP SMTP + RFC 5751 S/MIME push for referrals and transitions of care — with RFC 3798 MDNs and IHE 360X closed-loop status."
-        }
-      },
-      lenses: {
-        data: {
-          title: "Data Movement",
-          desc: "Trace clinical triggers, transport hops, schema-valid wire payloads, and real-world failure modes."
-        },
-        trust: {
-          title: "Trust & Security",
-          desc: "Inspect PKI/mTLS, OAuth 2.0 / SMART / UDAP tokens, S/MIME signing, and statutory vs. contractual trust."
-        },
-        directory: {
-          title: "Directories",
-          desc: "Explore the RCE Directory, CHPL/Lantern FHIR endpoint bundles, DirectTrust Aggregated Directory, and DNS CERT."
-        }
-      },
-      patientLabel: "Explore as a Patient (IAS / SMART g(10) / Portal VDT)"
-    }
-  };
-
-  function getGuidedNetLabel(netId) {
-    const copy = isBasicMode() ? GUIDED_COPY.basic : GUIDED_COPY.advanced;
-    return (copy.nets[netId] && copy.nets[netId].title) || "TEFCA / QHIN";
-  }
-
-  function getGuidedLensLabel(lensId) {
-    const copy = isBasicMode() ? GUIDED_COPY.basic : GUIDED_COPY.advanced;
-    return (copy.lenses[lensId] && copy.lenses[lensId].title) || "Data Movement";
-  }
-
-  const guided2Sender = document.getElementById("guided2Sender");
-  const guided2Receiver = document.getElementById("guided2Receiver");
-  const guided2Swap = document.getElementById("guided2Swap");
-  const guided3Sender = document.getElementById("guided3Sender");
-  const guided3Receiver = document.getElementById("guided3Receiver");
-  const guided3Swap = document.getElementById("guided3Swap");
-
-  function syncGuidedActorSelects() {
-    const basic = isBasicMode();
-    const actorLabels = basic && BASIC && BASIC.UI ? BASIC.UI.actors : ADV_CHROME.actors;
-    [guided2Sender, guided2Receiver, guided3Sender, guided3Receiver].forEach((sel) => {
-      if (!sel) return;
-      Array.from(sel.options).forEach((opt) => {
-        if (actorLabels && actorLabels[opt.value]) opt.textContent = actorLabels[opt.value];
-      });
-    });
-    if (guided2Sender) guided2Sender.value = state.senderId;
-    if (guided2Receiver) guided2Receiver.value = state.receiverId;
-    if (guided3Sender) guided3Sender.value = state.senderId;
-    if (guided3Receiver) guided3Receiver.value = state.receiverId;
-  }
-
-  function applyGuidedActorChange(nextSender, nextReceiver, liveRerender) {
-    let s = CARE_SETTINGS[nextSender] ? nextSender : state.senderId;
-    let r = CARE_SETTINGS[nextReceiver] ? nextReceiver : state.receiverId;
-    if (s === "patient" && r === "patient") {
-      r = state.senderId === "patient" ? "health_system" : (state.senderId || "health_system");
-    }
-    state.senderId = s;
-    state.receiverId = r;
-    senderSelect.value = s;
-    receiverSelect.value = r;
-    syncGuidedActorSelects();
-    if (liveRerender && state.networkId !== "compare") {
-      state.stepIndex = 0;
-      state.selectedNodeId = null;
-      state.userTookControl = false;
-      renderExplorer();
-      flashContentUpdate();
-      if (shouldAutoPlayOnStep1()) startPlayback();
-    }
-  }
-
-  function updateGuidedFocusBar() {
-    if (guidedCrumbNet && guidedCrumbLens) {
-      const netId = state.networkId === "compare" ? "tefca" : state.networkId;
-      guidedCrumbNet.textContent = getGuidedNetLabel(netId);
-      guidedCrumbLens.textContent = getGuidedLensLabel(state.lens);
-    }
-    syncGuidedActorSelects();
-  }
-
-  function renderGuidedCopy() {
-    const copy = isBasicMode() ? GUIDED_COPY.basic : GUIDED_COPY.advanced;
-    const setText = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
-    };
-    setText("guidedStep1Title", copy.step1Title);
-    setText("guidedStep1Sub", copy.step1Sub);
-    setText("gCardTefcaKicker", copy.nets.tefca.kicker);
-    setText("gCardTefcaTitle", copy.nets.tefca.title);
-    setText("gCardTefcaDesc", copy.nets.tefca.desc);
-    setText("gCardFhirKicker", copy.nets.fhir.kicker);
-    setText("gCardFhirTitle", copy.nets.fhir.title);
-    setText("gCardFhirDesc", copy.nets.fhir.desc);
-    setText("gCardDirectKicker", copy.nets.direct.kicker);
-    setText("gCardDirectTitle", copy.nets.direct.title);
-    setText("gCardDirectDesc", copy.nets.direct.desc);
-
-    const netId = state.networkId === "compare" ? "tefca" : state.networkId;
-    const netTitle = getGuidedNetLabel(netId);
-    if (guidedSelectedNetChip) guidedSelectedNetChip.textContent = netTitle;
-    if (guidedStep2Title) guidedStep2Title.textContent = `What do you want to learn about ${netTitle}?`;
-
-    setText("gLensDataTitle", copy.lenses.data.title);
-    setText("gLensDataDesc", copy.lenses.data.desc);
-    setText("gLensTrustTitle", copy.lenses.trust.title);
-    setText("gLensTrustDesc", copy.lenses.trust.desc);
-    setText("gLensDirTitle", copy.lenses.directory.title);
-    setText("gLensDirDesc", copy.lenses.directory.desc);
-
-    updateGuidedFocusBar();
-  }
-
-  function setExperienceMode(mode, { scrollTop = false } = {}) {
-    state.experienceMode = mode;
-    if (appShell) appShell.setAttribute("data-experience", mode);
-
-    if (guidedStep1El && guidedStep2El) {
-      guidedStep1El.classList.toggle("is-hidden", mode !== "guided-1");
-      guidedStep2El.classList.toggle("is-hidden", mode !== "guided-2");
-    }
-
-    const activeStepNum = mode === "guided-1" ? 1 : mode === "guided-2" ? 2 : 3;
-    guidedStepPills.forEach((pill) => {
-      const n = parseInt(pill.dataset.gstep, 10);
-      pill.classList.toggle("is-active", n === activeStepNum);
-      pill.classList.toggle("is-done", n < activeStepNum);
-    });
-
-    if (mode === "guided-1" || mode === "guided-2") {
-      stopPlayback();
-      state.selectedNodeId = null;
-      renderGuidedCopy();
-    } else {
-      updateGuidedFocusBar();
-      if (state.networkId === "compare") {
-        renderCompareView();
-      } else {
-        renderExplorer();
-        if (shouldAutoPlayOnStep1()) startPlayback();
-      }
-    }
-
-    if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function startOverGuided() {
-    closeAboutModal();
-    closeFaxModal();
-    state.userTookControl = false;
-    setExperienceMode("guided-1", { scrollTop: true });
-  }
-
-  guidedNetBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const netId = btn.dataset.guidedNet;
-      if (!NETWORKS[netId]) return;
-      state.networkId = netId;
-      appShell.setAttribute("data-network", netId);
-      netTabs.forEach((tab) => {
-        const active = tab.dataset.net === netId;
-        tab.classList.toggle("is-active", active);
-        tab.setAttribute("aria-selected", String(active));
-      });
-      setExperienceMode("guided-2", { scrollTop: true });
-    });
-  });
-
-  if (guidedBackTo1Btn) {
-    guidedBackTo1Btn.addEventListener("click", () => setExperienceMode("guided-1"));
-  }
-
-  if (guided2Sender) {
-    guided2Sender.addEventListener("change", () => applyGuidedActorChange(guided2Sender.value, state.receiverId, false));
-  }
-  if (guided2Receiver) {
-    guided2Receiver.addEventListener("change", () => applyGuidedActorChange(state.senderId, guided2Receiver.value, false));
-  }
-  if (guided2Swap) {
-    guided2Swap.addEventListener("click", () => applyGuidedActorChange(state.receiverId, state.senderId, false));
-  }
-  if (guided3Sender) {
-    guided3Sender.addEventListener("change", () => applyGuidedActorChange(guided3Sender.value, state.receiverId, true));
-  }
-  if (guided3Receiver) {
-    guided3Receiver.addEventListener("change", () => applyGuidedActorChange(state.senderId, guided3Receiver.value, true));
-  }
-  if (guided3Swap) {
-    guided3Swap.addEventListener("click", () => applyGuidedActorChange(state.receiverId, state.senderId, true));
-  }
-
-  guidedLensBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const lensId = btn.dataset.guidedLens;
-      if (!["data", "trust", "directory"].includes(lensId)) return;
-      state.lens = lensId;
-      state.stepIndex = 0;
-      state.selectedNodeId = null;
-      state.userTookControl = false;
-
-      senderSelect.value = state.senderId;
-      receiverSelect.value = state.receiverId;
-      syncGuidedActorSelects();
-
-      lensBtns.forEach((lb) => {
-        const active = lb.dataset.lens === lensId;
-        lb.classList.toggle("is-active", active);
-        lb.setAttribute("aria-selected", String(active));
-      });
-
-      explorerView.classList.remove("is-hidden");
-      compareView.classList.add("is-hidden");
-      setExperienceMode("guided-3", { scrollTop: true });
-    });
-  });
-
-  if (guidedCompareBtn) {
-    guidedCompareBtn.addEventListener("click", () => {
-      setNetwork("compare", false);
-      setExperienceMode("all", { scrollTop: true });
-    });
-  }
-
-  guidedShowAllBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const fromIntro = state.experienceMode === "guided-1" || state.experienceMode === "guided-2";
-      if (state.networkId === "compare") {
-        setNetwork("compare", false);
-      } else {
-        explorerView.classList.remove("is-hidden");
-        compareView.classList.add("is-hidden");
-      }
-      setExperienceMode("all", { scrollTop: fromIntro });
-    });
-  });
-
-  guidedStartOverBtns.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      startOverGuided();
-    });
-  });
-
-  if (guidedCrumbNet) {
-    guidedCrumbNet.addEventListener("click", () => setExperienceMode("guided-1", { scrollTop: true }));
-  }
-
-  if (guidedCrumbLens) {
-    guidedCrumbLens.addEventListener("click", () => setExperienceMode("guided-2", { scrollTop: true }));
-  }
-
   if (replayTourBtn) {
-    replayTourBtn.addEventListener("click", () => startOverGuided());
+    replayTourBtn.addEventListener("click", () => startTour());
+  }
+  if (footerTourBtn) {
+    footerTourBtn.addEventListener("click", () => startTour());
   }
 
-  const aboutSourcesLink = document.getElementById("aboutSourcesLink");
-  if (aboutSourcesLink) {
-    aboutSourcesLink.addEventListener("click", () => {
-      closeAboutModal();
-      setViewMode("advanced", true, false);
-      setNetwork("compare", false);
-      setExperienceMode("all");
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          const res = document.getElementById("resourcesSection");
-          if (res) {
-            res.scrollIntoView({ behavior: "smooth", block: "start" });
-          } else {
-            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
-          }
-        });
-      });
-    });
-  }
-
-  /* ---------- Mobile-Only Compact Active Flow Strip & Collapsible Full Map ---------- */
-  const mobileFlowStrip = document.getElementById("mobileFlowStrip");
-  const stageVisual = document.getElementById("stageVisual");
-  const mobileMapToggle = document.getElementById("mobileMapToggle");
-  const mobileMapToggleSub = document.getElementById("mobileMapToggleSub");
-
-  function resolveMobileNodeLabel(nodeId, network, ctx) {
-    const node = (network.nodes || []).find((n) => n.id === nodeId);
-    if (!node) return nodeId;
-    const patientFlow = isPatientInvolved();
-    const overrides = patientFlow && network.patientAccess ? network.patientAccess.nodeOverrides || {} : {};
-    const ov = overrides[node.id] || {};
-    if (patientFlow && node.dynamicRole === "receiver") {
-      return ctx.careOrg ? ctx.careOrg.shortLabel : (ov.title || node.title);
-    }
-    if (!patientFlow && node.dynamicRole === "sender") {
-      return ctx.sender ? ctx.sender.shortLabel : node.title;
-    }
-    if (!patientFlow && node.dynamicRole === "receiver") {
-      return ctx.receiver ? ctx.receiver.shortLabel : node.title;
-    }
-    return ov.title || node.title;
-  }
-
-  function renderMobileFlowStrip(network, step, ctx) {
-    if (!mobileFlowStrip) return;
-    mobileFlowStrip.innerHTML = "";
-
-    const edges = step.activeEdges || [];
-    const stamps = step.nodeStamps || {};
-
-    if (edges.length > 0) {
-      edges.forEach((ae) => {
-        const flowType = ae.flowType || "data";
-        const row = document.createElement("div");
-        row.className = `mflow-row mflow--${flowType}`;
-
-        const endpoints = document.createElement("div");
-        endpoints.className = "mflow-endpoints";
-
-        const srcBtn = document.createElement("button");
-        srcBtn.type = "button";
-        srcBtn.className = "mflow-node mflow-node--src";
-        srcBtn.textContent = resolveMobileNodeLabel(ae.from, network, ctx);
-        srcBtn.addEventListener("click", () => handleNodeSelect(ae.from));
-
-        const arrowWrap = document.createElement("div");
-        arrowWrap.className = "mflow-arrow-wrap";
-        arrowWrap.setAttribute("aria-hidden", "true");
-        arrowWrap.innerHTML = `<div class="mflow-track"></div><span class="mflow-arrowhead">&rarr;</span>`;
-
-        const dstBtn = document.createElement("button");
-        dstBtn.type = "button";
-        dstBtn.className = "mflow-node";
-        dstBtn.textContent = resolveMobileNodeLabel(ae.to, network, ctx);
-        dstBtn.addEventListener("click", () => handleNodeSelect(ae.to));
-
-        endpoints.appendChild(srcBtn);
-        endpoints.appendChild(arrowWrap);
-        endpoints.appendChild(dstBtn);
-        row.appendChild(endpoints);
-
-        if (ae.label) {
-          const lbl = document.createElement("span");
-          lbl.className = "mflow-label";
-          lbl.textContent = interpolate(ae.label, ctx);
-          row.appendChild(lbl);
-        }
-
-        mobileFlowStrip.appendChild(row);
-      });
-    } else {
-      const activeIds = step.activeNodes || [];
-      const primaryId = activeIds[0];
-      const single = document.createElement("div");
-      single.className = "mflow-single";
-
-      const left = document.createElement("div");
-      left.className = "mflow-single-left";
-      left.innerHTML = `<span class="mflow-pulse-dot" aria-hidden="true"></span>`;
-
-      if (primaryId) {
-        const nodeBtn = document.createElement("button");
-        nodeBtn.type = "button";
-        nodeBtn.className = "mflow-node mflow-node--src";
-        nodeBtn.textContent = resolveMobileNodeLabel(primaryId, network, ctx);
-        nodeBtn.addEventListener("click", () => handleNodeSelect(primaryId));
-        left.appendChild(nodeBtn);
-      }
-
-      const meta = document.createElement("span");
-      meta.className = "mflow-single-meta";
-      meta.textContent = (primaryId && stamps[primaryId]) || (isBasicMode() ? "Starting point" : "Active actor");
-
-      single.appendChild(left);
-      single.appendChild(meta);
-      mobileFlowStrip.appendChild(single);
-    }
-
-    if (mobileMapToggleSub && stageVisual) {
-      const expanded = !stageVisual.classList.contains("is-mobile-collapsed");
-      mobileMapToggleSub.textContent = expanded
-        ? "Tap to collapse full diagram"
-        : `${ctx.sender.shortLabel} → ${ctx.receiver.shortLabel} • Tap to expand`;
-    }
-  }
-
-  if (mobileMapToggle && stageVisual) {
-    mobileMapToggle.addEventListener("click", () => {
-      const collapsed = stageVisual.classList.toggle("is-mobile-collapsed");
-      mobileMapToggle.setAttribute("aria-expanded", String(!collapsed));
-      if (mobileMapToggleSub) {
-        const s = getActorProfile(state.senderId);
-        const r = getActorProfile(state.receiverId);
-        mobileMapToggleSub.textContent = collapsed
-          ? `${s.shortLabel} → ${r.shortLabel} • Tap to expand`
-          : "Tap to collapse full diagram";
-      }
-      if (!collapsed) {
-        const steps = getCurrentSteps();
-        const step = steps[state.stepIndex];
-        if (step) panDiagramToActiveStep(getCurrentNetwork(), step, state.receiverId === "patient");
-      }
-    });
-  }
-
-  /* ---------- Final-Step Contextual "Up Next" Nudge ---------- */
-  const nextNudge = document.getElementById("nextNudge");
-  const nextNudgePrimary = document.getElementById("nextNudgePrimary");
-  const nextNudgeSecondary = document.getElementById("nextNudgeSecondary");
-  let nextNudgePrimaryAction = null;
-  let nextNudgeSecondaryAction = null;
-
-  function goToLensFromNudge(lensId) {
-    state.lens = lensId;
-    state.stepIndex = 0;
-    state.selectedNodeId = null;
-    state.userTookControl = false;
-    lensBtns.forEach((btn) => {
-      const active = btn.dataset.lens === lensId;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", String(active));
-    });
-    renderExplorer();
-    flashContentUpdate();
-    if (shouldAutoPlayOnStep1()) startPlayback();
-  }
-
-  function goToNetworkFromNudge(netId) {
-    state.lens = "data";
-    state.stepIndex = 0;
-    state.selectedNodeId = null;
-    state.userTookControl = false;
-    lensBtns.forEach((btn) => {
-      const active = btn.dataset.lens === "data";
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", String(active));
-    });
-    setNetwork(netId, true);
-    if (netId === "compare") {
-      setExperienceMode("all", { scrollTop: true });
-    } else if (shouldAutoPlayOnStep1()) {
-      startPlayback();
-    }
-  }
-
-  function renderNextNudge(network, steps) {
-    if (!nextNudge || !nextNudgePrimary || !nextNudgeSecondary) return;
-    const isLast = steps.length > 0 && state.stepIndex === steps.length - 1;
-    nextNudge.classList.toggle("is-hidden", !isLast);
-    if (!isLast) return;
-
-    const basic = isBasicMode();
-    if (state.lens === "data") {
-      nextNudgePrimary.textContent = `Next: ${getGuidedLensLabel("trust")} →`;
-      nextNudgePrimaryAction = () => goToLensFromNudge("trust");
-      nextNudgeSecondary.textContent = "Change mechanism";
-      nextNudgeSecondaryAction = () => startOverGuided();
-    } else if (state.lens === "trust") {
-      nextNudgePrimary.textContent = `Next: ${getGuidedLensLabel("directory")} →`;
-      nextNudgePrimaryAction = () => goToLensFromNudge("directory");
-      nextNudgeSecondary.textContent = "Change mechanism";
-      nextNudgeSecondaryAction = () => startOverGuided();
-    } else {
-      const nextNetMap = { tefca: "fhir", fhir: "direct", direct: "compare" };
-      const nextNet = nextNetMap[network.id] || "compare";
-      if (nextNet === "compare") {
-        nextNudgePrimary.textContent = "Compare All Three →";
-        nextNudgePrimaryAction = () => goToNetworkFromNudge("compare");
-      } else {
-        nextNudgePrimary.textContent = `Explore ${getGuidedNetLabel(nextNet)} →`;
-        nextNudgePrimaryAction = () => goToNetworkFromNudge(nextNet);
-      }
-
-      if (basic) {
-        nextNudgeSecondary.textContent = "Switch to Advanced →";
-        nextNudgeSecondaryAction = () => {
-          setViewMode("advanced", true, true);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        };
-      } else if (nextNet !== "compare") {
-        nextNudgeSecondary.textContent = "Compare all three";
-        nextNudgeSecondaryAction = () => goToNetworkFromNudge("compare");
-      } else {
-        nextNudgeSecondary.textContent = "Start Over";
-        nextNudgeSecondaryAction = () => startOverGuided();
-      }
-    }
-  }
-
-  if (nextNudgePrimary) {
-    nextNudgePrimary.addEventListener("click", () => {
-      if (typeof nextNudgePrimaryAction === "function") nextNudgePrimaryAction();
-    });
-  }
-
-  if (nextNudgeSecondary) {
-    nextNudgeSecondary.addEventListener("click", () => {
-      if (typeof nextNudgeSecondaryAction === "function") nextNudgeSecondaryAction();
-    });
-  }
-
+  /* ---------- Keyboard Shortcuts ---------- */
   document.addEventListener("keydown", (e) => {
     if (state.tourActive) {
       if (e.key === "Escape") { e.preventDefault(); closeTour(true); return; }
@@ -2540,7 +1973,6 @@
       if (!faxModal.classList.contains("is-hidden")) { closeFaxModal(); return; }
       if (state.selectedNodeId) { state.selectedNodeId = null; renderExplorer(); return; }
     }
-    if (state.experienceMode === "guided-1" || state.experienceMode === "guided-2") return;
     if (state.networkId === "compare" || !faxModal.classList.contains("is-hidden") || !aboutModal.classList.contains("is-hidden")) return;
     if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
 
@@ -2552,6 +1984,7 @@
       const steps = getCurrentSteps();
       state.stepIndex = (state.stepIndex + 1) % steps.length;
       renderExplorer();
+      syncUrlState();
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       state.userTookControl = true;
@@ -2560,18 +1993,22 @@
       const steps = getCurrentSteps();
       state.stepIndex = (state.stepIndex - 1 + steps.length) % steps.length;
       renderExplorer();
-    } else if (e.key === " " && document.activeElement === document.body) {
+      syncUrlState();
+    } else if (e.key === " " && (document.activeElement === document.body || document.activeElement === null)) {
       e.preventDefault();
       togglePlayback();
     } else if ((e.key === "r" || e.key === "R") && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
-      replayCurrentStep();
+      diagram.replay();
     }
   });
 
+  /* ---------- Initialization & Deep-Link Parsing ---------- */
   function initApp() {
     initTheme();
     initViewMode();
+    applyLensAttribute();
+
     const params = new URLSearchParams(window.location.search);
     const themeParam = params.get("theme");
     const modeParam = params.get("mode");
@@ -2580,57 +2017,68 @@
     const step = parseInt(params.get("step"), 10);
     const sender = params.get("sender");
     const receiver = params.get("receiver");
-    const viewParam = params.get("view");
+    const forceTour = params.get("tour") === "1";
+    const openFax = params.get("fax") === "1";
+    const openAbout = params.get("about") === "1";
+    const openPrompt = params.get("prompt") === "1";
     state.autoPlayDisabledByUrl = params.get("autoplay") !== "1";
 
     if (modeParam === "basic" || modeParam === "advanced") {
       state.viewMode = modeParam;
       applyViewModeChrome();
     }
-    if (themeParam === "dark" || themeParam === "light") applyTheme(themeParam, false);
-    if (sender && CARE_SETTINGS[sender]) { state.senderId = sender; senderSelect.value = sender; }
-    if (receiver && CARE_SETTINGS[receiver]) { state.receiverId = receiver; receiverSelect.value = receiver; }
+    if (themeParam === "dark" || themeParam === "light") {
+      state.themeExplicitInUrl = true;
+      applyTheme(themeParam, false);
+    }
+    if (sender && CARE_SETTINGS[sender]) {
+      state.senderId = sender;
+      senderSelect.value = sender;
+    }
+    if (receiver && CARE_SETTINGS[receiver]) {
+      state.receiverId = receiver;
+      receiverSelect.value = receiver;
+    }
     if (state.senderId === "patient" && state.receiverId === "patient") {
       state.receiverId = "health_system";
       receiverSelect.value = "health_system";
     }
     if (lens && ["data", "trust", "directory"].includes(lens)) {
       state.lens = lens;
+      applyLensAttribute();
       lensBtns.forEach((btn) => {
         const active = btn.dataset.lens === lens;
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-selected", String(active));
       });
     }
-    if (net && (NETWORKS[net] || net === "compare")) setNetwork(net, false);
+
+    if (net && (NETWORKS[net] || net === "compare")) {
+      setNetwork(net, false);
+    } else {
+      setNetwork(state.networkId, false);
+    }
+
     if (!Number.isNaN(step) && step >= 0 && state.networkId !== "compare") {
       const steps = getCurrentSteps();
       state.stepIndex = Math.min(step, steps.length - 1);
       renderExplorer();
-    } else if (!net) {
-      renderExplorer();
     }
-    if (params.get("fax") === "1") openFaxModal();
-    if (params.get("about") === "1") {
+
+    if (openFax) openFaxModal(false);
+    if (openAbout) {
       openAboutModal();
-      const drawer = document.getElementById("promptDrawer");
-      if (drawer && params.get("prompt") === "1") drawer.open = true;
+      if (promptDrawer && openPrompt) promptDrawer.open = true;
     }
 
-    const forceTour = params.get("tour") === "1";
-    const hasDeepLink = Boolean(
-      net || lens || !Number.isNaN(step) || sender || receiver ||
-      viewParam === "all" || params.get("fax") === "1" || params.get("about") === "1" || forceTour
-    );
+    isInitializing = false;
 
-    if (hasDeepLink) {
-      setExperienceMode("all");
-      if (forceTour) requestAnimationFrame(() => startTour());
-    } else {
-      setExperienceMode("guided-1");
+    if (forceTour) {
+      requestAnimationFrame(() => startTour());
+    } else if (shouldAutoPlayOnStep1()) {
+      startPlayback();
     }
   }
 
   initApp();
 })();
-

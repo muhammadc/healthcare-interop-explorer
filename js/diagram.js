@@ -20,59 +20,55 @@ window.InteropDiagram = (function () {
 
   const THEMES = {
     light: {
-      laneBg: "rgba(255, 255, 255, 0.58)",
-      laneStroke: "#e2e8f0",
-      laneLabel: "#94a3b8",
-      laneLitLabel: "#334155",
-      gridDot: "#d3dce9",
-      edgeBase: "#cbd5e1",
-      baseLabelBg: "#f8fafc",
-      baseLabelStroke: "#dce4f0",
-      baseLabelText: "#64748b",
-      cardBg: "#ffffff",
-      cardStroke: "#d8e1ee",
-      titleColor: "#0f172a",
-      subColor: "#64748b",
-      iconIdleBg: "#f1f5f9",
-      iconIdleStroke: "#475569",
-      badgeBg: "#ffffff",
-      packetStroke: "#ffffff",
-      stampBg: "#0f172a",
-      stampText: "#ffffff",
+      dividerStroke: "#E2E8F0",
+      laneLabel: "#64748B",
+      gridDot: "#CBD5E1",
+      edgeBase: "#94A3B8",
+      baseLabelBg: "#FFFFFF",
+      baseLabelStroke: "#E2E8F0",
+      baseLabelText: "#64748B",
+      cardBg: "#FFFFFF",
+      cardStroke: "#E2E8F0",
+      participatingStroke: "#CBD5E1",
+      titleColor: "#0F172A",
+      subColor: "#475569",
+      ghostSubColor: "#64748B",
+      iconIdleBg: "#F7F8FA",
+      iconIdleStroke: "#64748B",
+      badgeBg: "#FFFFFF",
+      packetStroke: "#FFFFFF",
       trackOpacity: 0.12,
-      flow: {
-        direct: { data: "#0d9488", trust: "#7c3aed", dir: "#0284c7", ack: "#16a34a", error: "#dc2626" },
-        tefca: { data: "#4f46e5", trust: "#7c3aed", dir: "#0284c7", ack: "#16a34a", error: "#dc2626" },
-        fhir: { data: "#ea580c", trust: "#7c3aed", dir: "#0284c7", ack: "#16a34a", error: "#dc2626" },
-        adt: { data: "#db2777", trust: "#7c3aed", dir: "#0284c7", ack: "#16a34a", error: "#dc2626" }
+      error: "#DC2626",
+      lens: {
+        data: { accent: "#2563EB", soft: "#EFF6FF", iconFill: "rgba(37, 99, 235, 0.12)" },
+        trust: { accent: "#059669", soft: "#ECFDF5", iconFill: "rgba(5, 150, 105, 0.12)" },
+        directory: { accent: "#D97706", soft: "#FFFBEB", iconFill: "rgba(217, 119, 6, 0.14)" }
       }
     },
     dark: {
-      laneBg: "rgba(20, 29, 46, 0.56)",
-      laneStroke: "#233148",
-      laneLabel: "#64748b",
-      laneLitLabel: "#cbd5e1",
-      gridDot: "#1c2a42",
-      edgeBase: "#334563",
-      baseLabelBg: "#151f31",
-      baseLabelStroke: "#2c3d59",
-      baseLabelText: "#94a3b8",
-      cardBg: "#131c2e",
-      cardStroke: "#2c3d59",
-      titleColor: "#f1f5f9",
-      subColor: "#94a3b8",
-      iconIdleBg: "#1c283e",
-      iconIdleStroke: "#94a3b8",
-      badgeBg: "#0f172a",
-      packetStroke: "#0c1322",
-      stampBg: "#f1f5f9",
-      stampText: "#080d18",
+      dividerStroke: "#243042",
+      laneLabel: "#7C8EA6",
+      gridDot: "#243042",
+      edgeBase: "#475569",
+      baseLabelBg: "#111827",
+      baseLabelStroke: "#243042",
+      baseLabelText: "#94A3B8",
+      cardBg: "#111827",
+      cardStroke: "#243042",
+      participatingStroke: "#334155",
+      titleColor: "#F8FAFC",
+      subColor: "#94A3B8",
+      ghostSubColor: "#7C8EA6",
+      iconIdleBg: "#0B0F17",
+      iconIdleStroke: "#94A3B8",
+      badgeBg: "#111827",
+      packetStroke: "#0B0F17",
       trackOpacity: 0.16,
-      flow: {
-        direct: { data: "#2dd4bf", trust: "#a78bfa", dir: "#38bdf8", ack: "#4ade80", error: "#f87171" },
-        tefca: { data: "#818cf8", trust: "#a78bfa", dir: "#38bdf8", ack: "#4ade80", error: "#f87171" },
-        fhir: { data: "#fb923c", trust: "#a78bfa", dir: "#38bdf8", ack: "#4ade80", error: "#f87171" },
-        adt: { data: "#f472b6", trust: "#a78bfa", dir: "#38bdf8", ack: "#4ade80", error: "#f87171" }
+      error: "#F87171",
+      lens: {
+        data: { accent: "#60A5FA", soft: "rgba(96, 165, 250, 0.14)", iconFill: "rgba(96, 165, 250, 0.18)" },
+        trust: { accent: "#34D399", soft: "rgba(52, 211, 153, 0.14)", iconFill: "rgba(52, 211, 153, 0.18)" },
+        directory: { accent: "#FBBF24", soft: "rgba(251, 191, 36, 0.14)", iconFill: "rgba(251, 191, 36, 0.18)" }
       }
     }
   };
@@ -1020,10 +1016,16 @@ window.InteropDiagram = (function () {
       }
     }
 
+    setShowAll(flag) {
+      if (this.svg) this.svg.classList.toggle("is-show-all", Boolean(flag));
+      if (this.lastOpts) this.lastOpts.showAll = Boolean(flag);
+    }
+
     _signature(o) {
       const s = o.step || {};
       return JSON.stringify([
         o.network && o.network.id,
+        o.lens || "data",
         Boolean(o.isBasicMode),
         Boolean(o.isPatientFlow),
         Boolean(o.mirrorX),
@@ -1041,6 +1043,8 @@ window.InteropDiagram = (function () {
     render(opts) {
       const {
         network,
+        lens = "data",
+        showAll = false,
         step: rawStep,
         nextStep = null,
         senderProfile,
@@ -1069,11 +1073,20 @@ window.InteropDiagram = (function () {
       this.lastOpts = { ...opts, forceReplay: false };
 
       const t = THEMES[theme] || THEMES.light;
-      const palette = t.flow[network.id] || t.flow.direct;
+      const lensTheme = t.lens[lens] || t.lens.data;
+      const lensAccent = isFailureMode ? t.error : lensTheme.accent;
+      const palette = {
+        data: lensAccent,
+        trust: lensAccent,
+        dir: lensAccent,
+        ack: lensAccent,
+        error: t.error
+      };
       const overrides = isPatientFlow && network.patientAccess ? network.patientAccess.nodeOverrides || {} : {};
-      const iconPacketStroke = theme === "dark" ? "#080d18" : "#ffffff";
+      const iconPacketStroke = theme === "dark" ? "#0B0F17" : "#FFFFFF";
       const fmt = (s) => String(formatLabel(s || "") || "");
 
+      this.svg.classList.toggle("is-show-all", Boolean(showAll));
       while (this.svg.firstChild) this.svg.removeChild(this.svg.firstChild);
 
       /* ---- Resolve geometry (mirror X cleanly if Patient is selected as Receiver) ---- */
@@ -1085,7 +1098,8 @@ window.InteropDiagram = (function () {
       });
 
       const edges = (step.activeEdges || []).filter((ae) => nodeMap[ae.from] && nodeMap[ae.to]);
-      const activeNodeSet = new Set(step.activeNodes || []);
+      const activeNodeList = (step.activeNodes || []).filter((id) => nodeMap[id]);
+      const activeNodeSet = new Set(activeNodeList);
       const spotlight = new Set(activeNodeSet);
       edges.forEach((ae) => {
         spotlight.add(ae.from);
@@ -1095,6 +1109,24 @@ window.InteropDiagram = (function () {
       const nodeStamps = step.nodeStamps || {};
       const activeUndirectedKeys = new Set(edges.flatMap((ae) => [`${ae.from}|${ae.to}`, `${ae.to}|${ae.from}`]));
 
+      /* Classify Primary Active Nodes vs. Participating Path/Endpoint Nodes vs. Ghost Nodes */
+      const primarySet = new Set();
+      if (spotlight.size <= 2) {
+        spotlight.forEach((id) => primarySet.add(id));
+      } else {
+        if (activeNodeList[0]) primarySet.add(activeNodeList[0]);
+        Object.keys(nodeStamps).forEach((id) => {
+          if (spotlight.has(id)) primarySet.add(id);
+        });
+        radarNodeSet.forEach((id) => {
+          if (spotlight.has(id)) primarySet.add(id);
+        });
+        if (edges.length > 0) {
+          primarySet.add(edges[edges.length - 1].to);
+          if (primarySet.size < 2) primarySet.add(edges[0].from);
+        }
+      }
+
       /* ---- Resolve node display copy (care-setting specific illustrations & labels) ---- */
       const displays = {};
       const stampZones = {};
@@ -1102,6 +1134,7 @@ window.InteropDiagram = (function () {
         const node = nodeMap[rawNode.id];
         const ov = overrides[node.id] || {};
         const isActive = spotlight.has(node.id);
+        const isPrimary = primarySet.has(node.id);
         let displayTitle = ov.title || node.title;
         let displaySub = ov.subtitle || node.subtitle;
         let displayIcon = ov.icon || node.icon;
@@ -1147,10 +1180,10 @@ window.InteropDiagram = (function () {
           const sw = Math.max(66, stampLabel.length * 5.8 + 18);
           stampZones[node.id] = { l: R.r - 8 - sw, r: R.r - 8, t: R.t - 11, b: R.t + 7, w: sw };
         }
-        displays[node.id] = { displayTitle, displaySub, displayIcon, subBadgeText, stampLabel, isActive };
+        displays[node.id] = { displayTitle, displaySub, displayIcon, subBadgeText, stampLabel, isActive, isPrimary };
       });
 
-      /* ---- Static obstacles (cards, stamps, lane labels, TEFCA peer mesh chips) ---- */
+      /* ---- Static obstacles (cards, stamps, tier labels, TEFCA peer mesh chips) ---- */
       const extraRouteObstacles = [];
       const meshChipRects = [];
       const peerA = { x: 434, y: 305 };
@@ -1161,7 +1194,6 @@ window.InteropDiagram = (function () {
       const meshLabelW = meshLabelText ? Math.max(120, meshLabelText.length * 5.6 + 18) : 0;
       const meshCx = hasMesh ? (rects.init_qhin.cx + rects.resp_qhin.cx) / 2 : 490;
       if (hasMesh) {
-        // Docked hub-mesh label sits low in the middle lane, off the init_qhin↔resp_qhin port centerline; peer chips flank it
         const off = meshLabelW / 2 + 8 + 46;
         const lq = rects.init_qhin.cx <= rects.resp_qhin.cx ? rects.init_qhin : rects.resp_qhin;
         const rq = lq === rects.init_qhin ? rects.resp_qhin : rects.init_qhin;
@@ -1179,25 +1211,20 @@ window.InteropDiagram = (function () {
         }
       }
 
-      const isLit = (lane) => [...spotlight].some((id) => nodeMap[id] && nodeMap[id].y >= lane.y && nodeMap[id].y <= lane.y + lane.h);
-      const laneTagFor = (idx) => (idx === 0
-        ? (isBasicMode ? "trust & lookup" : "trust · discovery · auth plane")
-        : (isBasicMode ? "record movement" : "clinical routing · data plane"));
-
       const labelObstacles = [];
       Object.values(rects).forEach((R) => labelObstacles.push(inflate(R, 4, 8)));
       Object.values(stampZones).forEach((z) => labelObstacles.push({ l: z.l - 3, t: z.t - 3, r: z.r + 3, b: z.b + 3 }));
       meshChipRects.forEach((R) => labelObstacles.push(inflate(R, 3)));
       network.lanes.forEach((lane, idx) => {
-        // swimlane header title + right-hand plane tag (with a 3px halo)
-        labelObstacles.push({ l: 22, t: lane.y + 6, r: 34 + lane.label.length * LANE_LABEL_CHAR_W, b: lane.y + 23 });
-        const tag = laneTagFor(idx);
-        labelObstacles.push({ l: 952 - tag.length * 5.3 - 14, t: lane.y + 6, r: 958, b: lane.y + 23 });
-        // horizontal lane border rules: ±5px keep-out so pills tuck cleanly inside a lane, never straddling the dashed border
-        labelObstacles.push({ l: 16, t: lane.y - 2.5, r: 964, b: lane.y + 2.5 });
-        labelObstacles.push({ l: 16, t: lane.y + lane.h - 2.5, r: 964, b: lane.y + lane.h + 2.5 });
+        // left-aligned open-swimlane header label keep-out (with breathing room)
+        labelObstacles.push({ l: 18, t: lane.y - 1, r: 34 + lane.label.length * LANE_LABEL_CHAR_W, b: lane.y + 21 });
+        if (idx > 0) {
+          const prev = network.lanes[idx - 1];
+          const divY = (prev.y + prev.h + lane.y) / 2;
+          labelObstacles.push({ l: 16, t: divY - 6, r: 964, b: divY + 6 });
+        }
       });
-      const bounds = { l: 18, t: 16, r: VIEW_W - 18, b: VIEW_H - 14 };
+      const bounds = { l: 18, t: 14, r: VIEW_W - 18, b: VIEW_H - 12 };
 
       /* ---- Route active hops (orthogonal Manhattan bus) ---- */
       const router = createRouter(rects, network.lanes, extraRouteObstacles, stampZones);
@@ -1405,61 +1432,43 @@ window.InteropDiagram = (function () {
 
       /* ===================== DRAW (z-order) ===================== */
       const defs = el("defs", {}, this.svg);
-      const pattern = el("pattern", { id: "stage-grid", width: "14", height: "14", patternUnits: "userSpaceOnUse" }, defs);
-      el("circle", { cx: "1", cy: "1", r: "0.75", fill: t.gridDot }, pattern);
-      const majorPattern = el("pattern", { id: "stage-grid-major", width: "70", height: "70", patternUnits: "userSpaceOnUse" }, defs);
-      el("path", { d: "M 0 0 h 3 M 0 0 v 3", stroke: t.gridDot, "stroke-width": "1", fill: "none" }, majorPattern);
+      const pattern = el("pattern", { id: "stage-grid", width: "16", height: "16", patternUnits: "userSpaceOnUse" }, defs);
+      el("circle", { cx: "1", cy: "1", r: "0.75", fill: t.gridDot, opacity: "0.55" }, pattern);
       el("rect", { x: "0", y: "0", width: VIEW_W, height: VIEW_H, fill: "url(#stage-grid)", class: "stage-grid" }, this.svg);
-      el("rect", { x: "0", y: "0", width: VIEW_W, height: VIEW_H, fill: "url(#stage-grid-major)", class: "stage-grid stage-grid--major" }, this.svg);
 
-      // Layer 1: Plane swimlanes with dynamic illumination
+      // Layer 1: Open swimlanes (1px dashed horizontal divider + left-aligned uppercase monospace tier label)
       const lanesGroup = el("g", { class: "layer-swimlanes" }, this.svg);
-      const anyLit = spotlight.size > 0;
       network.lanes.forEach((lane, idx) => {
-        const lit = anyLit && isLit(lane);
-        const recede = anyLit && !lit;
-        const laneG = el("g", { class: `swimlane${lit ? " is-lit" : ""}${recede ? " is-receded" : ""}` }, lanesGroup);
-        el("rect", {
-          x: "16",
-          y: lane.y,
-          width: "948",
-          height: lane.h,
-          rx: "14",
-          class: "swimlane-rect",
-          fill: t.laneBg,
-          stroke: lit ? palette.data : t.laneStroke
-        }, laneG);
-        if (lit) {
-          el("rect", { x: "16", y: lane.y, width: "948", height: lane.h, rx: "14", class: "swimlane-glow", fill: palette.data }, laneG);
+        const laneG = el("g", { class: "swimlane" }, lanesGroup);
+        if (idx > 0) {
+          const prev = network.lanes[idx - 1];
+          const divY = r1((prev.y + prev.h + lane.y) / 2);
+          el("line", {
+            x1: "20",
+            y1: divY,
+            x2: String(VIEW_W - 20),
+            y2: divY,
+            class: "swimlane-divider",
+            stroke: t.dividerStroke
+          }, laneG);
         }
-        const lbl = el("text", { x: "28", y: lane.y + 17, class: "swimlane-label", fill: lit ? t.laneLitLabel : t.laneLabel }, laneG);
-        lbl.textContent = lane.label;
-        const tag = laneTagFor(idx);
-        const tagX = 952;
-        const tagText = el("text", { x: tagX, y: lane.y + 17, class: "swimlane-tag", fill: lit ? palette.data : t.laneLabel }, laneG);
-        tagText.textContent = tag;
-        el("circle", {
-          cx: r1(tagX - tag.length * 5.3 - 7),
-          cy: lane.y + 14,
-          r: "2.6",
-          class: "swimlane-tag-dot",
-          fill: lit ? palette.data : "none",
-          stroke: lit ? palette.data : t.laneLabel,
-          "stroke-width": "1"
+        const lbl = el("text", {
+          x: "24",
+          y: r1(lane.y + 13),
+          class: "swimlane-label",
+          fill: t.laneLabel
         }, laneG);
+        lbl.textContent = lane.label;
       });
 
-      // Layer 2: Very subtle structural backbone buses (orthogonal; hidden when energized by an active hop)
-      const hasActiveEdges = edges.length > 0;
-      const baseEdgesGroup = el("g", { class: "layer-edges-base" }, this.svg);
-      if (hasMesh) {
-        const isFanOut = activeUndirectedKeys.has("init_qhin|resp_qhin");
+      // Layer 2: Dormant topology connectors & mesh hints (opacity: 0 during step-through; 0.45 when Show All is active)
+      const baseEdgesGroup = el("g", { class: "layer-edges-base", "pointer-events": "none" }, this.svg);
+      if (hasMesh && !activeUndirectedKeys.has("init_qhin|resp_qhin")) {
         const iq = rects.init_qhin;
         const rq = rects.resp_qhin;
         const leftQ = iq.cx <= rq.cx ? iq : rq;
         const rightQ = iq.cx <= rq.cx ? rq : iq;
-        const meshG = el("g", { class: "layer-qhin-mesh", opacity: isFanOut ? "0.16" : "0.68" }, baseEdgesGroup);
-        const meshColor = isFanOut ? palette.data : t.edgeBase;
+        const meshG = el("g", { class: "layer-qhin-mesh" }, baseEdgesGroup);
         [
           [[peerA.x, leftQ.b], [peerA.x, peerA.y - 9]],
           [[peerA.x + 46, peerA.y], [peerB.x - 46, peerB.y]],
@@ -1468,10 +1477,9 @@ window.InteropDiagram = (function () {
           el("path", {
             d: roundedPathD(pts, 8),
             fill: "none",
-            stroke: meshColor,
+            stroke: t.edgeBase,
             "stroke-width": "1.1",
-            "stroke-dasharray": "4 4",
-            opacity: "0.5"
+            "stroke-dasharray": "4 4"
           }, meshG);
         });
         const meshLabels = network.peerMeshChips || ["Peer QHINs", "+Other QHINs"];
@@ -1480,11 +1488,17 @@ window.InteropDiagram = (function () {
           el("rect", {
             x: r1(-w / 2), y: "-9", width: r1(w), height: "18", rx: "9",
             fill: t.baseLabelBg,
-            stroke: isFanOut ? palette.data : t.baseLabelStroke,
-            "stroke-width": "1.1",
+            stroke: t.baseLabelStroke,
+            "stroke-width": "1",
             "stroke-dasharray": cls ? "0" : "3 2"
           }, pg);
-          const pt = el("text", { x: "0", y: "0.5", class: cls || "actor-pill-text", fill: isFanOut ? palette.data : t.baseLabelText, "dominant-baseline": "central" }, pg);
+          const pt = el("text", {
+            x: "0",
+            y: "0.5",
+            class: cls || "actor-pill-text",
+            fill: t.baseLabelText,
+            "dominant-baseline": "central"
+          }, pg);
           pt.textContent = text;
         };
         drawChip(peerA.x, 92, meshLabels[0]);
@@ -1493,55 +1507,34 @@ window.InteropDiagram = (function () {
       }
 
       const baseRouter = createRouter(rects, network.lanes, extraRouteObstacles, {});
-      const baseLabelObstacles = labelObstacles.concat(placed, portMarks);
       network.edges.forEach((edge) => {
         const src = rects[edge.from];
         const dst = rects[edge.to];
         if (!src || !dst) return;
         const isCovered = activeUndirectedKeys.has(`${edge.from}|${edge.to}`);
-        if (isCovered) return; // the active hop energizes this bus instead
-        const isMeshDocked = hasMesh && edge === meshEdge;
-        const isPrimaryBackbone = Boolean(edge.baseLabel) && !isMeshDocked;
-        const baseW = isPrimaryBackbone ? Math.max(120, edge.baseLabel.length * 5.6 + 18) : 0;
-        const pts = simplifyPoints(baseRouter.route(src, dst, { minStraight: baseW ? baseW + 20 : 0 }).points);
+        if (isCovered) return;
+        const pts = simplifyPoints(baseRouter.route(src, dst, { minStraight: 0 }).points);
         el("path", {
           d: roundedPathD(pts),
-          class: `edge-base${hasActiveEdges ? " is-dimmed" : ""}`,
-          stroke: t.edgeBase,
-          opacity: isPrimaryBackbone ? (hasActiveEdges ? "0.35" : "0.75") : (hasActiveEdges ? "0.14" : "0.26")
+          class: "edge-base",
+          stroke: t.edgeBase
         }, baseEdgesGroup);
-
-        if (isPrimaryBackbone) {
-          const pl = placeLabel(pts, baseW, 18, baseLabelObstacles, bounds);
-          baseLabelObstacles.push(inflate(pl.rect, 3));
-          const bgG = el("g", { transform: `translate(${r1(pl.x)}, ${r1(pl.y)})`, opacity: hasActiveEdges ? "0.42" : "0.86" }, baseEdgesGroup);
-          el("rect", {
-            x: r1(-baseW / 2),
-            y: "-9",
-            width: r1(baseW),
-            height: "18",
-            rx: "9",
-            fill: t.baseLabelBg,
-            stroke: t.baseLabelStroke,
-            "stroke-width": "1"
-          }, bgG);
-          const lbl = el("text", { x: "0", y: "0.5", class: "edge-badge-text", fill: t.baseLabelText }, bgG);
-          lbl.textContent = edge.baseLabel;
-        }
       });
 
-      // Layer 3: Illustrated Actor Nodes with spotlight focus & elevation
+      // Layer 3: Fixed-slot Actor Nodes (Primary active vs. Participating vs. Ghost outlines)
       const nodesGroup = el("g", { class: "layer-nodes" }, this.svg);
       const stampEls = {};
       network.nodes.forEach((rawNode) => {
         const node = nodeMap[rawNode.id];
         const disp = displays[node.id];
-        const { displayTitle, displaySub, displayIcon, subBadgeText, stampLabel, isActive } = disp;
+        const { displayTitle, displaySub, displayIcon, subBadgeText, stampLabel, isActive, isPrimary } = disp;
         const isSelected = selectedNodeId === node.id;
-        const isDimmed = spotlight.size > 0 && !isActive && !isSelected;
+        const isParticipating = isActive && !isPrimary;
+        const isGhost = !isActive;
 
+        const tierCls = isPrimary ? " is-primary" : isParticipating ? " is-participating" : " is-ghost";
         const g = el("g", {
-          class: `actor-node${isActive ? " is-active" : ""}${isSelected ? " is-selected" : ""}${isDimmed ? " is-dimmed" : ""}`,
+          class: `actor-node${tierCls}${isSelected ? " is-selected" : ""}`,
           transform: `translate(${node.x}, ${node.y})`,
           role: "button",
           tabindex: "0",
@@ -1555,72 +1548,57 @@ window.InteropDiagram = (function () {
 
         if (isSelected) {
           el("rect", {
-            x: -hw - 5,
-            y: -hh - 5,
-            width: node.w + 10,
-            height: node.h + 10,
-            rx: "17",
+            x: -hw - 4,
+            y: -hh - 4,
+            width: node.w + 8,
+            height: node.h + 8,
+            rx: "13",
             class: "actor-card-ring"
           }, body);
         }
 
-        // Main Sleek Card Plinth
-        const isPatientHighlight = isPatientFlow && (node.id === "sender_org" || Boolean((overrides[node.id] || {}).title));
-        const activeStroke = isFailureMode
-          ? palette.error
-          : (isPatientHighlight ? palette.ack : palette.data);
+        const cardStroke = isPrimary
+          ? lensAccent
+          : isParticipating
+            ? t.participatingStroke
+            : t.cardStroke;
+
         el("rect", {
           x: -hw,
           y: -hh,
           width: node.w,
           height: node.h,
-          rx: "14",
+          rx: "10",
           class: "actor-card-bg",
           fill: t.cardBg,
-          stroke: isActive ? activeStroke : t.cardStroke
+          stroke: cardStroke
         }, body);
 
-        // Subtle colored left accent bar on active card
-        if (isActive) {
-          el("rect", {
-            x: -hw + 2,
-            y: -hh + 10,
-            width: "3.5",
-            height: node.h - 20,
-            rx: "2",
-            fill: activeStroke
-          }, body);
-        }
-
-        // Expressive Illustrated Emblem Badge (left side, 44px diameter!)
-        const iconX = -hw + 30;
+        // Emblem Badge (left side, 40px diameter)
+        const iconX = -hw + 29;
         const iconG = el("g", { transform: `translate(${iconX}, 0)` }, body);
 
-        if (radarNodeSet.has(node.id) && isActive) {
-          el("circle", { r: "22", class: "radar-ring", stroke: activeStroke }, iconG);
-        }
-
         el("circle", {
-          r: "21",
-          fill: isActive
-            ? (theme === "dark" ? `${activeStroke}22` : `${activeStroke}14`)
-            : t.iconIdleBg
+          r: "20",
+          fill: isPrimary ? lensTheme.soft : t.iconIdleBg
         }, iconG);
 
-        const iconColor = isActive ? activeStroke : t.iconIdleStroke;
-        const iconSoft = isActive
-          ? (theme === "dark" ? `${activeStroke}24` : `${activeStroke}1a`)
-          : "none";
+        const iconColor = isPrimary
+          ? lensAccent
+          : isParticipating
+            ? t.subColor
+            : t.iconIdleStroke;
+        const iconSoft = isPrimary ? lensTheme.iconFill : "none";
         drawActorIllustration(iconG, displayIcon, iconColor, iconSoft);
 
-        // Clean 2-line Label (shifted right of the 42px graphic)
+        // Clean 2-line Label
         const textX = 24;
         const titleEl = el("text", {
           x: textX,
           y: "-3",
           class: "actor-title",
           fill: t.titleColor,
-          "font-size": displayTitle.length > 20 ? "10.8" : "11.6"
+          "font-size": displayTitle.length > 20 ? "10.8" : "11.5"
         }, body);
         titleEl.textContent = displayTitle.length > 24 ? displayTitle.slice(0, 23) + "…" : displayTitle;
 
@@ -1628,11 +1606,11 @@ window.InteropDiagram = (function () {
           x: textX,
           y: "13",
           class: "actor-sub",
-          fill: t.subColor
+          fill: isGhost ? t.ghostSubColor : t.subColor
         }, body);
         subEl.textContent = displaySub.length > 27 ? displaySub.slice(0, 26) + "…" : displaySub;
 
-        // Floating Action Stamp on Active Nodes (e.g., "SEALED", "IAL2 PASS", "ERROR")
+        // Action Stamp on Active Nodes (e.g., "S/MIME SEAL", "IAL2 PASS")
         if (isActive && stampLabel) {
           const sw = stampZones[node.id].w;
           const stampOuter = el("g", { transform: `translate(${r1(hw - sw / 2 - 8)}, ${-hh - 2})` }, body);
@@ -1642,34 +1620,34 @@ window.InteropDiagram = (function () {
             y: "-9",
             width: r1(sw),
             height: "18",
-            rx: "9",
-            fill: activeStroke,
+            rx: "4",
+            fill: lensAccent,
             stroke: t.cardBg,
-            "stroke-width": "1.6"
+            "stroke-width": "1.4"
           }, stampG);
           const stTxt = el("text", { x: "0", y: "0.5", class: "actor-stamp-text", fill: iconPacketStroke }, stampG);
           stTxt.textContent = stampLabel;
           stampEls[node.id] = stampG;
         }
 
-        // Subtle bottom Subparticipant / HIE tag for Ambulatory & LTPAC in TEFCA
-        if (subBadgeText) {
+        // Subtle bottom Subparticipant / App-to-EHR tag
+        if (subBadgeText && isActive) {
           const sbW = Math.min(node.w - 16, Math.max(114, subBadgeText.length * 5.1 + 16));
           el("rect", {
             x: r1(-sbW / 2),
             y: r1(hh - 8),
             width: r1(sbW),
             height: "15",
-            rx: "7.5",
-            fill: t.baseLabelBg,
-            stroke: isActive ? activeStroke : t.cardStroke,
+            rx: "4",
+            fill: isPrimary ? lensTheme.soft : t.baseLabelBg,
+            stroke: isPrimary ? lensAccent : t.participatingStroke,
             "stroke-width": "1"
           }, body);
           const sbTxt = el("text", {
             x: "0",
             y: r1(hh + 2.5),
             class: "actor-pill-text",
-            fill: isActive ? activeStroke : t.subColor
+            fill: isPrimary ? lensAccent : t.subColor
           }, body);
           sbTxt.textContent = subBadgeText;
         }
